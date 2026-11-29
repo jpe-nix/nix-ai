@@ -15,6 +15,7 @@ let
     model = null;
     owns = [ ];
     tools = null;
+    skills = [ ];
     egress = null;
     mcpServers = { };
   }
@@ -31,6 +32,7 @@ let
   }
   // lib.optionalAttrs (s.model != null) { inherit (s) model; }
   // lib.optionalAttrs (tools != [ ]) { inherit tools; }
+  // lib.optionalAttrs (s.skills != [ ]) { inherit (s) skills; }
   # Read by the delegation hook: network work runs in the session, never on a no-egress executor rung.
   // lib.optionalAttrs (s.egress != null) { inherit (s) egress; }
   # Claude Code accepts agent mcpServers only as a list of { name = config; } and drops a mapping.
