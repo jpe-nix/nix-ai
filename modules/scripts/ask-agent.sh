@@ -4,6 +4,10 @@
 # A NAME ending in -clerk must answer with one clerk envelope (the prompt
 # pack's schema). Any other reply prints an error envelope and exits 2, so a
 # caller never acts on a malformed reply.
+# Through the local proxy a call runs as the proxy's own router caller. To call
+# as another caller, set ASK_AGENT_URL to the shared router (with or without
+# /v1) and ASK_AGENT_TOKEN to that caller's router key, injected at call time
+# by your secret-store run wrapper.
 set -euo pipefail
 
 usage="usage: ${0##*/} NAME REQUEST..."
@@ -12,6 +16,8 @@ shift
 request="${*:?$usage}"
 
 base="${ASK_AGENT_URL:-${LITELLM_LOCAL_URL:?ask-agent: set ASK_AGENT_URL or LITELLM_LOCAL_URL}}"
+base="${base%/}"
+base="${base%/v1}"
 token="${ASK_AGENT_TOKEN:-${LITELLM_LOCAL_TOKEN:-local}}"
 caller="${ASK_AGENT_CALLER:-unknown}"
 timeout="${ASK_AGENT_TIMEOUT:-600}"

@@ -41,7 +41,7 @@ let
         ${lib.optionalString ((s.model or null) == null) ''if grep -q '^model:' "$f"; then exit 1; fi''}
         ${lib.optionalString ((s.egress or null) != null) ''grep -qxF 'egress: ${s.egress}' "$f"''}
         ${lib.optionalString ((s.egress or null) == null) ''if grep -q '^egress:' "$f"; then exit 1; fi''}
-        ${lib.concatMapStrings (t: "grep -qxF -- '  - ${t}' \"$f\"\n") (toolsOf s)}
+        ${lib.concatMapStrings (t: "grep -qxF -- '  - ${t}' \"$f\"\n") (toolsOf s ++ s.skills or [ ])}
         ${
           if s.owns == [ ] then
             ''! grep -q '^mcpServers:' "$f"''
