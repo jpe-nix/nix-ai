@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.59.1](https://github.com/jpe-nix/nix-ai/compare/v8.59.0...v8.59.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **litellm-local:** ask-agent ignores a caller's Python path ([#3243](https://github.com/jpe-nix/nix-ai/issues/3243)) ([354f290](https://github.com/jpe-nix/nix-ai/commit/354f2902aa06829e585a50c2057ce03a7a5ef8fa))
+
 ## [8.59.0](https://github.com/jpe-nix/nix-ai/compare/v8.58.1...v8.59.0) (2026-11-28)
 
 
