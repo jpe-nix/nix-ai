@@ -1,25 +1,33 @@
 # Specialist subagents. One entry renders one Claude Code agent file and one
 # Codex role, registered in Codex config.toml under [agents.<name>].
 #
-# `owns` names the MCP servers only this specialist may load. Owned servers are
-# removed from every shared harness profile and render only into their owner's
-# agent, and an entry renders only once every server it owns is enabled.
+# `owns` names MCP servers reserved for a specialist. Owned servers are removed
+# from every shared harness profile and render only into their owner's agent.
+# Specialists with no owned servers render without MCP server configuration.
 #
 # `model` is the Claude model alias. Codex roles take no model: the Luna id is
 # resolved at runtime from Codex's own model cache, not pinned here.
 [
   {
     name = "youtrack-specialist";
-    description = "Sole owner of the YouTrack tracker: finds, creates, updates and comments on YouTrack issues, verifying every write by readback. Delegate all YouTrack work here.";
+    description = "YouTrack specialist: finds, creates, updates and comments on YouTrack issues by calling the clerk through the ask-youtrack-clerk skill, verifying writes by the clerk's readback.";
     model = "haiku";
     prompt = "applications/youtrack-specialist.md";
-    owns = [ "youtrack" ];
+    owns = [ ];
+    tools = [
+      "Skill"
+      "Bash"
+    ];
   }
   {
     name = "vikunja-specialist";
-    description = "Sole owner of the Vikunja task tracker: finds, files, labels, relates, comments on and completes Vikunja tasks, verifying every write by readback. Delegate all Vikunja work here.";
+    description = "Vikunja specialist: finds, files, labels, relates, comments on and completes Vikunja tasks by calling the clerk through the ask-vikunja-clerk skill, verifying writes by the clerk's readback.";
     prompt = "applications/vikunja-specialist.md";
-    owns = [ "vikunja" ];
+    owns = [ ];
+    tools = [
+      "Skill"
+      "Bash"
+    ];
   }
   {
     name = "github-specialist";
