@@ -188,6 +188,9 @@ assert
             # Prose from an agent that is not a clerk passes through unchanged.
             [ "$(ASK_AGENT_URL="$base" ${askAgent}/bin/ask-agent demo prose)" = "Done." ]
 
+            # A router address given with its /v1 suffix (as the shared config stores it) still works.
+            [ "$(ASK_AGENT_URL="$base/v1/" ${askAgent}/bin/ask-agent demo prose)" = "Done." ]
+
             touch "$out"
       '';
 }
