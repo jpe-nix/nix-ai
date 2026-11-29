@@ -62,6 +62,8 @@ let
       pkgs.jq
     ];
     text = ''
+      # A caller's dev shell may export its own Python path, which breaks check-jsonschema's imports.
+      unset PYTHONPATH PYTHONHOME
       ASK_AGENT_CLERK_SCHEMA=${ai-llm-prompts + "/agents/schemas/clerk-envelope.schema.json"} \
       LITELLM_LOCAL_URL=${lib.escapeShellArg (lib.removeSuffix "/v1" aiStack.localRouterUrl)} \
         exec bash ${./../scripts/ask-agent.sh} "$@"
