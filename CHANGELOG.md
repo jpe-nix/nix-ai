@@ -1,5 +1,17 @@
 # Changelog
 
+## [8.60.0](https://github.com/jpe-nix/nix-ai/compare/v8.59.1...v8.60.0) (2026-11-29)
+
+
+### Features
+
+* **specialists:** route the tracker specialists through their clerk skills ([#3248](https://github.com/jpe-nix/nix-ai/issues/3248)) ([91124a2](https://github.com/jpe-nix/nix-ai/commit/91124a26d63c552fee082e05526b10d8570e6bf1))
+
+
+### Bug Fixes
+
+* **ask-agent:** accept a router address with /v1 and require the envelope schema ([#3246](https://github.com/jpe-nix/nix-ai/issues/3246)) ([5986d1d](https://github.com/jpe-nix/nix-ai/commit/5986d1d81a3c38a313e57eb79ad04898805d6a1e))
+
 ## [8.59.1](https://github.com/jpe-nix/nix-ai/compare/v8.59.0...v8.59.1) (2026-11-29)
 
 
