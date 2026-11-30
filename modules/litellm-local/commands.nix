@@ -64,7 +64,14 @@ let
     text = ''
       # A caller's dev shell may export its own Python path, which breaks check-jsonschema's imports.
       unset PYTHONPATH PYTHONHOME
-      ASK_AGENT_CLERK_SCHEMA=${ai-llm-prompts + "/agents/schemas/clerk-envelope.schema.json"} \
+      ASK_AGENT_CLERK_SCHEMA=${
+        let
+          schema = ai-llm-prompts + "/agents/schemas/clerk-envelope.schema.json";
+        in
+        assert
+          builtins.pathExists schema || throw "ask-agent: the prompt pack input has no clerk envelope schema";
+        schema
+      } \
       LITELLM_LOCAL_URL=${lib.escapeShellArg (lib.removeSuffix "/v1" aiStack.localRouterUrl)} \
         exec bash ${./../scripts/ask-agent.sh} "$@"
     '';
