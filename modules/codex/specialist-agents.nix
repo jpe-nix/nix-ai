@@ -1,5 +1,5 @@
 # Codex roles for the specialists in lib/specialists.nix whose owned MCP servers
-# are all enabled. A role carries its owned servers; the shared mcp_servers
+# are all enabled; one that owns none always renders. A role carries its owned servers; the shared mcp_servers
 # table that every role inherits never does. Each role is registered under
 # [agents.<name>] in config.toml, resolved against ~/.codex.
 {

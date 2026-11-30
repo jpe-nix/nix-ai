@@ -1,5 +1,5 @@
 # Claude Code subagent files for the specialists in lib/specialists.nix whose
-# owned MCP servers are all enabled. Each file carries its owned servers in
+# owned MCP servers are all enabled; one that owns none always renders. Each file carries its owned servers in
 # frontmatter; no shared profile does.
 {
   lib,
