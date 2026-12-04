@@ -60,6 +60,11 @@ stdenv.mkDerivation (finalAttrs: {
   postPatch = ''
     cp ${./builtin-download.ts} packages/provider-node/src/zcode-builtin-download.ts
     source ${./disable-downloads.sh}
+    # Keep workspace dependency visibility while avoiding the hoisted linker's
+    # concurrent node_modules rename race.
+    substituteInPlace .npmrc \
+      --replace-fail 'node-linker=hoisted' 'node-linker=isolated'
+    printf '\n%s\n' 'shamefully-hoist=true' >> .npmrc
   '';
 
   # The hoisted layout nests a node_modules per workspace, and pnpmConfigHook
