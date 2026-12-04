@@ -89,9 +89,8 @@ in
 
   mlx-vlm-install-spec =
     assert
-      builtins.match "mlx-vlm @ https://github\\.com/Blaizzy/mlx-vlm/archive/[0-9a-f]{40}\\.zip" mlxVlmInstallSpec
-      != null
-      || throw "mlx-vlm install spec must resolve to a commit-pinned upstream archive: ${mlxVlmInstallSpec}";
+      builtins.match "mlx-vlm==[0-9]+\\.[0-9]+\\.[0-9]+" mlxVlmInstallSpec != null
+      || throw "mlx-vlm install spec must pin an exact release: ${mlxVlmInstallSpec}";
     pkgs.runCommand "check-mlx-vlm-install-spec" { } "touch $out";
 
   mlx-vlm-adapter = pkgs.runCommand "check-mlx-vlm-adapter" { } ''

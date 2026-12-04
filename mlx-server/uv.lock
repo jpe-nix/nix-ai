@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.14"
 resolution-markers = [
     "sys_platform == 'linux'",
@@ -14,6 +14,7 @@ exclude-newer-span = "P3D"
 
 [options.exclude-newer-package]
 certifi = { timestamp = "0001-01-01T00:00:00Z", span = "PT18H" }
+mlx-vlm = { timestamp = "0001-01-01T00:00:00Z", span = "PT1H" }
 
 [manifest]
 constraints = [
@@ -684,7 +685,7 @@ wheels = [
 
 [package.optional-dependencies]
 cpu = [
-    { name = "mlx-cpu" },
+    { name = "mlx-cpu", marker = "sys_platform == 'linux'" },
 ]
 
 [[package]]
@@ -766,14 +767,14 @@ requires-dist = [
     { name = "mlx", extras = ["cpu"], marker = "sys_platform == 'linux'", specifier = "==0.32.4" },
     { name = "mlx-audio", specifier = "==0.6.5" },
     { name = "mlx-lm", specifier = "==0.32.2" },
-    { name = "mlx-vlm", url = "https://github.com/Blaizzy/mlx-vlm/archive/d998a6207b7dc613b52618646dbea13a4799f7ca.zip" },
+    { name = "mlx-vlm", specifier = "==0.8.3" },
     { name = "transformers", specifier = "==5.22.1" },
 ]
 
 [[package]]
 name = "mlx-vlm"
-version = "0.8.0"
-source = { url = "https://github.com/Blaizzy/mlx-vlm/archive/d998a6207b7dc613b52618646dbea13a4799f7ca.zip" }
+version = "0.8.3"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
     { name = "datasets" },
@@ -796,42 +797,10 @@ dependencies = [
     { name = "uvicorn" },
     { name = "websockets" },
 ]
-sdist = { hash = "sha256:285f2d7f112c781c46a2f3d1435ee81f07739b7cf105599f14d43d1c2d49a1b1" }
-
-[package.metadata]
-requires-dist = [
-    { name = "cryptography", specifier = ">=43.0.0" },
-    { name = "datasets", specifier = ">=4.0.0" },
-    { name = "datasets", marker = "extra == 'train'", specifier = ">=2.19.1" },
-    { name = "fastapi", specifier = ">=0.95.1" },
-    { name = "gradio", marker = "extra == 'ui'", specifier = ">=5.19.0" },
-    { name = "httpx", specifier = ">=0.28.1" },
-    { name = "httpx2", marker = "extra == 'test'", specifier = ">=2.0.0,<3" },
-    { name = "jinja2", specifier = ">=3.1.0" },
-    { name = "llguidance", specifier = ">=1.7.0" },
-    { name = "miniaudio", specifier = ">=1.59" },
-    { name = "mlx", specifier = ">=0.32.4" },
-    { name = "mlx-audio", specifier = ">=0.6.2" },
-    { name = "mlx-cpu", marker = "extra == 'cpu'" },
-    { name = "mlx-cuda", marker = "extra == 'cuda'" },
-    { name = "numpy" },
-    { name = "opencv-python", specifier = ">=4.12.0.88" },
-    { name = "pillow", specifier = ">=10.3.0" },
-    { name = "pytest", marker = "extra == 'test'" },
-    { name = "pytest-xdist", marker = "extra == 'test'", specifier = ">=3.8,<4" },
-    { name = "python-multipart", specifier = ">=0.0.9" },
-    { name = "pyyaml", marker = "extra == 'train'", specifier = ">=6.0" },
-    { name = "requests", specifier = ">=2.31.0" },
-    { name = "sentencepiece", specifier = ">=0.2.0" },
-    { name = "sounddevice", marker = "extra == 'realtime'", specifier = ">=0.5.0" },
-    { name = "starlette", specifier = ">=1.0.1" },
-    { name = "starlette", marker = "extra == 'test'", specifier = ">=1.2.1" },
-    { name = "tqdm", specifier = ">=4.66.2" },
-    { name = "transformers", specifier = ">=5.14.0" },
-    { name = "uvicorn" },
-    { name = "websockets", specifier = ">=14.0" },
+sdist = { url = "https://files.pythonhosted.org/packages/cc/98/f21577c676a72d6f53097158793575e362655565620c24fabb31cd8cbba9/mlx_vlm-0.8.3.tar.gz", hash = "sha256:2fd5922eca3bda097cc4bd727b4652790d6d56abb473ab07ac3e7b0c3cfd43e4", size = 3244136, upload-time = "2026-12-04T09:55:15.861Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9b/f8/4232794819b0822a6ac586e102d7f82c303f3315cc6f435bf882761b8c2c/mlx_vlm-0.8.3-py3-none-any.whl", hash = "sha256:6820f68c42d53d2937c15cdd47d6a7cdf54b8cc0cb67aea0df437f76e5176a3d", size = 4037708, upload-time = "2026-12-04T09:55:11.868Z" },
 ]
-provides-extras = ["test", "ui", "cuda", "cpu", "train", "realtime"]
 
 [[package]]
 name = "multiprocess"
