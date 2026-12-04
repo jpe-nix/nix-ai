@@ -38,7 +38,7 @@ stdenv.mkDerivation (finalAttrs: {
     owner = "zai-org";
     repo = "ZCode";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-4LZIl6ofaxcmb28fu21Kc5oJAe+/AKRDAM/2xRKYxI8=";
+    hash = "sha256-OHOqUBAeIEFw21e/tL1DklHi1PGOoMZHqaHdCNh7u6g=";
   };
 
   # The full lockfile supplies the build; production deployments below keep
@@ -47,7 +47,7 @@ stdenv.mkDerivation (finalAttrs: {
     inherit (finalAttrs) pname version src;
     pnpm = pnpm_10_latest;
     fetcherVersion = 4;
-    hash = "sha256-q2ClqOoSG0/Oyi4H9snIUc0AVk5y40V+optxyMBfzn8=";
+    hash = "sha256-P6lhpDHkoWnHBHg5Hh9awh3Yz8ltHTj85PNe6UawFY8=";
   };
 
   nativeBuildInputs = [
@@ -60,6 +60,11 @@ stdenv.mkDerivation (finalAttrs: {
   postPatch = ''
     cp ${./builtin-download.ts} packages/provider-node/src/zcode-builtin-download.ts
     source ${./disable-downloads.sh}
+    # Keep workspace dependency visibility while avoiding the hoisted linker's
+    # concurrent node_modules rename race.
+    substituteInPlace .npmrc \
+      --replace-fail 'node-linker=hoisted' 'node-linker=isolated'
+    printf '\n%s\n' 'shamefully-hoist=true' >> .npmrc
   '';
 
   # The hoisted layout nests a node_modules per workspace, and pnpmConfigHook
