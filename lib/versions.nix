@@ -52,7 +52,7 @@ in
 
   # MCP servers (npm)
   # renovate: datasource=npm depName=mcp-remote
-  mcpRemote = "0.17.2";
+  mcpRemote = "0.15.2";
   # renovate: datasource=npm depName=@modelcontextprotocol/server-everything
   mcpEverything = "2.4.0";
   # renovate: datasource=npm depName=@modelcontextprotocol/server-filesystem
