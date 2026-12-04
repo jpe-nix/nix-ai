@@ -2,7 +2,7 @@
 #
 # WHY THIS EXISTS. nixosModules.herdr is a module — importable, but not
 # deployable on its own. ansible-proxmox-ai's `nixos_deploy` role runs
-# `nixos-rebuild --flake github:dryvist/nix-ai#<host> --target-host ...`, and
+# `nixos-rebuild --flake github:jpe-nix/nix-ai#<host> --target-host ...`, and
 # that dereferences `nixosConfigurations.<host>`. Without this file the flake
 # exports the module and nothing can deploy it, which is the state the herdr
 # work was in: a module with no consumer and a role with no attribute.

@@ -28,7 +28,7 @@ let
   # Permission engine still lives in nix-ai's `modules/common` because it's
   # also consumed by Codex/Gemini formatters. The raw permission data
   # (allow/ask/deny/domains) now comes from `nix-claude-code.lib.permissions`
-  # (Checkpoint 3, step 2; data true-up verified in dryvist/nix-claude-code#50);
+  # (Checkpoint 3, step 2; data true-up verified in jpe-nix/nix-claude-code#50);
   # only the formatter API stays local.
   # No exclusions: the categories Claude used to trim (shell, network) and
   # the individual commands (npm run, npm test) were removed from the

@@ -84,10 +84,10 @@
       flake = false;
     };
 
-    # Canonical dryvist plugin and cross-tool skill source. Retain the input
+    # Canonical shared plugin and cross-tool skill source. Retain the input
     # name for compatibility; non-Claude harnesses consume it directly.
     jacobpevans-cc-plugins = {
-      url = "github:dryvist/claude-code-plugins?ref=v6";
+      url = "github:JacobPEvans-ai/claude-code-plugins?ref=v6";
       flake = false;
     };
 
@@ -101,7 +101,7 @@
       # Pinned to main explicitly: nix-claude-code is git-flow (default
       # branch develop), so an unref'd url resolves to develop and tracks
       # unreleased commits instead of release-please-tagged releases.
-      url = "github:dryvist/nix-claude-code?ref=v2";
+      url = "github:jpe-nix/nix-claude-code?ref=v2";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         home-manager.follows = "home-manager";
@@ -120,7 +120,7 @@
     # Launcher source from the current API branch; the module flake above
     # remains pinned to its release branch.
     nix-claude-code-launcher-src = {
-      url = "github:dryvist/nix-claude-code?ref=v2";
+      url = "github:jpe-nix/nix-claude-code?ref=v2";
       flake = false;
     };
 
@@ -149,7 +149,7 @@
     };
 
     nix-agy = {
-      url = "github:dryvist/nix-agy?ref=v1";
+      url = "github:jpe-nix/nix-agy?ref=v1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

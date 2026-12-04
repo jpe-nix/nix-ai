@@ -150,7 +150,7 @@ jobs:
   # The reusable workflow's check job sets timeout-minutes: 5.
   lane-alias-parity:
     needs: lane-alias-names
-    uses: jpe-ansible/homelab-contracts/.github/workflows/alias-parity.yml@8d1293e15869b36b2d3971fde06dacd4f00fb325 # v5.79.3
+    uses: jpe-ansible/homelab-contracts/.github/workflows/alias-parity.yml@bb88d14fe9858fa90ad242c41444070fbd7e9eda # v5.82.0
     with:
       names-artifact: lane-alias-names
       names-files: lane-alias-parity-nix-ai.json
@@ -162,7 +162,7 @@ jobs:
     if: ${{ vars.FLAKE_LOCK_FRESH == 'true' }}
     permissions:
       contents: read
-    uses: JacobPEvans/.github/.github/workflows/_flake-lock-fresh.yml@5439186da4b60cda254ad5e53ae1f486edd3a0c9 # v1.68.0
+    uses: JacobPEvans/.github/.github/workflows/_flake-lock-fresh.yml@809f820511bd1e69f9a6829f3a9805bbaeb0fdd8 # v1.73.2
     with:
       max_age_days: 30
 
