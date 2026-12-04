@@ -111,7 +111,7 @@ in
   fabric-mcp = wheelApp {
     pname = "fabric-mcp";
     version = versions.fabricMcp;
-    hash = "sha256-6Cvq7zO1Tt57aB884lywFoH1EhKZBLS2DnUDKaEJ6wA=";
+    hash = "sha256-i1fB7d6fql8YlUQMz53CEP0sVQotWJ30o7szlWN4O6U=";
     deps =
       (with py; [
         click
@@ -130,7 +130,7 @@ in
   mcp-server-time = wheelApp {
     pname = "mcp-server-time";
     version = versions.mcpServerTime;
-    hash = "sha256-S4oYZejEXaLSJH5yyoPqCH5ci8WXycqTxj6RA660bDE=";
+    hash = "sha256-IWaoTxDQ8L43Tx3XNGoCL2jmIpMySHogQKr9mqJhYIA=";
     deps = with py; [
       mcp
       pydantic
