@@ -2,7 +2,8 @@
 # module. Holds the models the role map (lib/role-map.nix) references plus the
 # cluster-mode model; programs.mlx.roleMap's assertion requires every role-map
 # model to be an entry here. Per-model limits come from homelab-contracts;
-# backend-specific args and KV geometry stay local.
+# backend-specific args and KV geometry stay local. qwen38-27b lives in its own
+# file (12KB gate), merged below.
 let
   modelCatalog = import ./model-catalog.nix;
   ocr = modelCatalog."mlx-community/Unlimited-OCR-bf16";
@@ -34,7 +35,8 @@ let
       { }
   );
 in
-(import ./catalog-data-residents.nix { inherit modelCatalog; })
+(import ./catalog-data-qwen38-27b.nix)
+// (import ./catalog-data-residents.nix { inherit modelCatalog; })
 // {
   # Keep this entry while the pinned role map still names the vision model.
   # It is outside a host's static resident set unless explicitly selected.
