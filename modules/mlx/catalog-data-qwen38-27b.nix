@@ -70,7 +70,7 @@ in
   # No tok/s figure is recorded here on purpose. Decode on this host measured
   # 17.4-27.3 across runs producing byte-identical output, so a single-run
   # throughput number for this entry would be noise.
-  # Archived model (operator, 2026-12-03): do not add new uses. It stays the backend of the roles that select it today.
+  # Archived model: do not add new uses.
   qwen38-27b = {
     model = "mlx-community/Qwen3.8-27B-4bit";
     weightGb = 16.1;
