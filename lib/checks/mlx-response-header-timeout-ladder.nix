@@ -26,7 +26,7 @@ let
   overrideValue = 500;
 
   baseCfg = {
-    defaultModelKey = "qwen4-35b-a3b-mlx";
+    defaultModelKey = "qwen4-35b-a3b-mlx"; # gitleaks:allow
     catalog.qwen4-35b-a3b-mlx.class = "resident";
   };
 

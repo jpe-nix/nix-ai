@@ -1,0 +1,2 @@
+# Model-key strings in check fixtures that the generic-api-key rule flags.
+eb8a336fe572e3584894838536777c69dea9d105:lib/checks/mlx-response-header-timeout-ladder.nix:generic-api-key:29
