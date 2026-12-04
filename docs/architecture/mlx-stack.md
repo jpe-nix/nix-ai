@@ -60,9 +60,9 @@ graph TD
 
 ## Version Management
 
-- **Package pins**: `lib/versions.nix` for registry packages; `mlx-server/pyproject.toml` and `mlx-server/uv.lock` for the commit-pinned `mlx-vlm` source
+- **Package pins**: `lib/versions.nix` for registry packages; `mlx-server/pyproject.toml` and `mlx-server/uv.lock` for the MLX Python stack
 - **uvx wrappers**: `modules/mlx/packages.nix` — declarative Nix derivations for the MLX tools
-- **Auto-update**: Renovate updates registry pins from annotations and advances the `mlx-vlm` Git digest from its tracked upstream ref
+- **Auto-update**: Renovate updates registry pins from annotations and the `mlx-server` PyPI pins with their lock
 
 ## Package Delivery
 
