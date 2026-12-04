@@ -34,9 +34,9 @@ let
     inherit pkgs src;
     inherit (fixtures) hmConfig hmConfigLitellmLocal;
   };
-  mlxStaticServingChecks = import (src + "/lib/checks/mlx-static-serving.nix") {
-    inherit pkgs src;
-    inherit (fixtures) hmConfigStaticServing mkHmConfig;
+  mlxOmlxRuntimeChecks = import (src + "/lib/checks/mlx-omlx-runtime.nix") {
+    inherit pkgs;
+    inherit (fixtures) hmConfigStaticServing;
   };
   mlxCatalogChecks = import (src + "/lib/checks/mlx-catalog.nix") {
     inherit pkgs;
@@ -109,6 +109,6 @@ in
     // mlxCatalogVlmChecks
     // mlxCatalogRoleChecks
     // {
-      inherit (mlxStaticServingChecks) mlx-omlx-runtime;
+      inherit (mlxOmlxRuntimeChecks) mlx-omlx-runtime;
     };
 }
