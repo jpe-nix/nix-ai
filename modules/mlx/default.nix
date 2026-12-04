@@ -37,6 +37,7 @@ let
     inherit pkgs omlxPythonVersion;
     basePath = omlxBasePath;
     inherit (versions) omlxInstallSpec;
+    inherit (cfg) modelTrustRemoteCode;
     modelDir = "${cfg.huggingFaceHome}/hub";
   };
   mlxAudioServer = import ./mlx-audio-server.nix {

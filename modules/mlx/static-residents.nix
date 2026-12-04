@@ -13,7 +13,6 @@ let
     mlxModelServerPkgs
     mkModelArgs
     workerEnv
-    omlxBasePath
     ;
   modelServerPreflight = pkgs.writeShellApplication {
     name = "mlx-model-server-preflight";
@@ -22,15 +21,6 @@ let
   };
   gib = 1024 * 1024 * 1024;
   contracts = cfg.staticResidentContracts;
-  omlxConfigHome = lib.removePrefix "${config.home.homeDirectory}/" omlxBasePath;
-  trustedModels = lib.filterAttrs (_: trustRemoteCode: trustRemoteCode) cfg.modelTrustRemoteCode;
-  omlxModelSettings = {
-    version = 3;
-    models = lib.mapAttrs' (
-      modelId: _:
-      lib.nameValuePair (lib.replaceStrings [ "/" ] [ "--" ] modelId) { trust_remote_code = true; }
-    ) trustedModels;
-  };
   residentWeightMb =
     lib.foldl' (acc: contract: acc + contract.weightGb) 0 (lib.attrValues contracts) * 1024;
   localProxyRoutesEnabled =
@@ -174,9 +164,6 @@ in
       activation.createStaticMlxLogDir = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         run mkdir -p "${config.home.homeDirectory}/Library/Logs/mlx-model-server"
       '';
-      file = lib.mkIf (omlxModelSettings.models != { }) {
-        "${omlxConfigHome}/model_settings.json".text = builtins.toJSON omlxModelSettings;
-      };
     }
     // lib.optionalAttrs localProxyRoutesEnabled {
       file.".config/mlx/resident-model-limits.json".text = builtins.toJSON consumerConfig;

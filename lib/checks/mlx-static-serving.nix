@@ -54,6 +54,7 @@ let
   );
   qwenAgent = lib.findFirst (agent: agent.config.Label == "dev.mlx-model-server") null residentAgents;
   qwenLauncher = builtins.elemAt qwenAgent.config.ProgramArguments 1;
+  omlxSettingsHomeKey = ".config/mlx/omlx/model_settings.json";
   labels = map (agent: agent.config.Label) residentAgents;
   contracts = cfg.staticResidentContracts;
   mlxLmServer = import ../../modules/mlx/mlx-lm-server.nix {
@@ -152,6 +153,12 @@ let
   omlxRuntimeTest = pkgs.runCommand "check-mlx-omlx-runtime" { } ''
     launcher=${lib.escapeShellArg qwenLauncher}
     grep -Fq -- '--python 3.13' "$launcher"
+    grep -Fq -- 'mkdir -p' "$launcher"
+    grep -Fq -- 'install -m 0644' "$launcher"
+    grep -Fq -- ${lib.escapeShellArg "${hmConfigStaticServing.config.home.homeDirectory}/${omlxSettingsHomeKey}"} "$launcher"
+    settings_file="$(${pkgs.gnused}/bin/sed -n 's/^settings_file=//p' "$launcher")"
+    case "$settings_file" in /nix/store/*) ;; *) exit 1 ;; esac
+    ${pkgs.jq}/bin/jq -e '.version == 3 and .models["mlx-community--Qwen4-35B-A3B-oQ6e-mtp"].trust_remote_code == true' "$settings_file" >/dev/null
     touch "$out"
   '';
 in
@@ -269,8 +276,11 @@ in
   mlx-static-resident-generation-watchdog = generationWatchdogTest;
   mlx-static-resident-cache = cachePreflightTest;
   mlx-omlx-runtime =
-    if qwen.backend == "omlx" then
+    if
+      qwen.backend == "omlx"
+      && !(builtins.hasAttr omlxSettingsHomeKey hmConfigStaticServing.config.home.file)
+    then
       omlxRuntimeTest
     else
-      throw "the workstation default resident must launch the oMLX backend";
+      throw "the workstation default must launch oMLX without a Home Manager model_settings.json file";
 }

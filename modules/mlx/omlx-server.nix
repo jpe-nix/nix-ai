@@ -4,10 +4,25 @@
   omlxPythonVersion,
   basePath,
   modelDir,
+  modelTrustRemoteCode ? { },
 }:
+let
+  modelSettings = {
+    version = 3;
+    models = pkgs.lib.mapAttrs' (
+      modelId: _:
+      pkgs.lib.nameValuePair (pkgs.lib.replaceStrings [ "/" ] [ "--" ] modelId) {
+        trust_remote_code = true;
+      }
+    ) (pkgs.lib.filterAttrs (_: trustRemoteCode: trustRemoteCode) modelTrustRemoteCode);
+  };
+  modelSettingsFile = pkgs.writeText "omlx-model-settings.json" (builtins.toJSON modelSettings);
+in
 {
   pkg = pkgs.writeShellScriptBin "omlx-model-server" ''
+    settings_file=${modelSettingsFile}
     ${pkgs.coreutils}/bin/mkdir -p ${pkgs.lib.escapeShellArg basePath}
+    ${pkgs.coreutils}/bin/install -m 0644 "$settings_file" ${pkgs.lib.escapeShellArg "${basePath}/model_settings.json"}
     exec ${pkgs.uv}/bin/uvx \
       --python ${omlxPythonVersion} \
       --exclude-newer-package 'transformers=1 day' \
