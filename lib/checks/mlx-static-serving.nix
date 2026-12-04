@@ -62,6 +62,22 @@ let
     versions = import ../../lib/versions.nix;
   };
   qwen = contracts."mlx-community/Qwen4-35B-A3B-oQ6e-mtp";
+  qwenLocalRoute = lib.findFirst (
+    route: route.model_name == "medium-local"
+  ) null hmConfigStaticServing.config.programs.litellmLocal.renderedConfig.model_list;
+  modelServerNameFor =
+    backend:
+    import ../model-server-name.nix {
+      inherit lib backend;
+      modelId = "mlx-community/example-model";
+    };
+  otherBackendNamesUnchanged =
+    lib.all (backend: modelServerNameFor backend == "mlx-community/example-model")
+      [
+        "mlx-lm"
+        "mlx-vlm"
+        "mlx-audio"
+      ];
   small9b = contracts."mlx-community/Qwen3.5-9B-OptiQ-4bit";
   session = hmConfigStaticServing.config.home.sessionVariables;
   limits =
@@ -278,6 +294,9 @@ in
   mlx-omlx-runtime =
     if
       qwen.backend == "omlx"
+      && qwen.serverModelName == "mlx-community--Qwen4-35B-A3B-oQ6e-mtp"
+      && qwenLocalRoute.litellm_params.model == "custom_openai/mlx-community--Qwen4-35B-A3B-oQ6e-mtp"
+      && otherBackendNamesUnchanged
       && !(builtins.hasAttr omlxSettingsHomeKey hmConfigStaticServing.config.home.file)
     then
       omlxRuntimeTest

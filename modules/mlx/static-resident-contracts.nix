@@ -35,8 +35,10 @@ lib.mapAttrs' (
         };
     roles = lib.filterAttrs (_: model: model == entry.model) config.services.aiStack.models;
     backend = cfg.modelBackends.${entry.model} or cfg.modelServerBackend;
-    serverModelName =
-      if backend == "omlx" then lib.replaceStrings [ "/" ] [ "--" ] entry.model else entry.model;
+    serverModelName = import ../../lib/model-server-name.nix {
+      inherit lib backend;
+      modelId = entry.model;
+    };
   in
   lib.nameValuePair entry.model {
     inherit (entry)

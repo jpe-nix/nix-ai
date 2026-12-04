@@ -103,6 +103,13 @@ let
           lib.min maxLocalContextWindow contextWindow
         else
           contextWindow;
+    }
+    // lib.optionalAttrs (m.id != null) {
+      serverModelName = import ../../lib/model-server-name.nix {
+        inherit lib;
+        modelId = m.id;
+        backend = config.programs.mlx.modelBackends.${m.id} or config.programs.mlx.modelServerBackend;
+      };
     };
   resolvedLocalModels = map resolveRung cfg.localModels;
   resolvedChains = lib.mapAttrs (_: map resolveRung) cfg.isolatedChains;
