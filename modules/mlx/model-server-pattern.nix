@@ -44,6 +44,7 @@
   cfg,
   mlxLmServer,
   mlxLmPrServer,
+  omlxServer,
   mlxVlmServer,
   mlxAudioServer,
 }:
@@ -51,6 +52,7 @@ let
   patterns = {
     mlx-lm = lib.escapeRegex mlxLmServer.launchScriptBasename;
     mlx-lm-pr = lib.escapeRegex mlxLmPrServer.launchScriptBasename;
+    omlx = lib.escapeRegex omlxServer.launchScriptBasename;
     # The per-model VLM adapter runs as a script path in uvx argv.
     mlx-vlm = lib.escapeRegex mlxVlmServer.launchScriptBasename;
     mlx-vlm-native = lib.escapeRegex mlxVlmServer.nativeLaunchScriptBasename;

@@ -139,107 +139,13 @@ rec {
   # fabric-launchd positive check (default eval has enableServer = false).
   hmConfigFabricServer = mkHmConfig [ { programs.fabric.enableServer = true; } ];
 
-  # Third evaluation exercising programs.mlx.catalog (lib/checks/mlx.nix
-  # mlx-catalog): a server-like selection plus one direct host override that
-  # must beat the catalog's mkDefault.
-  hmConfigCatalog = mkHmConfig [
-    {
-      programs.mlx = {
-        catalog = {
-          qwen38-27b = {
-            class = "resident";
-            roles = [ "judge" ];
-          };
-          # Swap-class text entry exercises its default ttl and model concurrency.
-          mimo-9b.class = "swap";
-          # OCR stays in the pinned role map and exercises the VLM backend.
-          unlimited-ocr = {
-            class = "swap";
-            tweaks.ttl = 600;
-          };
-        };
-        # Direct host setting on a catalog-managed key must win over the catalog.
-        modelFlagOverrides."mlx-community/Qwen3.8-27B-4bit".cacheMemoryMb = 8192;
-      };
-      programs.litellmLocal.enable = true;
-      services.aiStack = {
-        llmEndpoint = "router";
-        llmRouterEndpoint = "https://router.example.invalid/v1";
-        llmEndpointTokenFile = "/tmp/test-router-token";
-      };
-    }
-  ];
-
-  # The MacBook production static-resident shape: both resident catalog
-  # entries, the stable role mapping, and no swap-class selection.
-  hmConfigStaticServing = mkHmConfig [
-    {
-      programs = {
-        mlx = {
-          enable = true;
-          staticResidentLocalProxyConsumers = true;
-          memoryHardLimitGb = 46;
-          roleMap = {
-            models = {
-              qwen38-27b = mkMlxRoleModel "qwen38-27b";
-              qwen35-9b = mkMlxRoleModel "qwen35-9b";
-            };
-            roles = {
-              default.model = "qwen38-27b";
-              fast.model = "qwen35-9b";
-              judge.model = "qwen35-9b";
-              recorder.model = "qwen35-9b";
-              cheap.model = "qwen35-9b";
-              small.model = "qwen35-9b";
-            };
-            hosts.workstation = {
-              resident = [
-                "qwen38-27b"
-                "qwen35-9b"
-              ];
-              swap = [ ];
-            };
-          };
-          catalog = {
-            qwen38-27b = {
-              class = "resident";
-              roles = [ "default" ];
-            };
-            qwen35-9b = {
-              class = "resident";
-              roles = [
-                "fast"
-                "judge"
-                "recorder"
-                "cheap"
-                "small"
-              ];
-            };
-          };
-        };
-        litellmLocal = {
-          enable = true;
-          routerEntryModel = "medium";
-          localModels = [
-            {
-              name = "medium";
-              router = "medium";
-            }
-            {
-              name = "medium-local";
-              id = localMlxCatalog.qwen38-27b.model;
-            }
-          ];
-        };
-        qwen-code.enable = true;
-      };
-      services.aiStack = {
-        llmEndpoint = "router";
-        llmRouterEndpoint = "https://router.example.invalid/v1";
-        llmEndpointTokenFile = "/tmp/test-router-token";
-      };
-    }
-  ];
+  inherit
+    (import ./checks-fixtures-mlx-omlx.nix {
+      inherit mkHmConfig localMlxCatalog mkMlxRoleModel;
+    })
+    hmConfigCatalog
+    hmConfigStaticServing
+    ;
 
   # Two evaluations for the role-registry check (lib/checks/mlx-catalog-roles.nix).
   # The first binds the `small` role to a swap-class entry; the second assigns
@@ -255,7 +161,7 @@ rec {
         llmEndpointTokenFile = "/tmp/test-router-token";
       };
       programs.mlx.catalog = {
-        qwen38-27b.class = "resident";
+        qwen4-35b-a3b-mlx.class = "resident";
         mimo-9b = {
           class = "swap";
           roles = [ "small" ];
@@ -272,7 +178,7 @@ rec {
         llmEndpointTokenFile = "/tmp/test-router-token";
       };
       programs.mlx.catalog = {
-        qwen38-27b = {
+        qwen4-35b-a3b-mlx = {
           class = "resident";
           roles = [ "small" ];
         };
@@ -293,23 +199,23 @@ rec {
         enable = true;
         roleMap = {
           models = {
-            qwen38-27b = mkMlxRoleModel "qwen38-27b";
+            qwen4-35b-a3b-mlx = mkMlxRoleModel "qwen4-35b-a3b-mlx";
             mimo-9b = mkMlxRoleModel "mimo-9b";
           };
           roles = {
-            default.model = "qwen38-27b";
+            default.model = "qwen4-35b-a3b-mlx";
             fast.model = "mimo-9b";
           };
           hosts.workstation = {
             resident = [
-              "qwen38-27b"
+              "qwen4-35b-a3b-mlx"
               "mimo-9b"
             ];
             swap = [ ];
           };
         };
         catalog = {
-          qwen38-27b = {
+          qwen4-35b-a3b-mlx = {
             class = "resident";
             roles = [ "default" ];
           };

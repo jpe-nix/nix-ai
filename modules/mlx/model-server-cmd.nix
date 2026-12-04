@@ -53,15 +53,18 @@ rec {
       backend = backendFor modelId;
       # mlx_audio.server has no --model flag and loads the repo id a request names.
       modelFlag =
-        if backend != "mlx-audio" then
+        if backend == "omlx" then
+          [ ]
+        else if backend == "mlx-audio" then
+          if revision == null then
+            [ ]
+          else
+            throw "programs.mlx.modelRevisions.\"${modelId}\": mlx-audio serves the repo id and cannot load a pinned revision."
+        else
           [
             "--model"
             modelArg
-          ]
-        else if revision == null then
-          [ ]
-        else
-          throw "programs.mlx.modelRevisions.\"${modelId}\": mlx-audio serves the repo id and cannot load a pinned revision.";
+          ];
       mtp =
         cfg.modelMtpProfiles.${modelId} or {
           enable = false;
@@ -103,10 +106,7 @@ rec {
         (toString (effectiveConcurrency modelId))
         "--prompt-concurrency"
         (toString (effectiveConcurrency modelId))
-        # 16 slots: the fleet has roughly 8 Hermes profiles plus
-        # Hindsight and interactive clients interleaving turns on the
-        # 27B model, and a 4-slot cache measured hits at 4.7s versus
-        # 98-154s misses re-prefilling roughly 20k tokens.
+        # 16 slots cover interleaved conversations across the local client pool.
         "--prompt-cache-size"
         # Per-model via promptCacheSize; 16 unless a catalog entry lowers it.
         # Each cached prompt holds Metal buffers, so the count bounds the
@@ -172,10 +172,15 @@ rec {
         "--draft-block-size"
         (toString mtp.draftBlockSize)
       ];
+      omlxFlags = [
+        "--max-concurrent-requests"
+        (toString (effectiveConcurrency modelId))
+      ];
       mlxModelServerFlags =
         {
           mlx-lm = mlxLmFlags;
           mlx-lm-pr = mlxLmPrFlags;
+          omlx = omlxFlags;
           mlx-vlm = mlxVlmFlags;
           mlx-vlm-native = mlxVlmNativeFlags;
           mlx-audio = [ ];
