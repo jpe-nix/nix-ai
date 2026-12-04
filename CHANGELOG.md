@@ -1,5 +1,13 @@
 # Changelog
 
+## [8.62.1](https://github.com/jpe-nix/nix-ai/compare/v8.62.0...v8.62.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **mcp:** match the MCP server pins to their hashes ([#3278](https://github.com/jpe-nix/nix-ai/issues/3278)) ([c5db5c3](https://github.com/jpe-nix/nix-ai/commit/c5db5c35f81659098d4240c7ae206585f10c7bf4))
+* **zcode:** fetch pnpm dependencies with the isolated linker ([#3277](https://github.com/jpe-nix/nix-ai/issues/3277)) ([27eaf82](https://github.com/jpe-nix/nix-ai/commit/27eaf82b4d8145c4a6a9955b86e8ba3897f48da4))
+
 ## [8.62.0](https://github.com/jpe-nix/nix-ai/compare/v8.61.0...v8.62.0) (2026-12-04)
 
 
