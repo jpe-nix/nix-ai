@@ -13,6 +13,7 @@ in
   # mlx-lm PR #2086 adds inkling2_loop support. Prefill and decode are copied
   # from the measured Qwen3.8-27B row, a dense model slower than this
   # 3.4B-active MoE.
+  # Archived model (operator, 2026-12-03): do not add new uses. It stays the backend of the roles that select it today.
   inkling-2-mini = {
     model = "mlx-community/Inkling-2-Mini-4bit";
     revision = "9c0e2960609ba7cb40daf92c6f7bf8ed56e1dd62";

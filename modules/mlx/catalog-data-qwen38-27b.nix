@@ -29,7 +29,7 @@ let
   );
 in
 {
-  # Resident Hermes goal judge and default small/midsize model.
+  # Archived, do not add new uses. Resident Hermes goal judge and default small/midsize model.
   #
   # Drop-in successor to qwen36-27b-mxfp4: both are model_type qwen3_5_text with
   # an IDENTICAL attention topology — 64 layers split 16 full_attention /
@@ -70,6 +70,7 @@ in
   # No tok/s figure is recorded here on purpose. Decode on this host measured
   # 17.4-27.3 across runs producing byte-identical output, so a single-run
   # throughput number for this entry would be noise.
+  # Archived model (operator, 2026-12-03): do not add new uses. It stays the backend of the roles that select it today.
   qwen38-27b = {
     model = "mlx-community/Qwen3.8-27B-4bit";
     weightGb = 16.1;
