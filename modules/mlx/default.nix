@@ -31,6 +31,12 @@ let
   mlxVlmServer = import ./mlx-vlm-server.nix {
     inherit pkgs mlxVlmInstallSpec uvPythonVersion;
   };
+  omlxBasePath = "${config.home.homeDirectory}/.config/mlx/omlx";
+  omlxServer = import ./omlx-server.nix {
+    inherit pkgs uvPythonVersion omlxBasePath;
+    inherit (versions) omlxInstallSpec;
+    modelDir = "${cfg.huggingFaceHome}/hub";
+  };
   mlxAudioServer = import ./mlx-audio-server.nix {
     inherit pkgs mlxAudioInstallSpec uvPythonVersion;
   };
@@ -41,6 +47,7 @@ let
   mlxModelServerPkgs = {
     mlx-lm = mlxLmServer.pkg;
     mlx-lm-pr = mlxLmPrServer.pkg;
+    omlx = omlxServer.pkg;
     mlx-vlm = mlxVlmServer.pkg;
     mlx-vlm-native = mlxVlmServer.nativePkg;
     mlx-audio = mlxAudioServer.pkg;
@@ -69,6 +76,7 @@ let
         cfg
         mlxLmServer
         mlxLmPrServer
+        omlxServer
         mlxVlmServer
         mlxAudioServer
         ;
@@ -111,6 +119,7 @@ in
       workerEnv
       parakeetMlxVersion
       mlxVlmInstallSpec
+      omlxBasePath
       apiUrl
       clientApiUrl
       uvPythonVersion

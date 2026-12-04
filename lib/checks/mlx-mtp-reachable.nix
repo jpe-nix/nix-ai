@@ -41,7 +41,7 @@
 let
   helpers = import ./helpers.nix { inherit pkgs; };
 
-  target = "mlx-community/Qwen3.8-27B-4bit";
+  target = "mlx-community/mtp-fixture-target";
 
   hmConfigMtp = mkHmConfig [
     {
@@ -52,7 +52,6 @@ let
         llmEndpointTokenFile = "/tmp/test-router-token";
       };
       programs.mlx = {
-        catalog.qwen38-27b.class = "resident";
         enabledBackends = [
           "mlx-lm"
           "mlx-vlm-native"
@@ -61,10 +60,7 @@ let
         modelConcurrencyLimits.${target} = 2;
         modelMtpProfiles.${target} = {
           enable = true;
-          # Native MTP tensors from Qwen/Qwen3.8-27B in the standalone MLX
-          # drafter format mlx-vlm expects, quantized independently of the
-          # target: this 6-bit drafter serves the 4-bit weights above.
-          drafterModel = "lukaskremla/Qwen3.8-27B-MTP-6bit-MLX";
+          drafterModel = "mlx-community/mtp-fixture-drafter";
           maxNumSeqs = 2;
           draftBlockSize = 3;
         };

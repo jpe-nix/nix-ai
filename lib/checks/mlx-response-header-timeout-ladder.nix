@@ -22,12 +22,12 @@
   mkHmConfig,
 }:
 let
-  target = "mlx-community/Qwen3.8-27B-4bit";
+  target = "mlx-community/Qwen4-35B-A3B-oQ6e-mtp";
   overrideValue = 500;
 
   baseCfg = {
-    defaultModelKey = "qwen38-27b";
-    catalog.qwen38-27b.class = "resident";
+    defaultModelKey = "qwen4-35b-a3b-mlx";
+    catalog.qwen4-35b-a3b-mlx.class = "resident";
   };
 
   ladderGoodHm = mkHmConfig [

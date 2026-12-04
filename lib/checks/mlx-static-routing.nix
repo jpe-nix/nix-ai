@@ -12,7 +12,7 @@ let
   fallbackFor =
     group: lib.findFirst (entry: entry ? ${group}) null renderedConfig.litellm_settings.fallbacks;
   contracts = hmConfigStaticServing.config.programs.mlx.staticResidentContracts;
-  qwen = contracts."mlx-community/Qwen3.8-27B-4bit";
+  qwen = contracts."mlx-community/Qwen4-35B-A3B-oQ6e-mtp";
   small9b = contracts."mlx-community/Qwen3.5-9B-OptiQ-4bit";
   judge = routeFor "judge";
   fast = routeFor "fast";
@@ -30,7 +30,7 @@ in
       && judge.model_info.max_input_tokens == small9b.maxInputTokens
       && judge.model_info.max_output_tokens == small9b.maxOutputTokens
       && fast.litellm_params.model == judge.litellm_params.model
-      && default.litellm_params.model == "custom_openai/${qwen.model}"
+      && default.litellm_params.model == "custom_openai/${qwen.serverModelName}"
       && default.litellm_params.api_base == "http://127.0.0.1:${toString qwen.servicePort}/v1"
       && medium.litellm_params.model == "openai/medium"
       && medium.litellm_params.api_base == "os.environ/LLM_ROUTER_URL"
@@ -39,7 +39,7 @@ in
           "medium-local"
           "medium-homelab"
         ]
-      && mediumLocal.litellm_params.model == "custom_openai/${qwen.model}"
+      && mediumLocal.litellm_params.model == "custom_openai/${qwen.serverModelName}"
       && mediumLocal.litellm_params.api_base == "os.environ/LOCAL_LLM_URL"
     then
       helpers.mkMarker "check-mlx-static-resident-routing" "LiteLLM routes resident aliases locally and preserves the router-first medium chain"

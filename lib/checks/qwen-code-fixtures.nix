@@ -32,7 +32,7 @@ in
     {
       programs.qwen-code = {
         enable = true;
-        model = "qwen38-27b";
+        model = "qwen4-35b-a3b-mlx";
       };
       services.aiStack = {
         llmEndpoint = "router";

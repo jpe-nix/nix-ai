@@ -23,6 +23,7 @@ let
       "mlx-lm-pr"
       "mlx-vlm"
       "mlx-vlm-native"
+      "omlx"
     ]
     && (serving.endpoint or null) == "/v1/chat/completions";
   # Speech residents serve the audio endpoints instead of chat completions.

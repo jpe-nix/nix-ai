@@ -15,11 +15,11 @@ let
   qwenChain = [
     {
       name = "qwen-local";
-      id = "mlx-community/Qwen3.8-27B-4bit";
+      id = "mlx-community/isolated-chain-fixture";
     }
     {
       name = "qwen-homelab";
-      router = "qwen3.8-27b";
+      router = "test-router-model";
       contextWindow = 32768;
     }
   ];
@@ -36,7 +36,7 @@ let
             localEndpoint = "http://127.0.0.1:18080/v1";
             isolatedChains = chains;
           };
-          mlx.modelContextWindows."mlx-community/Qwen3.8-27B-4bit" = 32768;
+          mlx.modelContextWindows."mlx-community/isolated-chain-fixture" = 32768;
         };
         services.aiStack = {
           llmEndpoint = "router";
@@ -70,7 +70,7 @@ let
   qwenLocalEntry = lib.findFirst (d: d.model_name == "qwen-local") { } rendered.model_list;
   qwenLocalWindowDerived = (qwenLocalEntry.model_info.max_input_tokens or null) == 32768;
   qwenHomelabRouted = lib.any (
-    d: d.model_name == "qwen-homelab" && d.litellm_params.model == "openai/qwen3.8-27b"
+    d: d.model_name == "qwen-homelab" && d.litellm_params.model == "openai/test-router-model"
   ) rendered.model_list;
 
   # home-manager throws on ANY failed assertion once `config` is touched, so
@@ -97,7 +97,7 @@ let
       qwen = [
         {
           name = "qwen-openrouter";
-          router = "qwen3.8-27b";
+          router = "test-router-model";
         }
       ];
     });
@@ -118,7 +118,7 @@ in
       || throw "qwen-local declares no contextWindow, so it must inherit programs.mlx.modelContextWindows; without it the chain cannot escape an overflow; got ${builtins.toJSON qwenLocalEntry}";
     assert
       qwenHomelabRouted
-      || throw "qwen-homelab must render as openai/qwen3.8-27b against the shared router, with no terminal rung appended";
+      || throw "qwen-homelab must render as openai/test-router-model against the shared router, with no terminal rung appended";
     assert
       plainChainAccepted
       || throw "the qwen chain must evaluate: it is the positive control for the negative cases below";

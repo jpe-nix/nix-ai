@@ -26,23 +26,23 @@ let
       enable = true;
       roleMap = {
         models = {
-          qwen38-27b = mkMlxRoleModel "qwen38-27b";
+          qwen4-35b-a3b-mlx = mkMlxRoleModel "qwen4-35b-a3b-mlx";
           mimo-9b = mkMlxRoleModel "mimo-9b";
         };
         roles = {
-          default.model = "qwen38-27b";
+          default.model = "qwen4-35b-a3b-mlx";
           fast.model = "mimo-9b";
         };
         hosts.workstation = {
           resident = [
-            "qwen38-27b"
+            "qwen4-35b-a3b-mlx"
             "mimo-9b"
           ];
           swap = [ ];
         };
       };
       catalog = {
-        qwen38-27b = {
+        qwen4-35b-a3b-mlx = {
           class = "resident";
           roles = [ "default" ];
         };

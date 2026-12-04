@@ -141,14 +141,14 @@ in
       {
         name = "qwen-code.model.static-resident";
         actual = staticCfg.model;
-        expected = "qwen35-9b";
+        expected = "qwen4-35b-a3b-mlx";
       }
       {
         name = "qwen-code.models.static-resident";
         actual = staticCfg.models;
         expected = [
+          "qwen4-35b-a3b-mlx"
           "qwen35-9b"
-          "qwen38-27b"
         ];
       }
       {
@@ -285,7 +285,7 @@ in
       {
         name = "selected physical model id";
         actual = modelId;
-        expected = "mlx-community/Qwen3.5-9B-OptiQ-4bit";
+        expected = "mlx-community/Qwen4-35B-A3B-oQ6e-mtp";
       }
       {
         name = "selected model is statically resident";
@@ -295,30 +295,30 @@ in
       {
         name = "endpoint is the resident model server";
         actual = staticEndpoint;
-        expected = "http://127.0.0.1:11409/v1";
+        expected = "http://127.0.0.1:11427/v1";
       }
       {
-        name = "the larger resident stays selectable on its own endpoint";
+        name = "the smaller resident stays selectable on its own endpoint";
         actual = [
-          (staticMode.modelId "qwen38-27b")
-          (staticMode.endpoint "qwen38-27b")
+          (staticMode.modelId "qwen35-9b")
+          (staticMode.endpoint "qwen35-9b")
         ];
         expected = [
-          "mlx-community/Qwen3.8-27B-4bit"
-          "http://127.0.0.1:11427/v1"
+          "mlx-community/Qwen3.5-9B-OptiQ-4bit"
+          "http://127.0.0.1:11409/v1"
         ];
       }
       {
-        name = "rendered default names the physical model";
+        name = "rendered default names the oMLX API model";
         actual = staticSettings.model.name;
-        expected = modelId;
+        expected = staticMode.serverModelName staticCfg.model;
       }
       {
-        name = "rendered provider model names the physical model";
+        name = "rendered provider model names match each resident API";
         actual = map (entry: entry.name) staticSettings.modelProviders.openai;
         expected = [
-          modelId
-          (staticMode.modelId "qwen38-27b")
+          (staticMode.serverModelName "qwen4-35b-a3b-mlx")
+          (staticMode.serverModelName "qwen35-9b")
         ];
       }
       {
@@ -326,7 +326,7 @@ in
         actual = map (entry: entry.baseUrl) staticSettings.modelProviders.openai;
         expected = [
           staticEndpoint
-          (staticMode.endpoint "qwen38-27b")
+          (staticMode.endpoint "qwen35-9b")
         ];
       }
       {

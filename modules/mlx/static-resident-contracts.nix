@@ -34,6 +34,9 @@ lib.mapAttrs' (
           concurrency = servedConcurrency entry;
         };
     roles = lib.filterAttrs (_: model: model == entry.model) config.services.aiStack.models;
+    backend = cfg.modelBackends.${entry.model} or cfg.modelServerBackend;
+    serverModelName =
+      if backend == "omlx" then lib.replaceStrings [ "/" ] [ "--" ] entry.model else entry.model;
   in
   lib.nameValuePair entry.model {
     inherit (entry)
@@ -47,7 +50,7 @@ lib.mapAttrs' (
     concurrency = servedConcurrency entry;
     catalogKey = name;
     launchdLabel = if roles ? default then "dev.mlx-model-server" else "dev.mlx-model-server.${name}";
-    backend = cfg.modelBackends.${entry.model} or cfg.modelServerBackend;
+    inherit backend serverModelName;
     maxInputTokens = capContext entry.contextWindowTokens - entry.maxOutputTokens;
     timeoutSeconds = timeouts.requestTimeoutSeconds;
     inherit (timeouts) pipeTimeoutSeconds;

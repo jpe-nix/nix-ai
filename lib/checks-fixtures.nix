@@ -145,8 +145,14 @@ rec {
   hmConfigCatalog = mkHmConfig [
     {
       programs.mlx = {
+        enable = true;
+        enabledBackends = [
+          "mlx-lm"
+          "omlx"
+          "mlx-vlm"
+        ];
         catalog = {
-          qwen38-27b = {
+          qwen4-35b-a3b-mlx = {
             class = "resident";
             roles = [ "judge" ];
           };
@@ -159,7 +165,7 @@ rec {
           };
         };
         # Direct host setting on a catalog-managed key must win over the catalog.
-        modelFlagOverrides."mlx-community/Qwen3.8-27B-4bit".cacheMemoryMb = 8192;
+        modelFlagOverrides."mlx-community/MiMo-V2.6-Distill-Qwen-9B-OptiQ-4bit".cacheMemoryMb = 8192;
       };
       programs.litellmLocal.enable = true;
       services.aiStack = {
@@ -181,11 +187,11 @@ rec {
           memoryHardLimitGb = 46;
           roleMap = {
             models = {
-              qwen38-27b = mkMlxRoleModel "qwen38-27b";
+              qwen4-35b-a3b-mlx = mkMlxRoleModel "qwen4-35b-a3b-mlx";
               qwen35-9b = mkMlxRoleModel "qwen35-9b";
             };
             roles = {
-              default.model = "qwen38-27b";
+              default.model = "qwen4-35b-a3b-mlx";
               fast.model = "qwen35-9b";
               judge.model = "qwen35-9b";
               recorder.model = "qwen35-9b";
@@ -194,14 +200,14 @@ rec {
             };
             hosts.workstation = {
               resident = [
-                "qwen38-27b"
+                "qwen4-35b-a3b-mlx"
                 "qwen35-9b"
               ];
               swap = [ ];
             };
           };
           catalog = {
-            qwen38-27b = {
+            qwen4-35b-a3b-mlx = {
               class = "resident";
               roles = [ "default" ];
             };
@@ -227,7 +233,7 @@ rec {
             }
             {
               name = "medium-local";
-              id = localMlxCatalog.qwen38-27b.model;
+              id = localMlxCatalog.qwen4-35b-a3b-mlx.model;
             }
           ];
         };
@@ -255,7 +261,7 @@ rec {
         llmEndpointTokenFile = "/tmp/test-router-token";
       };
       programs.mlx.catalog = {
-        qwen38-27b.class = "resident";
+        qwen4-35b-a3b-mlx.class = "resident";
         mimo-9b = {
           class = "swap";
           roles = [ "small" ];
@@ -272,7 +278,7 @@ rec {
         llmEndpointTokenFile = "/tmp/test-router-token";
       };
       programs.mlx.catalog = {
-        qwen38-27b = {
+        qwen4-35b-a3b-mlx = {
           class = "resident";
           roles = [ "small" ];
         };
@@ -293,23 +299,23 @@ rec {
         enable = true;
         roleMap = {
           models = {
-            qwen38-27b = mkMlxRoleModel "qwen38-27b";
+            qwen4-35b-a3b-mlx = mkMlxRoleModel "qwen4-35b-a3b-mlx";
             mimo-9b = mkMlxRoleModel "mimo-9b";
           };
           roles = {
-            default.model = "qwen38-27b";
+            default.model = "qwen4-35b-a3b-mlx";
             fast.model = "mimo-9b";
           };
           hosts.workstation = {
             resident = [
-              "qwen38-27b"
+              "qwen4-35b-a3b-mlx"
               "mimo-9b"
             ];
             swap = [ ];
           };
         };
         catalog = {
-          qwen38-27b = {
+          qwen4-35b-a3b-mlx = {
             class = "resident";
             roles = [ "default" ];
           };

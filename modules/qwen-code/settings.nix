@@ -80,7 +80,7 @@ let
   staticModelProviders = map (
     modelName:
     let
-      modelId = modelMode.modelId modelName;
+      modelId = modelMode.serverModelName modelName;
     in
     {
       name = "mlx-static-resident";
@@ -163,7 +163,7 @@ let
     env = {
       QWEN_LOCAL_DUMMY_KEY = "dummy";
     };
-    model.name = modelMode.modelId cfg.model;
+    model.name = modelMode.serverModelName cfg.model;
   };
 
   # Deep merge user extras over our base. recursiveUpdate replaces leaf

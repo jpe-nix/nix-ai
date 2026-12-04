@@ -114,8 +114,7 @@
   # exist only because catalog-data.nix keeps crossing the per-file size gate
   # and entries get carved out of it — so an enumerated list makes every future
   # split fail this check for a reason that has nothing to do with the rule it
-  # enforces. That happened once already (the qwen38-27b split), and the fix is
-  # the pattern, not another line. The exclusion stays narrow: it admits catalog
+  # enforces. The exclusion stays narrow: it admits catalog
   # data files by name, nothing else in modules/mlx.
   # modules/mlx/cluster-mode.nix (and its extracted option file
   # modules/mlx/options-cluster.nix, which holds the clusterMode.model default)

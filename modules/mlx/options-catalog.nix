@@ -140,6 +140,13 @@ in
       description = "Catalog-derived serving, routing, queue, and timeout limits for static resident model servers.";
     };
 
+    modelTrustRemoteCode = lib.mkOption {
+      type = lib.types.attrsOf lib.types.bool;
+      default = { };
+      internal = true;
+      description = "Catalog trust-remote-code settings keyed by physical model id.";
+    };
+
     modelContextWindows = lib.mkOption {
       type = lib.types.attrsOf lib.types.ints.positive;
       default = { };
@@ -230,6 +237,10 @@ in
       modelBackends = lib.mapAttrs' (
         name: _sel: lib.nameValuePair (entryFor name).model (lib.mkDefault (entryFor name).backend)
       ) (lib.filterAttrs (name: _sel: (entryFor name) ? backend) enabled);
+
+      modelTrustRemoteCode = lib.mapAttrs' (
+        name: _sel: lib.nameValuePair (entryFor name).model (entryFor name).trustRemoteCode
+      ) (lib.filterAttrs (name: _sel: (entryFor name).trustRemoteCode or false) enabled);
 
       # Native mlx-vlm servers bound each stream's KV cache with --max-kv-size,
       # carried by the MTP profile. Set it per entry without enabling MTP.

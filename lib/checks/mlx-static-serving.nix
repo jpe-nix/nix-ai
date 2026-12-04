@@ -15,13 +15,14 @@ let
       {
         programs.mlx = {
           enable = true;
-          catalog.qwen38-27b = {
+          catalog.qwen4-35b-a3b-mlx = {
             class = "resident";
             roles = [ "default" ];
           };
           staticResidentLocalProxyConsumers = localProxyConsumers;
         };
-        services.aiStack.models.default = (import ../../modules/mlx/catalog-data.nix).qwen38-27b.model;
+        services.aiStack.models.default =
+          (import ../../modules/mlx/catalog-data.nix).qwen4-35b-a3b-mlx.model;
         programs.litellmLocal.enable = false;
       }
     ];
@@ -57,7 +58,7 @@ let
     inherit pkgs cfg;
     versions = import ../../lib/versions.nix;
   };
-  qwen = contracts."mlx-community/Qwen3.8-27B-4bit";
+  qwen = contracts."mlx-community/Qwen4-35B-A3B-oQ6e-mtp";
   small9b = contracts."mlx-community/Qwen3.5-9B-OptiQ-4bit";
   session = hmConfigStaticServing.config.home.sessionVariables;
   limits =
@@ -104,9 +105,11 @@ let
     cat > model-server-stub <<'EOF'
     #!/bin/sh
     : > "$MODEL_CACHE_TEST_LISTENER"
+    printf '%s\n' "$@" > "$MODEL_CACHE_TEST_ARGS"
     EOF
     chmod +x model-server-stub
     export MODEL_CACHE_TEST_LISTENER="$PWD/listener-opened"
+    export MODEL_CACHE_TEST_ARGS="$PWD/model-args"
     export HF_HUB_OFFLINE=1
     export HF_HOME="$TMPDIR/hf-home"
     unset HF_HUB_CACHE
@@ -126,6 +129,22 @@ let
     mkdir -p "$snapshot_dir/revision-fixture"
     ${preflightServer} "$PWD/model-server-stub" --model "$model"
     [ -e "$MODEL_CACHE_TEST_LISTENER" ]
+    qwen4_model="mlx-community/Qwen4-35B-A3B-oQ6e-mtp"
+    qwen4_snapshots="$HF_HOME/hub/models--''${qwen4_model//\//--}/snapshots"
+    mkdir -p "$qwen4_snapshots/revision-fixture"
+    rm -f "$MODEL_CACHE_TEST_LISTENER"
+    ${preflightServer} "$PWD/model-server-stub" --preflight-model-id "$qwen4_model" \
+      --port 11427 --host 127.0.0.1 --max-concurrent-requests 4
+    [ -e "$MODEL_CACHE_TEST_LISTENER" ]
+    cat > expected-args <<'EOF'
+    --port
+    11427
+    --host
+    127.0.0.1
+    --max-concurrent-requests
+    4
+    EOF
+    diff -u expected-args "$MODEL_CACHE_TEST_ARGS"
     touch "$out"
   '';
 in
@@ -149,7 +168,10 @@ in
         in
         builtins.length args >= 3
         && builtins.head args == preflightServer
-        && builtins.elemAt args 2 == "--model"
+        && builtins.elem (builtins.elemAt args 2) [
+          "--model"
+          "--preflight-model-id"
+        ]
         && agent.config.EnvironmentVariables.HF_HUB_OFFLINE == "1"
         && agent.config.EnvironmentVariables.HF_HOME != ""
       ) residentAgents
@@ -182,7 +204,9 @@ in
       && limits.aliases.small == small9b.model
       && limits.routerUrl == hmConfigStaticServing.config.services.aiStack.localRouterUrl
       && limits.clients.ghGuard.url == "http://127.0.0.1:${toString qwen.servicePort}/v1/chat/completions"
-      && limits.clients.ghGuard.model == qwen.model
+      && limits.clients.ghGuard.model == qwen.serverModelName
+      && limits.models.${qwen.model}.model == qwen.serverModelName
+      && cfg.modelBackends.${qwen.model} == "omlx"
       && qwen.servicePort != hmConfigStaticServing.config.programs.litellmLocal.port
       && limits.clients.ghGuard.timeoutSeconds == qwen.timeoutSeconds
       && limits.clients.recorder.identity == "recorder"

@@ -7,7 +7,7 @@
 }:
 let
   helpers = import ./helpers.nix { inherit pkgs; };
-  modelId = "mlx-community/Qwen3.8-27B-4bit";
+  modelId = "mlx-community/Qwen4-35B-A3B-oQ6e-mtp";
   staticConfig = hmConfigStaticServing.config;
   workerConcurrency = staticConfig.programs.mlx.modelConcurrencyLimits.${modelId};
   baselineAdmission = staticConfig.programs.mlx.modelAdmissionLimits.${modelId};
@@ -17,7 +17,7 @@ let
       programs.mlx = {
         enable = true;
         staticResidentLocalProxyConsumers = true;
-        catalog.qwen38-27b = {
+        catalog.qwen4-35b-a3b-mlx = {
           class = "resident";
           roles = [ "default" ];
         };
@@ -42,7 +42,7 @@ let
       programs.mlx = {
         enable = true;
         staticResidentLocalProxyConsumers = true;
-        catalog.qwen38-27b = {
+        catalog.qwen4-35b-a3b-mlx = {
           class = "resident";
           roles = [ "default" ];
         };

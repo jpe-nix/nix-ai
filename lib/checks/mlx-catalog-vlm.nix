@@ -6,7 +6,14 @@
 }:
 let
   c = hmConfigCatalog.config.programs.mlx;
-  inherit (import ../versions.nix) mlxVlmInstallSpec;
+  inherit (import ../versions.nix) mlxVlmInstallSpec omlxInstallSpec;
+  omlxServer = import ../../modules/mlx/omlx-server.nix {
+    inherit pkgs;
+    inherit omlxInstallSpec;
+    uvPythonVersion = "3.13";
+    basePath = "/home/test-user/.config/mlx/omlx";
+    modelDir = "/Volumes/HuggingFace/hub";
+  };
   ocr = "mlx-community/Unlimited-OCR-bf16";
   ocrAdmission = (import ../../modules/mlx/catalog-data.nix).unlimited-ocr.concurrencyLimit;
   ocrBuilder = import ../../modules/mlx/model-server-cmd.nix {
@@ -92,6 +99,29 @@ in
       builtins.match "mlx-vlm==[0-9]+\\.[0-9]+\\.[0-9]+" mlxVlmInstallSpec != null
       || throw "mlx-vlm install spec must pin an exact release: ${mlxVlmInstallSpec}";
     pkgs.runCommand "check-mlx-vlm-install-spec" { } "touch $out";
+
+  mlx-omlx-install-spec =
+    assert
+      pkgs.lib.hasInfix "omlx-0.8.5-cp313-cp313-macosx_15_0_universal2.whl" omlxInstallSpec
+      && pkgs.lib.hasInfix "#sha256=435da683ba7d7ddefff139042b8efa8a1595be99dd5788527833b7f2010c8859" omlxInstallSpec
+      || throw "oMLX install spec must pin the tested 0.8.5 universal2 wheel and sha256";
+    pkgs.runCommand "check-mlx-omlx-wrapper" { } ''
+      wrapper=${omlxServer.pkg}/bin/omlx-model-server
+      grep -F -- "--exclude-newer-package 'transformers=1 day'" "$wrapper"
+      grep -F -- "--from \"${omlxInstallSpec}\"" "$wrapper"
+      grep -F -- "--with xgrammar" "$wrapper"
+      grep -F -- "--with tiktoken" "$wrapper"
+      grep -F -- "--base-path \"/home/test-user/.config/mlx/omlx\"" "$wrapper"
+      grep -F -- "--model-dir \"/Volumes/HuggingFace/hub\"" "$wrapper"
+      grep -F -- "--hf-cache" "$wrapper"
+      grep -F -- "--headless" "$wrapper"
+      grep -F -- "--no-cache" "$wrapper"
+      if grep -F -- "--model " "$wrapper"; then
+        echo "oMLX wrapper must not pass a single-model CLI flag" >&2
+        exit 1
+      fi
+      touch "$out"
+    '';
 
   mlx-vlm-adapter = pkgs.runCommand "check-mlx-vlm-adapter" { } ''
     ${pkgs.python3}/bin/python3 ${src}/tests/test-mlx-vlm-adapter.py && touch $out

@@ -26,6 +26,7 @@
       type = lib.types.listOf (
         lib.types.enum [
           "mlx-lm"
+          "omlx"
           "mlx-vlm"
           "mlx-vlm-native"
           "mlx-audio"
@@ -65,6 +66,7 @@
     modelServerBackend = lib.mkOption {
       type = lib.types.enum [
         "mlx-lm"
+        "omlx"
         "mlx-vlm"
         "mlx-vlm-native"
       ];
