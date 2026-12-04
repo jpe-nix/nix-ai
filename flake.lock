@@ -1043,15 +1043,15 @@
     "jacobpevans-cc-plugins": {
       "flake": false,
       "locked": {
-        "lastModified": 1795749348,
-        "narHash": "sha256-T3Kf8XSXUE4TiIz5aJFB1Kv+VUR+uEEL+uArNDAYpQo=",
-        "owner": "dryvist",
+        "lastModified": 1796342841,
+        "narHash": "sha256-/lLfftOxOS3m2R9D6s+56tfmMFvJziEu7nHE3j5O2Yg=",
+        "owner": "JacobPEvans-ai",
         "repo": "claude-code-plugins",
-        "rev": "c2caaedb2a434307b86aeec08ba29710c27a4607",
+        "rev": "fb5ef7a353baf9a8727a5f7680e1c75158fa2ee6",
         "type": "github"
       },
       "original": {
-        "owner": "dryvist",
+        "owner": "JacobPEvans-ai",
         "ref": "v6",
         "repo": "claude-code-plugins",
         "type": "github"
@@ -1308,13 +1308,13 @@
       "locked": {
         "lastModified": 1792263761,
         "narHash": "sha256-+umyNGCl0D8T6CFyBVjDH9/uQgrAUwf+a6Vbu25/rTQ=",
-        "owner": "dryvist",
+        "owner": "jpe-nix",
         "repo": "nix-agy",
         "rev": "2aabcc40c389bf395eef4f857f6e85ef1b9658e5",
         "type": "github"
       },
       "original": {
-        "owner": "dryvist",
+        "owner": "jpe-nix",
         "ref": "v1",
         "repo": "nix-agy",
         "type": "github"
@@ -1365,13 +1365,13 @@
       "locked": {
         "lastModified": 1794649694,
         "narHash": "sha256-ynYyb8i44hgfnjb3WKpeaLA1PVpIVSBOF2Z1MfESkco=",
-        "owner": "dryvist",
+        "owner": "jpe-nix",
         "repo": "nix-claude-code",
         "rev": "da0460fb2b1e1f091a440439f41d619e3101d8c1",
         "type": "github"
       },
       "original": {
-        "owner": "dryvist",
+        "owner": "jpe-nix",
         "ref": "v2",
         "repo": "nix-claude-code",
         "type": "github"
@@ -1382,13 +1382,13 @@
       "locked": {
         "lastModified": 1794649694,
         "narHash": "sha256-ynYyb8i44hgfnjb3WKpeaLA1PVpIVSBOF2Z1MfESkco=",
-        "owner": "dryvist",
+        "owner": "jpe-nix",
         "repo": "nix-claude-code",
         "rev": "da0460fb2b1e1f091a440439f41d619e3101d8c1",
         "type": "github"
       },
       "original": {
-        "owner": "dryvist",
+        "owner": "jpe-nix",
         "ref": "v2",
         "repo": "nix-claude-code",
         "type": "github"

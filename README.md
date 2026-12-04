@@ -1,8 +1,8 @@
 # nix-ai
 
-[![CI](https://github.com/dryvist/nix-ai/actions/workflows/ci-gate.yml/badge.svg)](https://github.com/dryvist/nix-ai/actions/workflows/ci-gate.yml)
-[![Release](https://img.shields.io/github/v/release/dryvist/nix-ai?sort=semver)](https://github.com/dryvist/nix-ai/releases)
-[![License](https://img.shields.io/github/license/dryvist/nix-ai)](LICENSE)
+[![CI](https://github.com/jpe-nix/nix-ai/actions/workflows/ci-gate.yml/badge.svg)](https://github.com/jpe-nix/nix-ai/actions/workflows/ci-gate.yml)
+[![Release](https://img.shields.io/github/v/release/jpe-nix/nix-ai?sort=semver)](https://github.com/jpe-nix/nix-ai/releases)
+[![License](https://img.shields.io/github/license/jpe-nix/nix-ai)](LICENSE)
 [![Built with Nix](https://img.shields.io/badge/built%20with-Nix-5277C3?logo=nixos&logoColor=white)](https://nixos.org/)
 
 ## Your AI coding toolkit, declared once. Reproduced everywhere
@@ -57,7 +57,7 @@ Add the input to your flake:
 ```nix
 {
   inputs.nix-ai = {
-    url = "github:dryvist/nix-ai?ref=v<major>";
+    url = "github:jpe-nix/nix-ai?ref=v<major>";
     inputs.nixpkgs.follows = "nixpkgs";
     inputs.home-manager.follows = "home-manager";
   };
@@ -115,7 +115,7 @@ Everything is enabled with sensible defaults. Common toggles on the default modu
 | `programs.claude.trustedProjectDirs` | list of str | `[]` | Directories auto-trusted for CLAUDE.md imports |
 | `services.aiStack.defaultLocalModelId` | str | `""` | Local MLX model ID; set to enable on-device inference |
 
-Claude's full option schema comes from [nix-claude-code](https://github.com/dryvist/nix-claude-code);
+Claude's full option schema comes from [nix-claude-code](https://github.com/jpe-nix/nix-claude-code);
 the MCP catalog is documented in [`modules/mcp/README.md`](modules/mcp/README.md).
 
 Copilot CLI preferences belong in `programs.copilot-cli.settings` and render to

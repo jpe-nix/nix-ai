@@ -56,7 +56,7 @@ in
           "jacobpevans-cc-plugins" = {
             source = {
               type = "github";
-              url = "JacobPEvans/claude-code-plugins";
+              url = "JacobPEvans-ai/claude-code-plugins";
             };
           };
           "karpathy-skills" = {
@@ -173,7 +173,7 @@ in
   # there is exactly one renderer per CLI instead of a copy here and a copy
   # there. That duplication was not cosmetic: the same invalid
   # `defaultApprovalMode` bug shipped in two copies and had to be fixed twice
-  # (nix-ai#1464, dryvist/nix-agy#1). See nix-ai#1465.
+  # (nix-ai#1464, jpe-nix/nix-agy#1). See nix-ai#1465.
   #
   # `files` is the contract nix-agent-sandbox bakes (it mapAttrs over this
   # opaquely), so the composed set is asserted byte-identical to the previous
