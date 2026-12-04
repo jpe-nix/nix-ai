@@ -49,7 +49,7 @@ in
   default = {
     imports = [
       # programs.claude.* option schema + settings.json renderer (canonical
-      # owner is dryvist/nix-claude-code). Imported here (not from
+      # owner is jpe-nix/nix-claude-code). Imported here (not from
       # modules/default.nix) so the import list resolves without depending
       # on `_module.args.nix-claude-code` — module imports run before args
       # are wired, which would otherwise cause infinite recursion.

@@ -1,4 +1,4 @@
-# OSV Scanner config — local override for dryvist/nix-ai.
+# OSV Scanner config — local override for jpe-nix/nix-ai.
 #
 # The ci-gate and scheduled OSV workflows pass this file to the JacobPEvans/.github
 # reusable workflow with `config_file: osv-scanner.toml`, which applies these
@@ -29,7 +29,7 @@
 # We only load model files we control; nothing in nix-ai auto-loads
 # attacker-controlled identifiers. Latest published torch is 2.12.0
 # (2026-05-13); all versions still affected.
-# Tracked in: https://github.com/JacobPEvans/nix-ai/issues/812
+# Tracked in: https://github.com/jpe-nix/nix-ai/issues/812
 
 [[IgnoredVulns]]
 id = "PYSEC-2026-139"
@@ -38,7 +38,7 @@ reason = """
 torch 2.10.0 (CVSS 7.8) — CVE-2026-4538.
 pt2 Loading Handler deserialization. Local AV. Upstream PR is pending
 but no release as of 2026-05-20.
-Tracked in JacobPEvans/nix-ai#812.
+Tracked in jpe-nix/nix-ai#812.
 """
 
 [[IgnoredVulns]]
@@ -46,7 +46,7 @@ id = "GHSA-rrmf-rvhw-rf47"
 ignoreUntil = 2026-08-20
 reason = """
 torch 2.10.0 (CVSS 5.3) — newly surfaced vulnerability.
-Local AV. No upstream fix. Tracked in JacobPEvans/nix-ai#812.
+Local AV. No upstream fix. Tracked in jpe-nix/nix-ai#812.
 """
 
 [[IgnoredVulns]]
@@ -54,7 +54,7 @@ id = "CVE-2025-3000"
 ignoreUntil = 2026-08-20
 reason = """
 torch 2.10.0 (CVSS 5.3) — newly surfaced vulnerability.
-Same as GHSA-rrmf-rvhw-rf47. Local AV. No upstream fix. Tracked in JacobPEvans/nix-ai#812.
+Same as GHSA-rrmf-rvhw-rf47. Local AV. No upstream fix. Tracked in jpe-nix/nix-ai#812.
 """
 
 # ============================================================================
@@ -63,7 +63,7 @@ Same as GHSA-rrmf-rvhw-rf47. Local AV. No upstream fix. Tracked in JacobPEvans/n
 # Lockfile: orchestrator/uv.lock
 # Local AV — already on the latest published nltk (3.9.4); no upstream fix.
 # OSV reclassified the original PYSEC-2026-97 advisory under the GHSA id below.
-# Tracked in: https://github.com/JacobPEvans/nix-ai/issues/812
+# Tracked in: https://github.com/jpe-nix/nix-ai/issues/812
 
 [[IgnoredVulns]]
 id = "GHSA-p4gq-832x-fm9v"
@@ -71,7 +71,7 @@ ignoreUntil = 2026-08-20
 reason = """
 nltk 3.9.4 (CVSS 7.5) — local file load (alias of the withdrawn PYSEC-2026-97).
 Local AV. Already on latest published version; no upstream fix exists.
-Tracked in JacobPEvans/nix-ai#812.
+Tracked in jpe-nix/nix-ai#812.
 """
 
 [[IgnoredVulns]]
@@ -80,7 +80,7 @@ ignoreUntil = 2026-08-20
 reason = """
 nltk 3.9.4 (CVSS 7.5) — local file load (alias of GHSA-p4gq-832x-fm9v).
 Local AV. Already on latest published version; no upstream fix exists.
-Tracked in JacobPEvans/nix-ai#812.
+Tracked in jpe-nix/nix-ai#812.
 """
 
 # ============================================================================
@@ -89,8 +89,8 @@ Tracked in JacobPEvans/nix-ai#812.
 # Lockfile: orchestrator/uv.lock
 # Local AV — model import/export APIs use raw open() instead of pathsec helpers.
 # Affected published versions include 3.9.4 and 3.10.x; no patched release yet.
-# Tracked in: https://github.com/JacobPEvans/nix-ai/issues/812
-# Dependabot: https://github.com/dryvist/nix-ai/security/dependabot/25
+# Tracked in: https://github.com/jpe-nix/nix-ai/issues/812
+# Dependabot: https://github.com/jpe-nix/nix-ai/security/dependabot/25
 
 [[IgnoredVulns]]
 id = "PYSEC-2026-3740"
@@ -98,6 +98,6 @@ ignoreUntil = 2026-12-11
 reason = """
 nltk 3.10.3 — PYSEC-2026-3740 pathsec model-path sandbox bypass.
 Local AV (TransitionParser / AveragedPerceptron / related save/load APIs).
-No patched upstream version as of 2026-09-11. Tracked in JacobPEvans/nix-ai#812.
-Dependabot alert: https://github.com/dryvist/nix-ai/security/dependabot/25
+No patched upstream version as of 2026-09-11. Tracked in jpe-nix/nix-ai#812.
+Dependabot alert: https://github.com/jpe-nix/nix-ai/security/dependabot/25
 """
