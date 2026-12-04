@@ -1,5 +1,17 @@
 # Changelog
 
+## [8.62.0](https://github.com/jpe-nix/nix-ai/compare/v8.61.0...v8.62.0) (2026-12-04)
+
+
+### Features
+
+* **mlx:** serve Qwen4-35B-A3B through oMLX 0.8.5 as the workstation default ([#3270](https://github.com/jpe-nix/nix-ai/issues/3270)) ([5b92c0d](https://github.com/jpe-nix/nix-ai/commit/5b92c0d06abbb44e42232fd446f32931049d79a9))
+
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies ([#3010](https://github.com/jpe-nix/nix-ai/issues/3010)) ([11b3857](https://github.com/jpe-nix/nix-ai/commit/11b38577f330cf0513ec5389e7a2fef32eb71db9))
+
 ## [8.61.0](https://github.com/jpe-nix/nix-ai/compare/v8.60.0...v8.61.0) (2026-12-04)
 
 
