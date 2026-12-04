@@ -38,6 +38,18 @@ let
     inherit pkgs src;
     inherit (fixtures) hmConfigStaticServing mkHmConfig;
   };
+  mlxCatalogChecks = import (src + "/lib/checks/mlx-catalog.nix") {
+    inherit pkgs;
+    inherit (fixtures) hmConfigCatalog;
+  };
+  mlxCatalogVlmChecks = import (src + "/lib/checks/mlx-catalog-vlm.nix") {
+    inherit pkgs src;
+    inherit (fixtures) hmConfigCatalog;
+  };
+  mlxCatalogRoleChecks = import (src + "/lib/checks/mlx-catalog-roles.nix") {
+    inherit pkgs;
+    inherit (fixtures) hmConfigSmallRole hmConfigDupRole;
+  };
 in
 {
   ${system} =
@@ -93,6 +105,9 @@ in
       inherit (fixtures) hmConfigLitellmLocal hmConfigQwenRouter;
       hmConfig = fixtures.hmConfigStaticServing;
     })
+    // mlxCatalogChecks
+    // mlxCatalogVlmChecks
+    // mlxCatalogRoleChecks
     // {
       inherit (mlxStaticServingChecks) mlx-omlx-runtime;
     };
