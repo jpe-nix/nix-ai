@@ -52,6 +52,8 @@ let
   residentAgents = builtins.filter (agent: isServingLabel agent.config.Label) (
     builtins.attrValues agents
   );
+  qwenAgent = lib.findFirst (agent: agent.config.Label == "dev.mlx-model-server") null residentAgents;
+  qwenLauncher = builtins.elemAt qwenAgent.config.ProgramArguments 1;
   labels = map (agent: agent.config.Label) residentAgents;
   contracts = cfg.staticResidentContracts;
   mlxLmServer = import ../../modules/mlx/mlx-lm-server.nix {
@@ -145,6 +147,11 @@ let
     4
     EOF
     diff -u expected-args "$MODEL_CACHE_TEST_ARGS"
+    touch "$out"
+  '';
+  omlxRuntimeTest = pkgs.runCommand "check-mlx-omlx-runtime" { } ''
+    launcher=${lib.escapeShellArg qwenLauncher}
+    grep -Fq -- '--python 3.13' "$launcher"
     touch "$out"
   '';
 in
@@ -261,4 +268,9 @@ in
   mlx-static-resident-queue = queueTest;
   mlx-static-resident-generation-watchdog = generationWatchdogTest;
   mlx-static-resident-cache = cachePreflightTest;
+  mlx-omlx-runtime =
+    if qwen.backend == "omlx" then
+      omlxRuntimeTest
+    else
+      throw "the workstation default resident must launch the oMLX backend";
 }

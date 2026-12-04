@@ -1,14 +1,15 @@
 {
   pkgs,
   omlxInstallSpec,
-  uvPythonVersion,
+  omlxPythonVersion,
   basePath,
   modelDir,
 }:
 {
   pkg = pkgs.writeShellScriptBin "omlx-model-server" ''
+    ${pkgs.coreutils}/bin/mkdir -p ${pkgs.lib.escapeShellArg basePath}
     exec ${pkgs.uv}/bin/uvx \
-      --python ${uvPythonVersion} \
+      --python ${omlxPythonVersion} \
       --exclude-newer-package 'transformers=1 day' \
       --from "${omlxInstallSpec}" \
       --with xgrammar \

@@ -34,6 +34,10 @@ let
     inherit pkgs src;
     inherit (fixtures) hmConfig hmConfigLitellmLocal;
   };
+  mlxStaticServingChecks = import (src + "/lib/checks/mlx-static-serving.nix") {
+    inherit pkgs src;
+    inherit (fixtures) hmConfigStaticServing mkHmConfig;
+  };
 in
 {
   ${system} =
@@ -88,5 +92,8 @@ in
       inherit pkgs;
       inherit (fixtures) hmConfigLitellmLocal hmConfigQwenRouter;
       hmConfig = fixtures.hmConfigStaticServing;
-    });
+    })
+    // {
+      inherit (mlxStaticServingChecks) mlx-omlx-runtime;
+    };
 }

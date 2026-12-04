@@ -18,6 +18,7 @@ let
   };
   parakeetMlxVersion = versions.parakeetMlx;
   inherit (versions) mlxVlmInstallSpec mlxAudioInstallSpec;
+  inherit (versions) omlxPythonVersion;
   uvPythonVersion = (import ../../lib/python.nix { inherit pkgs; }).pythonVersion;
 
   mlxLmServer = import ./mlx-lm-server.nix {
@@ -33,7 +34,8 @@ let
   };
   omlxBasePath = "${config.home.homeDirectory}/.config/mlx/omlx";
   omlxServer = import ./omlx-server.nix {
-    inherit pkgs uvPythonVersion omlxBasePath;
+    inherit pkgs omlxPythonVersion;
+    basePath = omlxBasePath;
     inherit (versions) omlxInstallSpec;
     modelDir = "${cfg.huggingFaceHome}/hub";
   };
