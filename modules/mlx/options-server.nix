@@ -9,6 +9,13 @@
   options.programs.mlx = {
     enable = lib.mkEnableOption "MLX inference server";
 
+    omlxModelSettings = lib.mkOption {
+      type = lib.types.attrsOf lib.types.anything;
+      default = { };
+      internal = true;
+      description = "Model settings generated for the selected oMLX catalog models.";
+    };
+
     defaultModel = lib.mkOption {
       type = lib.types.str;
       inherit (config.services.aiStack.models) default;

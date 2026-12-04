@@ -5,7 +5,10 @@ server="$1"
 shift
 
 model_id=
-if [ "$#" -ge 2 ] && [ "$1" = "--model" ]; then
+if [ "$#" -ge 2 ] && [ "$1" = "--preflight-model-id" ]; then
+  model_id="$2"
+  shift 2
+elif [ "$#" -ge 2 ] && [ "$1" = "--model" ]; then
   model_id="$2"
 fi
 

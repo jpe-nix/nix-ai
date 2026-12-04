@@ -126,36 +126,7 @@ let
   };
 in
 {
-  options.programs.mlx = {
-    staticResidentLocalProxyConsumers = lib.mkOption {
-      type = lib.types.bool;
-      default = false;
-      description = "Whether host-local clients consume static resident role aliases through programs.litellmLocal; true requires that proxy to be enabled.";
-    };
-
-    staticResidentContracts = lib.mkOption {
-      type = lib.types.attrsOf lib.types.attrs;
-      default = { };
-      internal = true;
-      description = "Catalog-derived serving, routing, queue, and timeout limits for static resident model servers.";
-    };
-
-    modelContextWindows = lib.mkOption {
-      type = lib.types.attrsOf lib.types.ints.positive;
-      default = { };
-      apply = lib.mapAttrs (_: capContext);
-      internal = true;
-      description = "Selected catalog context windows keyed by physical model id.";
-    };
-
-    catalog = import ./options-catalog-selection.nix { inherit lib; };
-
-    residentWeightBudgetGb = lib.mkOption {
-      type = lib.types.numbers.between 10 120;
-      default = 70;
-      description = "Eval-time ceiling on the summed 4-bit weight footprint of resident-class catalog entries. Guards against scheduling a resident set whose weights alone crowd out KV caches and the OS working set.";
-    };
-  };
+  options = import ./options-catalog-options.nix { inherit lib capContext; };
 
   config = lib.mkIf (cfg.enable && enabled != { }) {
     assertions = import ./catalog-assertions.nix {
@@ -230,6 +201,10 @@ in
       modelBackends = lib.mapAttrs' (
         name: _sel: lib.nameValuePair (entryFor name).model (lib.mkDefault (entryFor name).backend)
       ) (lib.filterAttrs (name: _sel: (entryFor name) ? backend) enabled);
+
+      modelTrustRemoteCode = lib.mapAttrs' (
+        name: _sel: lib.nameValuePair (entryFor name).model (entryFor name).trustRemoteCode
+      ) (lib.filterAttrs (name: _sel: (entryFor name).trustRemoteCode or false) enabled);
 
       # Native mlx-vlm servers bound each stream's KV cache with --max-kv-size,
       # carried by the MTP profile. Set it per entry without enabling MTP.

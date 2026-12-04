@@ -8,6 +8,7 @@
 let
   uvLock = import ./uv-lock.nix;
   flakeLock = builtins.fromJSON (builtins.readFile ../flake.lock);
+  omlxVersion = "0.8.5";
 in
 {
 
@@ -103,6 +104,11 @@ in
   # renovate: datasource=pypi depName=parakeet-mlx
   parakeetMlx = "0.5.3";
   mlxVlmInstallSpec = "mlx-vlm==${uvLock.version "mlx-vlm"}";
+  # renovate: datasource=github-releases depName=jundot/omlx
+  inherit omlxVersion;
+  # The release wheel is built for CPython 3.13; change both together.
+  omlxPythonVersion = "3.13";
+  omlxInstallSpec = "https://github.com/jundot/omlx/releases/download/v${omlxVersion}/omlx-${omlxVersion}-cp313-cp313-macosx_15_0_universal2.whl#sha256=435da683ba7d7ddefff139042b8efa8a1595be99dd5788527833b7f2010c8859";
   # The server extra carries uvicorn and fastapi; stt and tts carry the model loaders.
   mlxAudioInstallSpec = "mlx-audio[server,stt,tts]==${uvLock.version "mlx-audio"}";
   # Temporary backend for models needing mlx-lm#2086; remove once a release supports them.
