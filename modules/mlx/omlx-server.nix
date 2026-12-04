@@ -11,9 +11,15 @@ let
     version = 3;
     models = pkgs.lib.mapAttrs' (
       modelId: _:
-      pkgs.lib.nameValuePair (pkgs.lib.replaceStrings [ "/" ] [ "--" ] modelId) {
-        trust_remote_code = true;
-      }
+      pkgs.lib.nameValuePair
+        (import ../../lib/model-server-name.nix {
+          inherit (pkgs) lib;
+          backend = "omlx";
+          inherit modelId;
+        })
+        {
+          trust_remote_code = true;
+        }
     ) (pkgs.lib.filterAttrs (_: trustRemoteCode: trustRemoteCode) modelTrustRemoteCode);
   };
   modelSettingsFile = pkgs.writeText "omlx-model-settings.json" (builtins.toJSON modelSettings);
