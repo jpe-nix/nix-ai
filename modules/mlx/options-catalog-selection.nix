@@ -49,7 +49,7 @@ lib.mkOption {
   default = { };
   example = lib.literalExpression ''
     {
-      qwen38-27b.class = "resident";
+      qwen4-35b-a3b-mlx.class = "resident";
       mimo-9b.class = "resident";
       unlimited-ocr.class = "swap";
     }

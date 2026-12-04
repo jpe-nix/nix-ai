@@ -56,6 +56,7 @@ let
       _: contract:
       contract
       // {
+        model = contract.serverModelName;
         baseUrl = "http://127.0.0.1:${toString contract.servicePort}/v1";
         aliases = builtins.attrNames contract.roles;
       }
@@ -64,7 +65,7 @@ let
     clients = {
       ghGuard = lib.optionalAttrs (ghGuardModelId != null) {
         url = "${consumerConfig.models.${ghGuardModelId}.baseUrl}/chat/completions";
-        model = ghGuardModelId;
+        model = consumerConfig.models.${ghGuardModelId}.model;
         inherit (ghGuardContract) timeoutSeconds;
       };
       recorder = {
@@ -85,6 +86,10 @@ let
       command = lib.getExe modelServerPreflight;
       args = [
         (lib.getExe mlxModelServerPkgs.${contract.backend})
+      ]
+      ++ lib.optionals (contract.backend == "omlx") [
+        "--preflight-model-id"
+        modelId
       ]
       ++ mkModelArgs modelId contract.servicePort
       ++ (cfg.modelExtraArgs.${modelId} or [ ]);

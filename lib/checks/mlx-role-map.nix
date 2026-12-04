@@ -14,7 +14,7 @@ let
   helpers = import ./helpers.nix { inherit pkgs; };
   catalog = import ../../modules/mlx/catalog-data.nix;
   mlxRoleModels = [
-    "qwen38-27b"
+    "qwen4-35b-a3b-mlx"
     "mimo-9b"
     "qwen35-9b"
   ];
@@ -29,7 +29,7 @@ let
       in
       model.id == catalogEntry.model
       && model.concurrency == catalogEntry.concurrency
-      && model.serving.backend == "mlx-lm"
+      && model.serving.backend == (catalogEntry.backend or "mlx-lm")
       && model.serving.endpoint == "/v1/chat/completions"
       && model.mlxChat
     ) (builtins.filter (key: models ? ${key}) mlxRoleModels);
@@ -175,7 +175,7 @@ let
   };
   denseParallel = roleMap // {
     models = roleMap.models // {
-      qwen38-27b = roleMap.models.qwen38-27b // {
+      qwen4-35b-a3b-mlx = roleMap.models.qwen4-35b-a3b-mlx // {
         dense = true;
         concurrency = 2;
       };
@@ -236,7 +236,7 @@ in
       reports unknownModel ".*not-in-catalog.*not a catalog entry.*"
       || throw "role map: a model key absent from the catalog must be reported";
     assert
-      reports denseParallel ".*dense model `qwen38-27b` must have concurrency 1.*"
+      reports denseParallel ".*dense model `qwen4-35b-a3b-mlx` must have concurrency 1.*"
       || throw "role map: a dense model with concurrency 2 must be reported";
     assert
       reports undeclaredHostModel ".*host class `server` keeps undeclared model `undeclared-model`.*"

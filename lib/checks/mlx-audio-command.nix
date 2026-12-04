@@ -81,7 +81,7 @@ in
       inklingCfg.modelBackends.${inkling} == "mlx-lm-pr"
       &&
         prVersions.mlxLmPrInstallSpec
-        == "mlx-lm @ git+https://github.com/jundot/mlx-lm.git@e2b5bbd3bd9d186dea895e60802aa765e70b9d93"
+        == "mlx-lm @ git+https://github.com/jundot/mlx-lm.git@de9a97b3080b56a8f8de5846c0562c7a84ffba85"
       && lib.hasInfix "mlx-lm-pr-server" inklingCommand
       && builtins.elemAt inklingArgs 0 == "--model"
       && builtins.elemAt inklingArgs 1 == inklingSnapshot

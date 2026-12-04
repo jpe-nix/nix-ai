@@ -6,13 +6,32 @@
 let
   inkling = modelCatalog."mlx-community/Inkling-2-Mini-4bit".profiles.mlx;
   gemma = modelCatalog."mlx-community/gemma-4-12B-it-4bit".profiles.mlx;
+  qwen4 = modelCatalog."mlx-community/Qwen4-35B-A3B-oQ6e-mtp";
+  qwen4Profile = qwen4.profiles.mlx;
   asr = modelCatalog."mlx-community/Qwen3-ASR-1.7B-8bit".profiles.mlx;
   tts = modelCatalog."mlx-community/Ming-3.0-tts-0.5B-8bit".profiles.mlx;
 in
 {
+  # The resident budget reserves 30 GB for six-bit weights and quantization metadata.
+  # The shared catalog supplies the 128k serving window and output limit.
+  qwen4-35b-a3b-mlx = {
+    model = qwen4.name;
+    backend = "omlx";
+    trustRemoteCode = true;
+    weightGb = 30.0;
+    contextWindowTokens = qwen4Profile.context_window;
+    maxOutputTokens = qwen4.max_output_tokens;
+    concurrency = 4;
+    queueSize = qwen4Profile.queue_size;
+    concurrencyLimit = 4 + qwen4Profile.queue_size;
+    fixedTimeoutSeconds = 7200;
+    servicePort = 11427;
+    args = [ ];
+    classes.resident = { };
+  };
+
   # mlx-lm PR #2086 adds inkling2_loop support. Prefill and decode are copied
-  # from the measured Qwen3.8-27B row, a dense model slower than this
-  # 3.4B-active MoE.
+  # provisionally for the 3.4B-active MoE until a host measurement is available.
   # Archived model: do not add new uses.
   inkling-2-mini = {
     model = "mlx-community/Inkling-2-Mini-4bit";

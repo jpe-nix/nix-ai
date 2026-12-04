@@ -116,7 +116,7 @@ jobs:
           persist-credentials: false
 
       - name: Install Nix
-        uses: DeterminateSystems/determinate-nix-action@92957199488000b908fdad19f63711000965d8f3 # v3.24.1
+        uses: DeterminateSystems/determinate-nix-action@4b040423529d49b1a19ba918742e0aa9aa95031a # v3.24.3
         with:
           extra-conf: |
             max-jobs = auto
@@ -150,7 +150,7 @@ jobs:
   # The reusable workflow's check job sets timeout-minutes: 5.
   lane-alias-parity:
     needs: lane-alias-names
-    uses: jpe-ansible/homelab-contracts/.github/workflows/alias-parity.yml@bb88d14fe9858fa90ad242c41444070fbd7e9eda # v5.82.0
+    uses: jpe-ansible/homelab-contracts/.github/workflows/alias-parity.yml@9ff15d0d94de82cff83e12330bb5434b2721b668 # v5.85.2
     with:
       names-artifact: lane-alias-names
       names-files: lane-alias-parity-nix-ai.json
@@ -162,7 +162,7 @@ jobs:
     if: ${{ vars.FLAKE_LOCK_FRESH == 'true' }}
     permissions:
       contents: read
-    uses: JacobPEvans/.github/.github/workflows/_flake-lock-fresh.yml@809f820511bd1e69f9a6829f3a9805bbaeb0fdd8 # v1.73.2
+    uses: JacobPEvans/.github/.github/workflows/_flake-lock-fresh.yml@v1
     with:
       max_age_days: 30
 

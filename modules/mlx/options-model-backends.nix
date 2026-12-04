@@ -27,6 +27,7 @@
       lib.types.enum [
         "mlx-lm"
         "mlx-lm-pr"
+        "omlx"
         "mlx-vlm"
         "mlx-vlm-native"
         "mlx-audio"

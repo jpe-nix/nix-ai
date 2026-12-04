@@ -95,7 +95,7 @@ let
               # /v1/messages through LiteLLM's Responses bridge, which never converts a
               # mid-conversation system turn, and the local model's chat template rejects it.
               # custom_openai takes the chat-completions path, which converts that turn.
-              model = "custom_openai/${m.id}";
+              model = "custom_openai/${m.serverModelName or m.id}";
               api_base = "os.environ/${localEndpointEnvVar}";
               # The loopback server takes no credential. LiteLLM still wants the key
               # present, so name the same variable every other leg uses rather than

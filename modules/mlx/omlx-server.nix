@@ -1,0 +1,49 @@
+{
+  pkgs,
+  omlxInstallSpec,
+  omlxPythonVersion,
+  basePath,
+  modelDir,
+  modelTrustRemoteCode ? { },
+}:
+let
+  modelSettings = {
+    version = 3;
+    models = pkgs.lib.mapAttrs' (
+      modelId: _:
+      pkgs.lib.nameValuePair
+        (import ../../lib/model-server-name.nix {
+          inherit (pkgs) lib;
+          backend = "omlx";
+          inherit modelId;
+        })
+        {
+          trust_remote_code = true;
+        }
+    ) (pkgs.lib.filterAttrs (_: trustRemoteCode: trustRemoteCode) modelTrustRemoteCode);
+  };
+  modelSettingsFile = pkgs.writeText "omlx-model-settings.json" (builtins.toJSON modelSettings);
+in
+{
+  omlxModelSettings = modelSettings;
+  pkg = pkgs.writeShellScriptBin "omlx-model-server" ''
+    settings_file=${modelSettingsFile}
+    ${pkgs.coreutils}/bin/mkdir -p ${pkgs.lib.escapeShellArg basePath}
+    ${pkgs.coreutils}/bin/install -m 0644 "$settings_file" ${pkgs.lib.escapeShellArg "${basePath}/model_settings.json"}
+    exec ${pkgs.uv}/bin/uvx \
+      --python ${omlxPythonVersion} \
+      --exclude-newer-package 'transformers=1 day' \
+      --from "${omlxInstallSpec}" \
+      --with xgrammar \
+      --with tiktoken \
+      omlx serve \
+      --base-path "${basePath}" \
+      --model-dir "${modelDir}" \
+      --hf-cache \
+      --headless \
+      --no-cache \
+      "$@"
+  '';
+
+  launchScriptBasename = "omlx-model-server";
+}

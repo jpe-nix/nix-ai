@@ -31,20 +31,10 @@
 #      from appleSiliconTunables.wiredLimitMb + k_max, same closure as the
 #      sysctl read. Taken as a given INPUT here (forModel's budgetGb).
 #
-# WHAT THIS FILE DOES NOT OWN (found wiring it in, 2026-08-28): `maxNumSeqs`
-# (engine batch-admission width) and `proxy.concurrencyLimit`/
-# `serveConcurrency` (llama-swap's admission cap) are NOT `concurrency`
-# below — an earlier version conflated them. Proof: today's real qwen38-27b
-# values (maxNumSeqs=8, window=131072, weightGb=16.1) demand ~80 GiB in the
-# old KV formula against a 48 GiB budget, yet this config runs fine today at
-# cacheMemoryMb=16384. maxNumSeqs is a throughput ceiling the runtime paged-
-# cache admission check enforces AT CALL TIME (docs/local-llm/memory-
-# ceilings.mdx "load-time admission control"), not a promise of pre-reserved
-# capacity for that many simultaneous streams. Admission width already has a
-# single source: the ADR at d/decisions/llm-serving-concurrency-single-source
-# (private docs) plus the catalog's per-entry `concurrencyLimit`. This file
-# sets neither — only sizing for a stated provisioning target (see
-# `concurrency` on forModel).
+# WHAT THIS FILE DOES NOT OWN: `maxNumSeqs` is the engine's batch-admission
+# width, and `proxy.concurrencyLimit` / `serveConcurrency` are admission caps.
+# They stay separate from `concurrency` on `forModel`, which is only a cache
+# provisioning target.
 #
 # ON THE NUMBERS: calibration constants are seeded from single observations
 # on one host under uncontrolled load, not controlled benchmarks — directional

@@ -21,24 +21,31 @@ let
   ) qwenCatalogKeys;
   bothSizesResident = lib.all (key: lib.elem key residentQwenCatalogKeys) [
     "qwen35-9b"
-    "qwen38-27b"
+    "qwen4-35b-a3b-mlx"
   ];
   defaultModel =
-    if lib.elem "qwen35-9b" residentQwenCatalogKeys then
+    if lib.elem "qwen4-35b-a3b-mlx" residentQwenCatalogKeys then
+      "qwen4-35b-a3b-mlx"
+    else if lib.elem "qwen35-9b" residentQwenCatalogKeys then
       "qwen35-9b"
-    else if lib.elem "qwen38-27b" residentQwenCatalogKeys then
-      "qwen38-27b"
     else
       builtins.head residentQwenCatalogKeys;
   modelNames =
     if bothSizesResident then
       [
+        "qwen4-35b-a3b-mlx"
         "qwen35-9b"
-        "qwen38-27b"
       ]
     else
       [ defaultModel ];
   modelId = modelName: (modelCatalog.${modelName} or { }).model or modelName;
+  serverModelName =
+    modelName:
+    let
+      model = modelId modelName;
+      resident = residentContracts.${model} or null;
+    in
+    if resident == null then model else resident.serverModelName or model;
   hasResidentModel = modelName: builtins.hasAttr (modelId modelName) residentContracts;
   endpoint =
     modelName:
@@ -55,6 +62,7 @@ in
     modelNames
     defaultModel
     modelId
+    serverModelName
     hasResidentModel
     endpoint
     ;

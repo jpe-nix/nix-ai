@@ -111,8 +111,8 @@ in
     assert !cfg.sandbox.enable || builtins.any (package: package ? sandboxProfile) installedQwen;
     assert
       cfg.sandboxLocalPorts == [
-        11409
         11427
+        11409
       ];
     assert routerCfg.sandboxLocalPorts == [ ];
     assert

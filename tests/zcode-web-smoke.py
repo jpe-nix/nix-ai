@@ -14,7 +14,13 @@ package = Path(sys.argv[1])
 artifacts = Path(sys.argv[2])
 artifacts.mkdir(parents=True, exist_ok=True)
 with tempfile.TemporaryDirectory() as home:
-    env = {**os.environ, "HOME": home, "ZCODE_ENV": "production"}
+    # A headless build sandbox has no OS credential store; ZCode 4 then needs this secret.
+    env = {
+        **os.environ,
+        "HOME": home,
+        "ZCODE_ENV": "production",
+        "ZCODE_CREDENTIAL_SECRET": "offline-package-smoke-credential-secret",
+    }
     env.pop("ZCODE_SERVER_AUTH_TOKEN", None)
     refused_tokens = {}
     for name, token in {

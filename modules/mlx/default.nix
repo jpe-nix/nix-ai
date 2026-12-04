@@ -18,6 +18,7 @@ let
   };
   parakeetMlxVersion = versions.parakeetMlx;
   inherit (versions) mlxVlmInstallSpec mlxAudioInstallSpec;
+  inherit (versions) omlxPythonVersion;
   uvPythonVersion = (import ../../lib/python.nix { inherit pkgs; }).pythonVersion;
 
   mlxLmServer = import ./mlx-lm-server.nix {
@@ -31,6 +32,14 @@ let
   mlxVlmServer = import ./mlx-vlm-server.nix {
     inherit pkgs mlxVlmInstallSpec uvPythonVersion;
   };
+  omlxBasePath = "${config.home.homeDirectory}/.config/mlx/omlx";
+  omlxServer = import ./omlx-server.nix {
+    inherit pkgs omlxPythonVersion;
+    basePath = omlxBasePath;
+    inherit (versions) omlxInstallSpec;
+    inherit (cfg) modelTrustRemoteCode;
+    modelDir = "${cfg.huggingFaceHome}/hub";
+  };
   mlxAudioServer = import ./mlx-audio-server.nix {
     inherit pkgs mlxAudioInstallSpec uvPythonVersion;
   };
@@ -41,6 +50,7 @@ let
   mlxModelServerPkgs = {
     mlx-lm = mlxLmServer.pkg;
     mlx-lm-pr = mlxLmPrServer.pkg;
+    omlx = omlxServer.pkg;
     mlx-vlm = mlxVlmServer.pkg;
     mlx-vlm-native = mlxVlmServer.nativePkg;
     mlx-audio = mlxAudioServer.pkg;
@@ -69,6 +79,7 @@ let
         cfg
         mlxLmServer
         mlxLmPrServer
+        omlxServer
         mlxVlmServer
         mlxAudioServer
         ;
@@ -91,6 +102,8 @@ in
 {
   imports = import ./imports.nix;
 
+  programs.mlx.omlxModelSettings = omlxServer.omlxModelSettings;
+
   # A serving agent whose launchd override is disabled stays down across converges,
   # so every declared serving label is enabled before the agents are set up.
   home.activation.enableMlxServingAgents = lib.mkIf (cfg.enable && servingAgentLabels != [ ]) (
@@ -111,6 +124,9 @@ in
       workerEnv
       parakeetMlxVersion
       mlxVlmInstallSpec
+      omlxBasePath
+      ;
+    inherit
       apiUrl
       clientApiUrl
       uvPythonVersion
