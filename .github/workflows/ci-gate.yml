@@ -96,7 +96,7 @@ jobs:
     name: Darwin Checks
     needs: changes
     if: ${{ github.event_name != 'pull_request' || github.base_ref == 'main' || needs.changes.outputs.nix == 'true' }}
-    uses: JacobPEvans/.github/.github/workflows/_nix-validate.yml@v1
+    uses: JacobPEvans/.github/.github/workflows/_nix-validate.yml@fix/skip-macos-nix-cache-restore
     with:
       runner_label: macos-15
       all_systems: false
