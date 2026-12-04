@@ -34,7 +34,7 @@ let
   # Permission data vendored in nix-claude-code (data/permissions/*.nix,
   # exposed as lib.permissions). Verified meaning-equivalent to the legacy
   # permissions originally shipped in the catalog instructions package, before
-  # dryvist/nix-claude-code#50 (Checkpoint 3, step 1).
+  # jpe-nix/nix-claude-code#50 (Checkpoint 3, step 1).
   sourcePermissions = nix-claude-code.lib.permissions;
 
   # Deny categories that callers may exclude from the static deny list
@@ -43,7 +43,7 @@ let
   # Empty as of the 2026-07 ask-tier removal. The `shell` and `network`
   # categories used to live here as local snapshots so consumers could trim
   # them; both were dropped from the upstream deny data outright
-  # (dryvist/nix-claude-code, "remove the ASK tier" commit), so there is
+  # (jpe-nix/nix-claude-code, "remove the ASK tier" commit), so there is
   # nothing left to exclude. The mechanism is kept because it is the
   # supported way for a consumer to trim a future category — but a snapshot
   # of commands that no longer exist upstream is drift waiting to happen, so

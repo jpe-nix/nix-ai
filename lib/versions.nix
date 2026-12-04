@@ -102,11 +102,7 @@ in
   # mlx-lm at import; the rule there carries the reproduction detail.
   # renovate: datasource=pypi depName=parakeet-mlx
   parakeetMlx = "0.5.3";
-  mlxVlmInstallSpec =
-    let
-      package = uvLock.package "mlx-vlm";
-    in
-    "${package.name} @ ${package.source.url}";
+  mlxVlmInstallSpec = "mlx-vlm==${uvLock.version "mlx-vlm"}";
   # The server extra carries uvicorn and fastapi; stt and tts carry the model loaders.
   mlxAudioInstallSpec = "mlx-audio[server,stt,tts]==${uvLock.version "mlx-audio"}";
   # Temporary backend for models needing mlx-lm#2086; remove once a release supports them.

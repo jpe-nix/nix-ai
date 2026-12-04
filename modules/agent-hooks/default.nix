@@ -15,10 +15,9 @@ let
 
   inherit (import ../claude/plugins { inherit lib marketplaceInputs; }) enabledPlugins;
 
-  # Plan mode may only present a plan after the agentops plan skill ran this
-  # session: the transcript holds its Skill call or its slash command. Both
-  # patterns need unescaped quotes, so text that merely mentions them does not match.
-  planSkillGate = ''f="$(${pkgs.jq}/bin/jq -r .transcript_path)"; ${pkgs.gnugrep}/bin/grep -qE '"skill":"agentops:plan"|"content":"<command-name>/agentops:plan<' "$f" || { echo 'Run the agentops:plan skill before presenting the plan.' >&2; exit 2; }'';
+  # Plan mode requires a user-typed command or waiver. A Skill tool call is
+  # not evidence that the manual-only plan skill ran.
+  planSkillGate = ''f="$(${pkgs.jq}/bin/jq -r .transcript_path)"; ${pkgs.jq}/bin/jq -e -s 'any(.[]; .type == "user" and (((.message.content // "") | if type == "string" then . elif type == "array" then map(select(.type == "text") | .text // "") | join("\n") else "" end) | test("<command-name>/agentops:plan<|skip agentops:plan|/agentops:plan skip")))' "$f" >/dev/null || { echo "Plan gate: ask the operator to type /agentops:plan, or to type 'skip agentops:plan' to waive it for this plan." >&2; exit 2; }'';
 
   guard = pkgs.writeShellApplication {
     name = "worktree-add-guard";

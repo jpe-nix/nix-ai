@@ -78,7 +78,7 @@ feeds the catalog's `instructions` package content through nix-claude-code's opt
 "what content flows and how"). Tiered rule delivery (top-level delivered,
 `on-demand/` not) is a property of nix-ai's `discoverMarkdownFiles`, using
 nix-claude-code's `rules` option verbatim. Mirror in
-[nix-claude-code `AGENTS.md`](https://github.com/JacobPEvans/nix-claude-code/blob/main/AGENTS.md).
+[nix-claude-code `AGENTS.md`](https://github.com/jpe-nix/nix-claude-code/blob/main/AGENTS.md).
 
 ### Test ownership follows the same boundary
 
@@ -135,4 +135,4 @@ Port allocation lives in [`docs/architecture/system-integration-map.md`](docs/ar
 
 This repo exports home-manager modules consumed by [`nix-darwin`](https://github.com/JacobPEvans/nix-darwin).
 Sibling repos: [`nix-home`](https://github.com/JacobPEvans/nix-home) (user dev environment) and
-[`nix-devenv`](https://github.com/JacobPEvans/nix-devenv) (reusable dev shells).
+[`nix-devenv`](https://github.com/jpe-nix/nix-devenv) (reusable dev shells).
