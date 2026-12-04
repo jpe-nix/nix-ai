@@ -19,6 +19,7 @@ let
   modelSettingsFile = pkgs.writeText "omlx-model-settings.json" (builtins.toJSON modelSettings);
 in
 {
+  omlxModelSettings = modelSettings;
   pkg = pkgs.writeShellScriptBin "omlx-model-server" ''
     settings_file=${modelSettingsFile}
     ${pkgs.coreutils}/bin/mkdir -p ${pkgs.lib.escapeShellArg basePath}

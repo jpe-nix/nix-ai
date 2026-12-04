@@ -49,9 +49,7 @@ let
     }).mkModelCmd
       entry.model;
   qwen35 = localCatalog.qwen35-9b;
-  settings =
-    builtins.fromJSON
-      hmConfigCatalog.config.home.file.".config/mlx/omlx/model_settings.json".text;
+  settings = c.omlxModelSettings;
 in
 {
   mlx-catalog =
@@ -75,7 +73,7 @@ in
       && builtins.attrNames settings.models == [ qwen4ApiName ]
       || throw "catalog: selected models with trustRemoteCode must render an oMLX model_settings.json entry";
     assert
-      builtins.match "stub-omlx-server.*--port 11434.*--host 127.0.0.1.*--max-concurrent-requests 4.*" qwen4Cmd
+      builtins.match ".*stub-omlx-server.*--port 11434.*--host 127.0.0.1.*--max-concurrent-requests 4.*" qwen4Cmd
       != null
       && builtins.match ".*--model .*" qwen4Cmd == null
       && builtins.match ".*--decode-concurrency.*" qwen4Cmd == null

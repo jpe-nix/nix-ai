@@ -102,6 +102,8 @@ in
 {
   imports = import ./imports.nix;
 
+  programs.mlx.omlxModelSettings = omlxServer.omlxModelSettings;
+
   # A serving agent whose launchd override is disabled stays down across converges,
   # so every declared serving label is enabled before the agents are set up.
   home.activation.enableMlxServingAgents = lib.mkIf (cfg.enable && servingAgentLabels != [ ]) (
@@ -123,6 +125,8 @@ in
       parakeetMlxVersion
       mlxVlmInstallSpec
       omlxBasePath
+      ;
+    inherit
       apiUrl
       clientApiUrl
       uvPythonVersion
