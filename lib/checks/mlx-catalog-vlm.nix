@@ -6,11 +6,10 @@
 }:
 let
   c = hmConfigCatalog.config.programs.mlx;
-  inherit (import ../versions.nix) mlxVlmInstallSpec omlxInstallSpec;
+  inherit (import ../versions.nix) mlxVlmInstallSpec omlxInstallSpec omlxPythonVersion;
   omlxServer = import ../../modules/mlx/omlx-server.nix {
     inherit pkgs;
-    inherit omlxInstallSpec;
-    uvPythonVersion = "3.13";
+    inherit omlxInstallSpec omlxPythonVersion;
     basePath = "/home/test-user/.config/mlx/omlx";
     modelDir = "/Volumes/HuggingFace/hub";
   };
