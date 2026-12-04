@@ -1,5 +1,17 @@
 # Changelog
 
+## [8.61.0](https://github.com/jpe-nix/nix-ai/compare/v8.60.0...v8.61.0) (2026-12-04)
+
+
+### Features
+
+* **mlx:** pin mlx-vlm 0.8.3 for Qwen4 support ([#3262](https://github.com/jpe-nix/nix-ai/issues/3262)) ([ff6b2a2](https://github.com/jpe-nix/nix-ai/commit/ff6b2a2914a08ae1a21c7bd2c6eb9719cff7fbbb))
+
+
+### Bug Fixes
+
+* **agent-hooks:** accept only a user-typed plan command or waiver at the plan gate ([#3259](https://github.com/jpe-nix/nix-ai/issues/3259)) ([b3748d2](https://github.com/jpe-nix/nix-ai/commit/b3748d2cfe0113bafa7c05a965581b06fe35a8e5))
+
 ## [8.60.0](https://github.com/jpe-nix/nix-ai/compare/v8.59.1...v8.60.0) (2026-11-29)
 
 
