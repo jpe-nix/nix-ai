@@ -6,35 +6,35 @@
 # Specialists with no owned servers render without MCP server configuration.
 #
 # The tracker specialists own no server and hold no tracker credential. `skills`
-# preloads their ask-<tracker>-clerk skill and Bash runs its call; the clerk
+# preloads the shared ask-clerk skill and Bash runs its call; the clerk
 # writes server-side as its own role bot, which is the access boundary. A
 # subagent's Bash is no wider than its parent session's.
 #
 # `model` is the Claude model alias. Codex roles take no model: the Luna id is
 # resolved at runtime from Codex's own model cache, not pinned here.
 let
-  clerkCaller = clerk: {
+  clerkCaller = {
     owns = [ ];
     tools = [ "Bash" ];
-    skills = [ "ask-${clerk}" ];
+    skills = [ "ask-clerk" ];
   };
 in
 [
   (
     {
       name = "youtrack-specialist";
-      description = "YouTrack specialist: finds, creates, updates and comments on YouTrack issues by calling the clerk through the ask-youtrack-clerk skill, verifying writes by the clerk's readback.";
+      description = "YouTrack specialist: finds, creates, updates and comments on YouTrack issues by calling the clerk through the ask-clerk skill (model agent-youtrack-clerk), verifying writes by the clerk's readback.";
       prompt = "applications/youtrack-specialist.md";
     }
-    // clerkCaller "youtrack-clerk"
+    // clerkCaller
   )
   (
     {
       name = "vikunja-specialist";
-      description = "Vikunja specialist: finds, files, labels, relates, comments on and completes Vikunja tasks by calling the clerk through the ask-vikunja-clerk skill, verifying writes by the clerk's readback.";
+      description = "Vikunja specialist: finds, files, labels, relates, comments on and completes Vikunja tasks by calling the clerk through the ask-clerk skill (model agent-vikunja-clerk), verifying writes by the clerk's readback.";
       prompt = "applications/vikunja-specialist.md";
     }
-    // clerkCaller "vikunja-clerk"
+    // clerkCaller
   )
   {
     name = "github-specialist";
