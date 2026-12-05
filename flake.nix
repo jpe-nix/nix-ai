@@ -148,6 +148,7 @@
     nix-agy = {
       url = "github:jpe-nix/nix-agy?ref=v1";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
     };
 
     # Behavioral/workflow skills from Andrej Karpathy. Kept here rather than in

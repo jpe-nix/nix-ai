@@ -32,12 +32,15 @@ in
   # Get all categories from permissions
   getCategories = permissions: builtins.attrNames permissions;
 
-  # Normalize MCP server definition to Antigravity format
+  # Antigravity reads remote MCP endpoints from serverUrl in mcp_config.json.
   normalizeMcpServer =
     server:
     if server.url != null then
       # HTTP/SSE server
-      { httpUrl = server.url; } // lib.optionalAttrs (server.headers != { }) { inherit (server) headers; }
+      {
+        serverUrl = server.url;
+      }
+      // lib.optionalAttrs (server.headers != { }) { inherit (server) headers; }
     else
       # stdio server
       lib.filterAttrs (_name: value: value != null && value != [ ] && value != { }) {

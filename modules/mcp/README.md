@@ -251,7 +251,7 @@ curl "${MLX_API_URL}/models"
 ```bash
 jq '.mcpServers | keys' ~/.claude.json
 rg '^\[mcp_servers\.' ~/.codex/config.toml
-jq '.mcpServers | keys' ~/.gemini/antigravity-cli/settings.json
+# Antigravity CLI and IDE share this MCP config file.
 jq '.mcpServers | keys' ~/.gemini/config/mcp_config.json
 jq '.mcpServers | keys' ~/.qwen/settings.json
 ```

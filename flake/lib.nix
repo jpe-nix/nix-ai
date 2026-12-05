@@ -197,7 +197,6 @@ in
       };
       claude = import "${nix-claude-code}/lib/render-autonomous.nix" args;
       codex = import "${nix-codex}/lib/render-autonomous.nix" args;
-      agy = import "${nix-agy}/lib/render-autonomous.nix" args;
       inherit (import ../vars/ai-stack.nix) router;
       opencodeFormatter = (import ../modules/common/formatters.nix { inherit (nixpkgs) lib; }).opencode;
       opencodePermission = opencodeFormatter.formatPermission {
@@ -272,14 +271,11 @@ in
       claudeSettingsJson = claude.settingsJson;
       codexConfigToml = codex.configToml;
       codexRules = codex.rules;
-      inherit (agy) geminiSettingsJson geminiPolicyToml;
       files = {
         ".config/opencode/opencode.json" = opencodeSettingsJson;
         ".claude/settings.json" = claude.settingsJson;
         ".codex/config.toml" = codex.configToml;
         ".codex/rules/default.rules" = codex.rules;
-        ".gemini/settings.json" = agy.geminiSettingsJson;
-        ".gemini/policies/autonomous.toml" = agy.geminiPolicyToml;
       };
     };
 }

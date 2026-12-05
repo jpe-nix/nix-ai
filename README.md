@@ -19,7 +19,7 @@ identically, every time.
 | Tool | What you get |
 | ---- | ------------ |
 | **Claude Code** | [Plugin ecosystem](modules/claude/plugins/README.md), hooks, agents, commands, rules |
-| **Gemini / Antigravity** | CLI + IDE settings, custom commands, permission rules |
+| **Antigravity CLI and IDE** | CLI schema and native config from [nix-agy](https://github.com/jpe-nix/nix-agy), nix-ai parameters, shared MCP servers, IDE permissions |
 | **GitHub Copilot** | Configuration, permissions |
 | **OpenAI Codex** | Settings, rules, approval policy |
 | **Qwen Code & Cecli** | Settings for the Alibaba and Aider-fork CLIs |
@@ -78,6 +78,28 @@ until you point it at a model; see [Usage](#usage).)
 
 nix-ai exports [home-manager](https://github.com/nix-community/home-manager) modules
 that merge into your existing configuration:
+
+```mermaid
+flowchart TD
+    subgraph Upstream["Per-agent flakes (schema + upstream defaults)"]
+        NCC["nix-claude-code"]
+        NAGY["nix-agy"]
+        NCODEX["nix-codex"]
+    end
+    subgraph NixAI["nix-ai (our parameters)"]
+        SHARED["Shared layers<br/>MCP catalog · agent-skills · ai-stack · launchers"]
+        CCFG["claude-config.nix"]
+        ACFG["antigravity-cli-config.nix"]
+        CODEXCFG["modules/codex"]
+    end
+    NCC --> CCFG
+    NAGY --> ACFG
+    NCODEX --> CODEXCFG
+    SHARED --> CCFG & ACFG & CODEXCFG
+    CCFG -->|"~/.claude/*"| HM["home-manager activation"]
+    ACFG -->|"~/.gemini/{antigravity-cli,config}/*"| HM
+    CODEXCFG -->|"~/.codex/*"| HM
+```
 
 | Export | What it includes |
 | ------ | --------------- |

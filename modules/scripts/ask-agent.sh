@@ -32,7 +32,7 @@ out="$(mktemp)"
 trap 'rm -f "$out" "$out.json"' EXIT
 code="$(curl -sS -m "$timeout" -o "$out" -w '%{http_code}' \
   "${base%/}/v1/chat/completions" \
-  -H "Authorization: Bearer ${token}" \
+  -H @<(printf 'Authorization: Bearer %s\n' "$token") \
   -H 'Content-Type: application/json' \
   -d "$body")"
 
@@ -42,16 +42,22 @@ if [ "$code" != 200 ]; then
   exit 1
 fi
 reply="$(jq -r '.choices[0].message.content' "$out")"
+finish="$(jq -r '.choices[0].finish_reason // "unknown"' "$out")"
 if [[ "$name" == *-clerk ]]; then
   printf '%s' "$reply" >"$out.json"
   schema="${ASK_AGENT_CLERK_SCHEMA:?ask-agent: set ASK_AGENT_CLERK_SCHEMA}"
   if ! errors="$(check-jsonschema --schemafile "$schema" "$out.json" 2>&1)"; then
-    echo "ask-agent: agent-${name} reply is not a clerk envelope:" >&2
+    echo "ask-agent: agent-${name} reply is not a clerk envelope (finish_reason $finish):" >&2
     printf '%s\n' "$errors" >&2
     echo "ask-agent: the reply begins: ${reply:0:2000}" >&2
-    jq -cn '{status: "error", outcome: "The agent reply was not a valid clerk envelope.",
+    message="The reply did not match the clerk envelope schema."
+    # The agent runtime reports finish_reason "length" when it runs out of turns or output tokens.
+    if [ "$finish" = length ]; then
+      message="The agent stopped at its turn or output limit before it wrote an envelope; send a smaller request."
+    fi
+    jq -cn --arg message "$message" '{status: "error", outcome: "The agent reply was not a valid clerk envelope.",
       ids: [], items: [], readback: null,
-      error: {code: "malformed_envelope", message: "The reply did not match the clerk envelope schema."}}'
+      error: {code: "malformed_envelope", message: $message}}'
     exit 2
   fi
 fi
