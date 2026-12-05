@@ -1,9 +1,10 @@
-# CI Gate — thin wrapper over the org reusable gate.
+# CI Gate: thin caller of the org reusable gate plus repo-local jobs.
 #
-# `shared-gate` runs nix flake check (skipped for dependency-only bot PRs
-# unless flake.lock moved), markdown lint, file size, token limits, pip-audit
-# and the OSV differential scan from JacobPEvans/.github. The local `gate` job
-# keeps the bare `Merge Gate` context this repo's ruleset requires.
+# Job `gate` calls the shared gate in JacobPEvans/.github: nix flake check
+# (skipped for dependency-only bot PRs unless flake.lock moved), markdown lint,
+# file size, token limits, flake.lock age, pip-audit and the OSV differential
+# scan. It needs the repo-local jobs: it runs when none of them failed and
+# reports `gate / Merge Gate`, the one required check.
 #
 name: CI Gate
 
@@ -24,7 +25,11 @@ permissions:
   pull-requests: read
 
 jobs:
-  shared-gate:
+  gate:
+    needs: [changes, darwin-checks, lane-alias-names, lane-alias-parity]
+    # A skipped Darwin check is fine; a failed or cancelled job leaves
+    # `gate / Merge Gate` unreported, which blocks the merge.
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
     permissions:
       contents: read
       pull-requests: read
@@ -45,6 +50,8 @@ jobs:
       all_systems: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
       nix_skip_deps_only: true
       token_limits: true
+      # 0 turns the flake.lock age check off.
+      flake_lock_max_age_days: ${{ vars.FLAKE_LOCK_FRESH == 'true' && 30 || 0 }}
       python_security: true
       python_security_dirs: mlx-server orchestrator
       # MUST mirror osv-scanner.toml `[[IgnoredVulns]]`. Each ID is documented
@@ -155,31 +162,3 @@ jobs:
       names-artifact: lane-alias-names
       names-files: lane-alias-parity-nix-ai.json
       router-contract-ref: v2.7.0
-
-  flake-lock-fresh:
-    name: Flake Lock Fresh
-    # Off unless the FLAKE_LOCK_FRESH repository variable is 'true'.
-    if: ${{ vars.FLAKE_LOCK_FRESH == 'true' }}
-    permissions:
-      contents: read
-    uses: JacobPEvans/.github/.github/workflows/_flake-lock-fresh.yml@v1
-    with:
-      max_age_days: 30
-
-  # ==========================================================================
-  # MERGE GATE - The ONLY required check in branch protection
-  # ==========================================================================
-  gate:
-    name: Merge Gate
-    needs: [shared-gate, changes, darwin-checks, flake-lock-fresh, lane-alias-names, lane-alias-parity]
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions: {}
-    steps:
-      - name: Check all results
-        uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # release/v1
-        with:
-          jobs: ${{ toJSON(needs) }}
-          # Darwin Checks is skipped on develop PRs that change no Nix input.
-          allowed-skips: darwin-checks, flake-lock-fresh
