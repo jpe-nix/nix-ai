@@ -105,11 +105,14 @@ assert
                 raw = self.rfile.read(int(self.headers["content-length"]))
                 request = json.loads(raw)
                 with (work / "requests.jsonl").open("a") as log:
-                    log.write(json.dumps(dict(request, auth=self.headers.get("authorization"))) + "\n")
+                    log.write(json.dumps(request) + "\n")
                 content = request["messages"][0]["content"].splitlines()
                 if self.path != "/v1/chat/completions":
                     status = 400
                     payload = {"error": {"message": "unexpected request path"}}
+                elif self.headers.get("authorization") != "Bearer local":
+                    status = 401
+                    payload = {"error": {"message": "missing or unexpected bearer token"}}
                 elif (
                     request["model"] not in ("agent-demo", "agent-demo-clerk")
                     or len(content) != 2
@@ -160,10 +163,6 @@ assert
             output="$(ASK_AGENT_URL="$base" ASK_AGENT_CALLER="test" ${askAgent}/bin/ask-agent demo hello world)"
             [ "$output" = "mock reply" ] || {
               echo "ask-agent returned '$output', expected 'mock reply'" >&2
-              exit 1
-            }
-            grep -qF '"auth": "Bearer local"' "$work/requests.jsonl" || {
-              echo "ask-agent did not send the default bearer token" >&2
               exit 1
             }
 
