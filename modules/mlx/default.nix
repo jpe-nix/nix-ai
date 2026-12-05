@@ -38,6 +38,8 @@ let
     basePath = omlxBasePath;
     inherit (versions) omlxInstallSpec;
     inherit (cfg) modelTrustRemoteCode;
+    defaultModel =
+      if (cfg.modelBackends.${cfg.defaultModel} or null) == "omlx" then cfg.defaultModel else null;
     modelDir = "${cfg.huggingFaceHome}/hub";
   };
   mlxAudioServer = import ./mlx-audio-server.nix {
