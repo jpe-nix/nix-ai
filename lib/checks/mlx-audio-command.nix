@@ -81,10 +81,12 @@ in
       || throw "mlx-audio must compile without --model and with --port and --host: ${command}";
     pkgs.runCommand "check-mlx-audio-command" { } "touch $out";
 
-  # The server needs ffmpeg to decode compressed uploads.
+  # The server needs ffmpeg to decode compressed uploads, and its pinned release
+  # must resolve even when the user-level uv cutoff is longer than the lock's.
   mlx-audio-server-runtime = pkgs.runCommand "check-mlx-audio-server-runtime" { } ''
     wrapper=${audioServer.pkg}/bin/mlx-audio-server
     grep -F -- "${lib.getBin pkgs.ffmpeg}/bin" "$wrapper"
+    grep -F -- "--exclude-newer-package 'mlx-audio=3 days'" "$wrapper"
     touch $out
   '';
 
