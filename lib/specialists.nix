@@ -24,7 +24,6 @@ in
     {
       name = "youtrack-specialist";
       description = "YouTrack specialist: finds, creates, updates and comments on YouTrack issues by calling the clerk through the ask-youtrack-clerk skill, verifying writes by the clerk's readback.";
-      model = "haiku";
       prompt = "applications/youtrack-specialist.md";
     }
     // clerkCaller "youtrack-clerk"
