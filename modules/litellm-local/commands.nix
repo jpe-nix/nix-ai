@@ -106,6 +106,8 @@ let
     }
     export OPENAI_API_KEY
     exec ${pkgs.uv}/bin/uvx --python ${uvPythonVersion} \
+      --exclude-newer-package 'litellm=1 day' \
+      --exclude-newer-package 'litellm-proxy=1 day' \
       --from "litellm[proxy]==${versions.litellm}" \
       ${
         lib.concatMapStringsSep " " (p: "--with ${lib.escapeShellArg p}") (
