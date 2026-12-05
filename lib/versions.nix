@@ -34,7 +34,7 @@ in
   # renovate: datasource=npm depName=chatgpt-cli
   chatgptCli = "3.3.0";
   # renovate: datasource=npm depName=claude-flow
-  claudeFlow = "3.81.0";
+  claudeFlow = "3.82.0";
   # renovate: datasource=npm depName=@googleworkspace/cli
   gwsCli = "0.22.5";
   # renovate: datasource=npm depName=@openwhispr/cli
@@ -44,7 +44,7 @@ in
   # Agent-config synchronizer. The npm package is dyoshikawa/rulesync; at least
   # six unrelated projects share the name, so pin and verify against that repo.
   # renovate: datasource=npm depName=rulesync
-  rulesync = "43.18.0";
+  rulesync = "43.18.1";
   # oh-my-openagent Senpi edition (standalone `omo` command). Follow the beta
   # release stream instead of npm's separate `latest` dist-tag.
   # renovate: datasource=npm depName=omo-ai
@@ -52,7 +52,7 @@ in
 
   # MCP servers (npm)
   # renovate: datasource=npm depName=mcp-remote
-  mcpRemote = "0.15.2";
+  mcpRemote = "0.17.2";
   # renovate: datasource=npm depName=@modelcontextprotocol/server-everything
   mcpEverything = "2.4.0";
   # renovate: datasource=npm depName=@modelcontextprotocol/server-filesystem
@@ -130,7 +130,7 @@ in
   # nixpkgs so it tracks the upstream release train; nixpkgs lags by months
   # and builds it from source with a large test closure.
   # renovate: datasource=pypi depName=litellm
-  litellm = "1.111.1";
+  litellm = "1.112.0";
 
   # Fabric Go CLI: Renovate tracks the fabric-src input; use its locked tag.
   fabric = builtins.head (
