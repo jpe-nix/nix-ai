@@ -2,6 +2,7 @@
 {
   config,
   lib,
+  options,
   pkgs,
   ai-llm-prompts,
   nix-claude-code,
@@ -256,6 +257,10 @@ in
       guards = {
         swarmPolicy = "explicit-command-only";
         preventModelEscalation = true;
+        # No agent runs on a Claude model: unranked models are denied as unknown.
+        modelRanks = builtins.filter (
+          model: !lib.hasPrefix "claude" model
+        ) options.programs.antigravity-cli.guards.modelRanks.default;
       };
       mcpServerNames = lib.attrNames mcpServers;
       inherit mcpServers;
