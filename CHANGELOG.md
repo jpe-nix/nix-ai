@@ -1,5 +1,14 @@
 # Changelog
 
+## [8.62.3](https://github.com/jpe-nix/nix-ai/compare/v8.62.2...v8.62.3) (2026-12-05)
+
+
+### Bug Fixes
+
+* **litellm-local:** let uvx resolve the pinned LiteLLM release ([#3286](https://github.com/jpe-nix/nix-ai/issues/3286)) ([4c42c85](https://github.com/jpe-nix/nix-ai/commit/4c42c85425d181bcf8775e4caf7f037acb0d81af))
+* **mlx:** make the default-role model oMLX's default ([#3288](https://github.com/jpe-nix/nix-ai/issues/3288)) ([5ef807f](https://github.com/jpe-nix/nix-ai/commit/5ef807ffcb387fd81fd995bed990cf1112c576b9))
+* **specialists:** drop the haiku pin from youtrack-specialist ([#3285](https://github.com/jpe-nix/nix-ai/issues/3285)) ([444ce8b](https://github.com/jpe-nix/nix-ai/commit/444ce8bb3349e6a8c3ef49058875871cd7dd1349))
+
 ## [8.62.2](https://github.com/jpe-nix/nix-ai/compare/v8.62.1...v8.62.2) (2026-12-05)
 
 
