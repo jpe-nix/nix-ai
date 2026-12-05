@@ -39,7 +39,8 @@ Use **`home.file` symlinks** for config files that are read-only from the tool's
 
 **Files that use `home.file` symlinks** (tools only read these):
 
-- `~/.claude/settings.json` — Claude Code accepts a read-only file (`modules/claude/read-only-settings.nix`)
+- `~/.claude/settings.json` — linked although Claude Code tries to save choices such as `/model` here: a choice lasts
+  for that session only (`modules/claude/read-only-settings.nix`)
 - `~/.claude/plugins/marketplaces/<name>/` — plugin definitions (read-only)
 - `~/.claude/commands/`, `~/.claude/skills/`, `~/.claude/rules/` — slash commands, skills, rules
 - `~/.config/fabric/patterns/` — Fabric prompt patterns

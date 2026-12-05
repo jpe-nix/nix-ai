@@ -83,7 +83,7 @@ consuming tool writes to its own config file at runtime.
 
 | Pattern | Mechanism | Used When | Examples |
 |---------|-----------|-----------|---------|
-| **Nix store symlink** | `home.file` | Tool is read-only toward config | `~/.claude/settings.json`, plugin dirs, shared skills, patterns, playbooks, copilot trusted folders |
+| **Nix store symlink** | `home.file` | Tool is read-only toward config, or accepts a file it cannot write | `~/.claude/settings.json`, plugin dirs, shared skills, patterns, playbooks, copilot trusted folders |
 | **Activation deep-merge** | `home.activation` + shell script | Tool writes runtime state to config | `~/.claude.json`, `~/.gemini/antigravity-cli/settings.json`, `~/.codex/config.toml`, `~/.qwen/settings.json` |
 | **Activation seed + runtime extension** | `seed-config.py` + `mlx-discover` | Config is both Nix-seeded and runtime-extensible | `~/.config/mlx/llama-swap.json` |
 
@@ -103,7 +103,8 @@ everything else is preserved.
 `~/.claude/settings.json` is the exception. Claude Code
 [supports a settings file it cannot write](https://code.claude.com/docs/en/settings), so
 `modules/claude/read-only-settings.nix` links it with `home.file` in `homeManagerModules.default`.
-Declare lasting preferences in Nix.
+A choice saved inside Claude Code, such as `/model`, lasts for that session only. Declare lasting
+preferences in Nix.
 
 ### Codex Approvals
 
