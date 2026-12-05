@@ -3,6 +3,7 @@
 # Resident roles route locally unless `localModels` declares the same group.
 # Every resident role that gets a route falls through to its own router rung
 # (`<role>-homelab`) when the local deployment refuses or fails a request.
+# A rung forwards its role name unless `rungOverrides` names another request.
 # Head aliases also send a request too large for the resident's window there.
 #
 # Each router rung is its own group (`<role>-homelab`) because a fallback
@@ -52,6 +53,12 @@ let
     chat_template_kwargs = {
       enable_thinking = false;
     };
+  };
+  # The router's `judge` role is `small` with thinking off, behind a narrower set
+  # of keys. Its rung asks for that directly, so a key that serves `small` works.
+  rungOverrides.judge = {
+    model = "openai/small";
+    extra_body = noThinkingBody;
   };
 
   # One deployment per resident worker. Every role on that worker is a routing
@@ -174,7 +181,8 @@ in
         model = "openai/${role}";
         api_base = "os.environ/LLM_ROUTER_URL";
         api_key = "os.environ/OPENAI_API_KEY";
-      };
+      }
+      // rungOverrides.${role} or { };
     }) fallbackRoles
     ++ map (role: {
       model_name = routerRung (noThinkingName role);
