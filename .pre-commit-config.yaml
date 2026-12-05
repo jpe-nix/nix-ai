@@ -4,7 +4,9 @@ repos:
     hooks:
       - id: trailing-whitespace
         args: [--markdown-linebreak-ext=md]
+        exclude: ^vendor/stream-1-mini/
       - id: end-of-file-fixer
+        exclude: ^vendor/stream-1-mini/
       - id: check-yaml
       - id: check-json
       - id: check-added-large-files
