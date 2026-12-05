@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.63.1](https://github.com/jpe-nix/nix-ai/compare/v8.63.0...v8.63.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **mlx:** keep oMLX's memory ceiling under the host wired cap ([#3298](https://github.com/jpe-nix/nix-ai/issues/3298)) ([8f5ab42](https://github.com/jpe-nix/nix-ai/commit/8f5ab42ae2f0f62815332284d0c1c69bf5dcf036))
+
 ## [8.63.0](https://github.com/jpe-nix/nix-ai/compare/v8.62.3...v8.63.0) (2026-12-05)
 
 
