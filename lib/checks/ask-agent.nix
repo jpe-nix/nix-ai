@@ -84,7 +84,14 @@ assert
             "status": "ok", "outcome": "Found one task.", "ids": ["12"],
             "items": [{"id": 12, "title": "Sample"}], "readback": None, "error": None,
         })
-        replies = {"hello world": "mock reply", "envelope": envelope, "prose": "Done."}
+        missing_readback = json.dumps({
+            "status": "ok", "outcome": "Found one task.", "ids": ["12"],
+            "items": [{"id": 12, "title": "Sample"}], "error": None,
+        })
+        replies = {
+            "hello world": "mock reply", "envelope": envelope,
+            "missing-readback": missing_readback, "prose": "Done.",
+        }
         loopback = socket.inet_ntoa(socket.INADDR_LOOPBACK.to_bytes(4, "big"))
 
         class Server(http.server.HTTPServer):
@@ -183,7 +190,35 @@ assert
               cat "$work/prose.out" >&2
               exit 1
             }
-            grep -qF "not a clerk envelope: Done." "$work/prose.err"
+            grep -qF "JSONDecodeError" "$work/prose.err" || {
+              echo "ask-agent did not print the schema validation error for prose" >&2
+              cat "$work/prose.err" >&2
+              exit 1
+            }
+            grep -qF "the reply begins: Done." "$work/prose.err" || {
+              echo "ask-agent did not print the clerk reply excerpt" >&2
+              cat "$work/prose.err" >&2
+              exit 1
+            }
+
+            status=0
+            ASK_AGENT_URL="$base" ${askAgent}/bin/ask-agent demo-clerk missing-readback \
+              >"$work/missing-readback.out" 2>"$work/missing-readback.err" || status=$?
+            [ "$status" = 2 ] || {
+              echo "ask-agent exited $status for a clerk reply missing readback, expected 2" >&2
+              cat "$work/missing-readback.err" >&2
+              exit 1
+            }
+            [ "$(jq -r '.status + " " + .error.code' "$work/missing-readback.out")" = "error malformed_envelope" ] || {
+              echo "ask-agent did not print the malformed_envelope error envelope for a missing readback" >&2
+              cat "$work/missing-readback.out" >&2
+              exit 1
+            }
+            grep -qF "readback" "$work/missing-readback.err" || {
+              echo "ask-agent did not report the missing readback property" >&2
+              cat "$work/missing-readback.err" >&2
+              exit 1
+            }
 
             # Prose from an agent that is not a clerk passes through unchanged.
             [ "$(ASK_AGENT_URL="$base" ${askAgent}/bin/ask-agent demo prose)" = "Done." ]

@@ -32,7 +32,7 @@ let
   ghGuardModelId = byRole.default or byRole.judge or null;
   ghGuardContract = if ghGuardModelId == null then { } else contracts.${ghGuardModelId};
   routerUrl = config.services.aiStack.localRouterUrl;
-  # Screenpipe pipes run as tool-using agents. With thinking on, the small
+  # Screenshot pipes run as tool-using agents. With thinking on, the small
   # resident spends the turn after a tool result reasoning until it hits its
   # output limit, so the recorder's small role uses the no-thinking route.
   recorderModels = {
