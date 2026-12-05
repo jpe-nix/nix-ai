@@ -6,7 +6,7 @@
 }:
 
 let
-  lib = pkgs.lib;
+  inherit (pkgs) lib;
   helpers = import ./helpers.nix { inherit pkgs; };
   cfg = hmConfig.config.programs.antigravity-cli;
   settings = cfg.generatedSettings;

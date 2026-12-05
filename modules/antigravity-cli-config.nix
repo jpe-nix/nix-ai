@@ -260,7 +260,7 @@ in
       mcpServerNames = lib.attrNames mcpServers;
       inherit mcpServers;
       settings = {
-        trustedWorkspaces = trustedWorkspaces;
+        inherit trustedWorkspaces;
         permissions = {
           allow = allowRules;
           ask = askRules;
