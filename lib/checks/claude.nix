@@ -168,8 +168,13 @@ in
         expected = "concise";
       }
       {
-        # Sonnet 5.5 is the one deliberate effort pin; other models run at
-        # their upstream default.
+        # nix-ai sets no top-level effort, so models keep their upstream default.
+        name = "effortLevel";
+        actual = cfg.effortLevel;
+        expected = null;
+      }
+      {
+        # Sonnet 5.5 is the one deliberate effort pin.
         name = "settings.modelSettings";
         actual = cfg.settings.modelSettings;
         expected = {
