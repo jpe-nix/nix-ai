@@ -76,6 +76,9 @@ in
       (settings.models.${qwen4ApiName}.is_default or false) == (c.defaultModel == qwen4)
       || throw "catalog: only an oMLX-served default-role model is oMLX's is_default model";
     assert
+      c.omlxMemoryGuardGb == c.clusterMode.standaloneWiredLimitMb / 1024 - 4 && c.omlxMemoryGuardGb == 60
+      || throw "catalog: the oMLX memory guard must sit 4 GiB under the host wired cap";
+    assert
       builtins.match ".*stub-omlx-server.*--port 11434.*--host 127.0.0.1.*--max-concurrent-requests 4.*" qwen4Cmd
       != null
       && builtins.match ".*--model .*" qwen4Cmd == null

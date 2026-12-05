@@ -26,6 +26,7 @@
           };
         };
         modelFlagOverrides."mlx-community/MiMo-V2.6-Distill-Qwen-9B-OptiQ-4bit".cacheMemoryMb = 8192;
+        clusterMode.standaloneWiredLimitMb = 65536;
       };
       programs.litellmLocal.enable = true;
       services.aiStack = {

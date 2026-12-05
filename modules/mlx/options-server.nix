@@ -16,6 +16,13 @@
       description = "Model settings generated for the selected oMLX catalog models.";
     };
 
+    omlxMemoryGuardGb = lib.mkOption {
+      type = lib.types.nullOr lib.types.int;
+      default = null;
+      internal = true;
+      description = "oMLX memory guard ceiling in GB, derived from clusterMode.standaloneWiredLimitMb; null when the host sets no wired cap.";
+    };
+
     defaultModel = lib.mkOption {
       type = lib.types.str;
       inherit (config.services.aiStack.models) default;
