@@ -1,5 +1,17 @@
 # Changelog
 
+## [8.64.0](https://github.com/jpe-nix/nix-ai/compare/v8.63.1...v8.64.0) (2026-12-05)
+
+
+### Features
+
+* **antigravity-cli:** consume nix-agy and keep our values in a parameter module ([#3295](https://github.com/jpe-nix/nix-ai/issues/3295)) ([4ce0eed](https://github.com/jpe-nix/nix-ai/commit/4ce0eedd65cc3b8fd4356ea78035840f94bca98f))
+
+
+### Bug Fixes
+
+* **ask-agent:** name turn-limit endings and keep the router key out of argv ([#3299](https://github.com/jpe-nix/nix-ai/issues/3299)) ([1465641](https://github.com/jpe-nix/nix-ai/commit/1465641c9ca149ac5a1bb574df098f1b5da0aa3a))
+
 ## [8.63.1](https://github.com/jpe-nix/nix-ai/compare/v8.63.0...v8.63.1) (2026-12-05)
 
 
