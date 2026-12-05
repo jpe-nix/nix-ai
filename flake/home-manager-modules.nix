@@ -61,6 +61,7 @@ in
       # unique to nix-ai here.
       nix-claude-code.homeModules.claude
       nix-codex.homeModules.approvals
+      nix-agy.homeModules.default
       ../modules/default.nix
       nix-herdr.homeManagerModules.default
       ../modules/herdr
@@ -185,9 +186,10 @@ in
 
   antigravity-cli = {
     imports = [
+      nix-agy.homeModules.default
       ../modules/mcp/module.nix
       ../modules/agent-skills
-      ../modules/antigravity-cli
+      ../modules/antigravity-cli-config.nix
       ../modules/agent-launchers.nix
       ../modules/maintainer-profile.nix
     ];
@@ -257,10 +259,9 @@ in
   };
 
   opencode = {
-    # agent-skills nests options under programs.antigravity-cli.skills, which
-    # conflicts with upstream home-manager's antigravity-cli module; the full
-    # `default` composition disables it via nix-ai's antigravity-cli module,
-    # so standalone consumers of these exports must disable it themselves.
+    # agent-skills keeps legacy programs.antigravity-cli.skills option aliases.
+    # The full composition imports nix-agy, which disables Home Manager's
+    # conflicting module; this standalone export disables it directly.
     disabledModules = [ "programs/antigravity-cli.nix" ];
     imports = [
       ../modules/mcp/module.nix

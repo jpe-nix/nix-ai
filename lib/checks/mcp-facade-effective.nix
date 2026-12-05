@@ -46,7 +46,7 @@ let
     ];
   };
   agyFacade =
-    hmConfigFacadeCanary.config.programs.antigravity-cli.generatedSettings.mcpServers.agent-facade;
+    hmConfigFacadeCanary.config.programs.antigravity-cli.generatedMcpConfig.mcpServers.agent-facade;
   qwenFacade =
     hmConfigFacadeCanary.config.programs.qwen-code.generatedSettings.mcpServers.agent-facade;
   canaryRendererMismatches = builtins.filter (name: canaryRendered.${name} != facadeNames) (

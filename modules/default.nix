@@ -117,7 +117,7 @@ in
     ./codex
     ./copilot-hooks.nix
     ./antigravity-ide
-    ./antigravity-cli
+    ./antigravity-cli-config.nix
     ./fabric
     ./fluidaudio.nix
     ./litellm-local
@@ -254,13 +254,6 @@ in
       # Antigravity IDE configuration (settings handled by modules/antigravity-ide/)
       antigravity-ide = {
         enable = true;
-      };
-
-      # Antigravity CLI configuration (settings handled by module./antigravity-cli/)
-      antigravity-cli = {
-        enable = true;
-        worktrees = true;
-        defaultApprovalMode = "auto_edit";
       };
 
       # Shared skill deployment for Codex/Antigravity compatibility layers.

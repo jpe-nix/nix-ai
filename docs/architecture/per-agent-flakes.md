@@ -46,8 +46,9 @@ Reference implementations:
   `optionalDependencies` need deeper packaging work and that path is
   deferred.
 
-Existing modules (`modules/claude/`, `modules/antigravity-cli/`, `modules/codex/`,
-`modules/fabric/`) predate this pattern. They work fine and are not
+`modules/antigravity-cli-config.nix` parameterizes `nix-agy`; the remaining
+modules (`modules/claude/`, `modules/codex/`, `modules/fabric/`) predate this
+pattern. They work fine and are not
 being refactored in the same PR — that's a follow-up sweep tracked
 separately.
 
@@ -199,7 +200,7 @@ one of these triggers fires.
 
 ## Migration checklist for existing modules
 
-When refactoring `modules/claude/`, `modules/antigravity-cli/`, `modules/codex/`,
+When refactoring `modules/claude/`, `modules/antigravity-cli-config.nix`, `modules/codex/`,
 or `modules/fabric/` to this pattern:
 
 - [ ] Split `default.nix` into the 4-5 standard sub-files.
