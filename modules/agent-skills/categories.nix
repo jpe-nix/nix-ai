@@ -106,6 +106,44 @@ rec {
     "validate"
   ];
 
+  # Software development lifecycle: planning, goals, architecture/domain design, implementation, testing, verification and review. Meta-skills (skills about skills) stay in `authoring`.
+  sdlc = [
+    "architecture"
+    "code-review"
+    "codebase-design"
+    "craft-goal"
+    "diagnosing-bugs"
+    "domain"
+    "domain-modeling"
+    "goal"
+    "goal-prompt"
+    "implement"
+    "implement-spec"
+    "improve-codebase-architecture"
+    "interview"
+    "navigate"
+    "orchestrate"
+    "plan"
+    "postmortem"
+    "pr"
+    "premortem"
+    "prototype"
+    "refactor"
+    "replan"
+    "research"
+    "retro"
+    "review"
+    "rpi"
+    "tdd"
+    "test"
+    "to-spec"
+    "to-tickets"
+    "triage"
+    "validate"
+    "wayfinder"
+    "wizard"
+  ];
+
   # Skills a host leaves out of its global tree (activeGroups without
   # `on-demand`). A repository that needs them declares `on-demand` in its
   # AGENTS.md skill-groups and gets them linked on direnv load.

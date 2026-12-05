@@ -131,6 +131,44 @@ let
     "read-claude-code-history"
   ];
 
+  # Dedicated SDLC group: planning, goals, architecture/domain design,
+  # implementation workflows, testing, verification and review. Listed
+  # everywhere alongside `measured` and `directed` so SDLC skills can invoke
+  # each other (goal -> goal-prompt / craft-goal, replan -> plan) and satisfy
+  # the plan-skill gate. Meta-skills (skills about skills, agents, plugins)
+  # stay out of this list. `implement` and `triage` are omitted because
+  # bare-name matching also unmarks mattpocock's manual-only copies, which
+  # lib/checks/mattpocock-skills.nix forbids.
+  sdlc = [
+    # Goals & planning
+    "craft-goal"
+    "goal-prompt"
+    "interview"
+    "navigate"
+    "plan"
+    "premortem"
+    "writing-plans"
+    # Design & architecture
+    "architecture"
+    "domain"
+    "idea-genie"
+    # Implementation & execution workflows
+    "executing-plans"
+    "finishing-a-development-branch"
+    "orchestrate"
+    "refactor"
+    "rpi"
+    "subagent-driven-development"
+    # Testing, verification, review & post-change analysis
+    "postmortem"
+    "requesting-code-review"
+    "review"
+    "test"
+    "test-driven-development"
+    "validate"
+    "verification-before-completion"
+  ];
+
   # Measured entries with no model invocation in the last 30 days (2026-10-11
   # audit). Subtracted here so regenerating `measured` cannot bring them back.
   # Each stays reachable by /name.
@@ -143,4 +181,4 @@ let
     "sync-inventory"
   ];
 in
-builtins.filter (s: !(builtins.elem s delisted)) (measured ++ directed)
+builtins.filter (s: !(builtins.elem s delisted)) (measured ++ directed ++ sdlc)
