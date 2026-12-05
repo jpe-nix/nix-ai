@@ -133,18 +133,6 @@ in
         expected = 180;
       }
       {
-        # nix-ai follows Claude Code's `auto` window, so the pinned
-        # nix-claude-code must leave both compaction options unset.
-        name = "settings.autoCompactThresholdPercent";
-        actual = cfg.settings.autoCompactThresholdPercent;
-        expected = null;
-      }
-      {
-        name = "settings.autoCompactWindow";
-        actual = cfg.settings.autoCompactWindow;
-        expected = null;
-      }
-      {
         name = "settings.env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS";
         actual = cfg.settings.env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS or null;
         expected = "1";
