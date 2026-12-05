@@ -41,6 +41,14 @@ let
     defaultModel =
       if (cfg.modelBackends.${cfg.defaultModel} or null) == "omlx" then cfg.defaultModel else null;
     modelDir = "${cfg.huggingFaceHome}/hub";
+    # oMLX's own ceiling is total RAM minus a tier reserve, which can sit above
+    # the host's Metal wired cap. The guard keeps it under that cap, leaving the
+    # same 4 GiB non-MLX wired baseline the host residency budget reserves.
+    memoryGuardGb =
+      let
+        capMb = cfg.clusterMode.standaloneWiredLimitMb;
+      in
+      if capMb > 0 then capMb / 1024 - 4 else null;
   };
   mlxAudioServer = import ./mlx-audio-server.nix {
     inherit pkgs mlxAudioInstallSpec uvPythonVersion;
@@ -105,6 +113,7 @@ in
   imports = import ./imports.nix;
 
   programs.mlx.omlxModelSettings = omlxServer.omlxModelSettings;
+  programs.mlx.omlxMemoryGuardGb = omlxServer.memoryGuardGb;
 
   # A serving agent whose launchd override is disabled stays down across converges,
   # so every declared serving label is enabled before the agents are set up.
