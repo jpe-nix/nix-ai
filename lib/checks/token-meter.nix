@@ -170,7 +170,7 @@ in
         "modules/codex/settings.nix" = "codex";
         "modules/qwen-code/settings.nix" = "qwen-code";
         "modules/opencode/default.nix" = "opencode";
-        "modules/antigravity-cli/settings.nix" = "antigravity-cli";
+        "modules/antigravity-cli-config.nix" = "antigravity-cli";
         "modules/antigravity-ide/default.nix" = "antigravity-ide";
       };
       unwired = pkgs.lib.filter (

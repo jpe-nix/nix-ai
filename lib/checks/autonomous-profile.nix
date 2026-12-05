@@ -2,11 +2,8 @@
 #
 # Asserts the container-image configs produced by
 # the composed flake `lib.renderAutonomous` carry the expected postures —
-# Claude bypassPermissions, Codex never/danger-full-access, and for the
-# Gemini/agy leg its own sandbox disabled with the autonomous posture
-# carried at launch rather than in settings — and that ALL THREE tools
-# inherit the
-# same residualDeny list in their native formats. Guards against a
+# Claude bypassPermissions and Codex never/danger-full-access — and that both
+# tools inherit the same residualDeny list in their native formats. Guards against a
 # refactor silently weakening (or accidentally host-deploying) the
 # autonomous profile.
 #
@@ -21,10 +18,9 @@
     pkgs.runCommand "autonomous-profile-render"
       {
         nativeBuildInputs = [ pkgs.jq ];
-        inherit (render) codexRules geminiPolicyToml;
+        inherit (render) codexRules;
         claudeSettings = render.claudeSettingsJson;
         codexConfig = render.codexConfigToml;
-        geminiSettings = render.geminiSettingsJson;
         opencodeSettings = render.opencodeSettingsJson;
         zcodeRouterProviderConfig = render.zcodeRouterProviderConfigJson;
         inherit ((import ../../vars/ai-stack.nix).router) providerId model;
@@ -34,8 +30,6 @@
           "codexRules"
           "opencodeSettings"
           "zcodeRouterProviderConfig"
-          "geminiSettings"
-          "geminiPolicyToml"
         ];
       }
       ''
@@ -53,30 +47,11 @@
         grep -q '"forbidden"' "$codexRulesPath"
         grep -Fq '["gh","repo","delete"]' "$codexRulesPath"
 
-        # Gemini: own sandbox disabled, policy referenced, auth pinned so a
-        # headless run does not stop at the interactive picker.
-        jq -e '.tools.sandbox == false' "$geminiSettingsPath"
-        jq -e '.policyPaths | length == 1' "$geminiSettingsPath"
-        jq -e '.security.auth.selectedType == "oauth-personal"' "$geminiSettingsPath"
-
-        # ASSERT ABSENT, not present: gemini-cli 0.53 hard-errors on
-        # general.defaultApprovalMode = "yolo" (invalid enum) and refuses to
-        # start, so rendering it would break the tool. The autonomous posture
-        # rides the launch flag instead. This check previously REQUIRED the
-        # key — it was enforcing a config that could not run.
-        jq -e '.general.defaultApprovalMode == null' "$geminiSettingsPath"
-
-        # Gemini Policy Engine TOML: deny rules from the same shared list
-        grep -q 'commandPrefix = "gh repo delete"' "$geminiPolicyTomlPath"
-        grep -q 'decision = "deny"' "$geminiPolicyTomlPath"
-        grep -q 'priority = 200' "$geminiPolicyTomlPath"
-
-        # Single-list inheritance: each tool's output carries the SAME
+        # Single-list inheritance: each remaining tool output carries the SAME
         # number of deny entries as the shared residualDeny list.
         n=${toString (builtins.length render.residualDeny)}
         jq -e ".permissions.deny | length == $n" "$claudeSettingsPath"
         [ "$(grep -c '"forbidden"' "$codexRulesPath")" -eq "$n" ]
-        [ "$(grep -c 'decision = "deny"' "$geminiPolicyTomlPath")" -eq "$n" ]
 
         jq -e --arg provider "$providerId" --arg model "$model" '.permission["*"] == "allow" and .permission.bash["*"] == "allow" and
           .permission.bash["gh repo delete*"] == "deny" and

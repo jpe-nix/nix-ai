@@ -252,7 +252,7 @@ in
   hmConfig = hmConfigUntrusted;
 })
 // (import ./checks/copilot-settings.nix { inherit pkgs mkHmConfig; })
-// (import ./checks/antigravity-cli.nix { inherit pkgs hmConfig; })
+// (import ./checks/antigravity-cli.nix { inherit pkgs hmConfig mkHmConfig; })
 // (import ./checks/vct-cli.nix {
   inherit
     pkgs

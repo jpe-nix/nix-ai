@@ -20,6 +20,14 @@ let
     if hmConfig.config.programs.agentSkills.root == "agents" then ".agents/skills" else ".codex/skills";
   skillDir = hmConfig.config.programs.agentSkills.deployedSkillPaths."${skillRoot}/fast-subagent";
   helperPath = "${hmConfig.config.home.homeDirectory}/${skillRoot}/fast-subagent/scripts/fast-subagent.sh";
+  antigravityAllow = hmConfig.config.programs.antigravity-cli.generatedSettings.permissions.allow;
+  agentsMd = toString hmConfig.config.home.file.".agents/AGENTS.md".source;
+  antigravityPermissions = [
+    "read_file(${skillDir}/SKILL.md)"
+    "read_file(${skillDir}/scripts/fast-subagent.sh)"
+    "command(${helperPath})"
+    "read_file(${agentsMd})"
+  ];
   proxyAuthority = builtins.head (
     pkgs.lib.strings.splitString "/" (
       pkgs.lib.strings.removePrefix "http://" hmConfig.config.services.aiStack.localRouterUrl
@@ -57,29 +65,13 @@ in
       '';
 
   antigravity-cli-fast-subagent-permissions =
-    pkgs.runCommand "check-antigravity-cli-fast-subagent-permissions"
-      {
-        nativeBuildInputs = [
-          pkgs.gnugrep
-          pkgs.jq
-        ];
-        activation = hmConfig.config.home.activation.mergeAntigravitySettings.data;
-        skillDir = toString skillDir;
-        agentsMd = toString hmConfig.config.home.file.".agents/AGENTS.md".source;
-        inherit helperPath;
-        passAsFile = [ "activation" ];
-      }
-      ''
-        settings=$(grep -m1 -oE '/nix/store/[^"[:space:]]*antigravity-settings\.json' "$activationPath")
-        jq -e --arg skill "$skillDir" --arg helper "$helperPath" --arg agents "$agentsMd" '
-          .permissions.allow[0:3] == [
-            "read_file(\($skill)/SKILL.md)",
-            "read_file(\($skill)/scripts/fast-subagent.sh)",
-            "command(\($helper))"
-          ]
-          and (.permissions.allow | index("command(doppler)") == null)
-          and (.permissions.allow | index("read_file(\($agents))") != null)
-        ' "$settings" >/dev/null
-        touch $out
-      '';
+    assert
+      builtins.all (permission: builtins.elem permission antigravityAllow) antigravityPermissions
+      || throw "Antigravity native allow rules must include the fast-subagent files, helper command, and shared AGENTS.md";
+    assert
+      !(builtins.elem "command(doppler)" antigravityAllow)
+      || throw "Antigravity native allow rules must not approve Doppler";
+    pkgs.runCommand "check-antigravity-cli-fast-subagent-permissions" { } ''
+      touch "$out"
+    '';
 }
