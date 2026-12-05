@@ -20,6 +20,7 @@ let
         name
         id
         router
+        apiKeyEnv
         ;
       concurrency = if m.id != null then mlxConcurrency.${m.id} or null else null;
       contextWindow =

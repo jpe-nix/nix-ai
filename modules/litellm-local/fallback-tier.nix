@@ -87,7 +87,7 @@ let
             {
               model = "openai/${m.router}";
               api_base = "os.environ/LLM_ROUTER_URL";
-              api_key = "os.environ/OPENAI_API_KEY";
+              api_key = "os.environ/${m.apiKeyEnv or "OPENAI_API_KEY"}";
             }
           else
             {
