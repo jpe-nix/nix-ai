@@ -1,6 +1,7 @@
 # Static resident mode: every resident role falls through to its own router rung
-# (`<role>-homelab`), which forwards the role name to the router. The `small`
-# head alias also sends a request too large for its window to that rung.
+# (`<role>-homelab`), which forwards the role name to the router (`judge` is the
+# exception). The `small` head alias also sends a request too large for its
+# window to that rung.
 {
   pkgs,
   hmConfigStaticServing,
@@ -32,6 +33,19 @@ let
   residentRoles = lib.unique (
     lib.concatMap (contract: builtins.attrNames contract.roles) (builtins.attrValues contracts)
   );
+  # `judge` is forwarded as `small` with thinking off; every other role keeps its name.
+  expectedRung =
+    role:
+    if role == "judge" then
+      {
+        model = "openai/small";
+        extra_body = noThinkingBody;
+      }
+    else
+      {
+        model = "openai/${role}";
+        extra_body = null;
+      };
   roleHasRouterFallback =
     role:
     let
@@ -41,7 +55,8 @@ let
     entry != null
     && entry.${role} == [ "${role}-homelab" ]
     && rung != null
-    && rung.litellm_params.model == "openai/${role}"
+    && rung.litellm_params.model == (expectedRung role).model
+    && (rung.litellm_params.extra_body or null) == (expectedRung role).extra_body
     && rung.litellm_params.api_base == "os.environ/LLM_ROUTER_URL";
   rolesWithoutRouterFallback = builtins.filter (role: !(roleHasRouterFallback role)) residentRoles;
 in
@@ -62,7 +77,7 @@ in
 
   mlx-static-role-router-fallbacks =
     if residentRoles != [ ] && rolesWithoutRouterFallback == [ ] then
-      helpers.mkMarker "check-mlx-static-role-router-fallbacks" "every static resident role falls back to its own <role>-homelab router rung, which forwards the role name to the router"
+      helpers.mkMarker "check-mlx-static-role-router-fallbacks" "every static resident role falls back to its own <role>-homelab router rung, which forwards the role name, or for judge the small no-thinking request"
     else
       throw "every static resident role must fall back to its <role>-homelab router rung; missing: ${builtins.toJSON rolesWithoutRouterFallback}";
 

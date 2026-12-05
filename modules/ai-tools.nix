@@ -186,7 +186,7 @@ in
     # Used alongside the HuggingFace MCP server: search via MCP, download via hf CLI.
     # Source: https://github.com/huggingface/huggingface_hub
     # PyPI: huggingface-hub (provides `hf` entry point)
-    # Requires: HF_TOKEN env var (from macOS Keychain via nix-darwin shell init)
+    # Requires: HF_TOKEN, injected from OpenBao by the nix-darwin with-hf-token wrapper
     (writeShellScriptBin "hf" ''
       exec ${uv}/bin/uvx --from "huggingface-hub==${versions.huggingfaceHub}" hf "$@"
     '')

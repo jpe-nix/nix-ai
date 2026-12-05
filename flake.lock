@@ -1399,16 +1399,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1796447966,
-        "narHash": "sha256-nGCvdMLWTAysItESOR8LfJ4bVGCKSV0/WCZAzcJ/v3E=",
+        "lastModified": 1796459306,
+        "narHash": "sha256-rR1rwVt+z2cL/gjbm/csqQt9ZayCXy21R18sXNCQesA=",
         "owner": "jpe-nix",
         "repo": "nix-agy",
-        "rev": "a668b31ace47c2d04d8ca15eef490c3c5e3387c5",
+        "rev": "9e73ee7be65184b8531b3ce7b042892d505f3785",
         "type": "github"
       },
       "original": {
         "owner": "jpe-nix",
-        "ref": "v1",
         "repo": "nix-agy",
         "type": "github"
       }

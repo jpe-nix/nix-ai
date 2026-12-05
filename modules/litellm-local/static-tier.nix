@@ -3,6 +3,7 @@
 # Resident roles route locally unless `localModels` declares the same group.
 # Every resident role that gets a route falls through to its own router rung
 # (`<role>-homelab`) when the local deployment refuses or fails a request.
+# A rung forwards its role name unless `rungOverrides` names another request.
 # Head aliases also send a request too large for the resident's window there.
 #
 # Each router rung is its own group (`<role>-homelab`) because a fallback
@@ -53,6 +54,12 @@ let
       enable_thinking = false;
     };
   };
+  # The router's `judge` role is `small` with thinking off, behind a narrower set
+  # of keys. Its rung asks for that directly, so a key that serves `small` works.
+  rungOverrides.judge = {
+    model = "openai/small";
+    extra_body = noThinkingBody;
+  };
 
   # One deployment per resident worker. Every role on that worker is a routing
   # group that points at it, so the deployment's max_parallel_requests counts
@@ -73,15 +80,28 @@ let
     modelId:
     let
       contract = staticResidentModels.${modelId};
+      upstream = contract.serverModelName or modelId;
+      # LiteLLM serves transcription and speech through the openai provider only.
+      # Chat uses custom_openai with chat completions, as the fallback tier's local
+      # rung: the openai provider sends /v1/messages through LiteLLM's Responses
+      # bridge, and mlx-lm-server implements chat completions only.
+      provider =
+        if
+          builtins.elem contract.mode [
+            "audio_transcription"
+            "audio_speech"
+          ]
+        then
+          { model = "openai/${upstream}"; }
+        else
+          {
+            model = "custom_openai/${upstream}";
+            use_chat_completions_api = true;
+          };
     in
     {
       model_name = residentName modelId;
-      litellm_params = {
-        # custom_openai with chat completions, as the fallback tier's local rung: the openai
-        # provider sends /v1/messages through LiteLLM's Responses bridge, and mlx-lm-server
-        # implements chat completions only, so Anthropic-shaped callers got a 404.
-        model = "custom_openai/${contract.serverModelName or modelId}";
-        use_chat_completions_api = true;
+      litellm_params = provider // {
         api_base = "http://127.0.0.1:${toString contract.servicePort}/v1";
         api_key = "os.environ/OPENAI_API_KEY";
         timeout = contract.timeoutSeconds;
@@ -161,7 +181,8 @@ in
         model = "openai/${role}";
         api_base = "os.environ/LLM_ROUTER_URL";
         api_key = "os.environ/OPENAI_API_KEY";
-      };
+      }
+      // rungOverrides.${role} or { };
     }) fallbackRoles
     ++ map (role: {
       model_name = routerRung (noThinkingName role);

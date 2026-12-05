@@ -105,5 +105,22 @@ in
     assert
       (routeFor "ming-3.0-tts").model_info.mode == "audio_speech"
       || throw "mlx shared residents: the TTS alias route must carry mode audio_speech";
+    assert
+      lib.all
+        (
+          role:
+          let
+            params = (routeFor role).litellm_params;
+          in
+          lib.hasPrefix "openai/" params.model && !(params ? use_chat_completions_api)
+        )
+        [
+          "qwen3-asr-1.7b"
+          "ming-3.0-tts"
+        ]
+      || throw "mlx shared residents: audio routes must use the openai provider, which serves transcription and speech";
+    assert
+      lib.hasPrefix "custom_openai/" (routeFor "gemma-4-12b").litellm_params.model
+      || throw "mlx shared residents: chat routes must stay on the custom_openai provider";
     pkgs.runCommand "check-mlx-shared-residents" { } "touch $out";
 }
