@@ -131,10 +131,6 @@ in
       # See: https://code.claude.com/docs/en/output-styles
       outputStyle = "concise";
 
-      # Effort floor for every session and subagent; per-model overrides
-      # live in ./claude/instructions.nix.
-      effortLevel = "high";
-
       # Remote Control refuses to start while ANTHROPIC_BASE_URL points away
       # from api.anthropic.com. settings-env.nix sets it only when litellmLocal
       # routes Claude Code through the proxy (enable && !claudeDirect).

@@ -121,7 +121,7 @@ in
         expected = true;
       }
       {
-        # Off by default: thinking follows effortLevel, not a forced flag.
+        # Off by default: thinking follows effort, not a forced flag.
         # See modules/claude-config.nix for the full rationale.
         name = "alwaysThinkingEnabled";
         actual = cfg.settings.alwaysThinkingEnabled;
@@ -168,12 +168,13 @@ in
         expected = "concise";
       }
       {
-        # Default to medium: the account-tier upstream default (high on this
-        # estate's Opus/Max tier) costs ~2x for ~2 points of accuracy on
-        # routine work. See modules/claude-config.nix for the full rationale.
-        name = "effortLevel";
-        actual = cfg.effortLevel;
-        expected = "high";
+        # Sonnet 5.5 is the one deliberate effort pin; other models run at
+        # their upstream default.
+        name = "settings.modelSettings";
+        actual = cfg.settings.modelSettings;
+        expected = {
+          claude-sonnet-5-5.effortLevel = "xhigh";
+        };
       }
       {
         name = "validateSettings.enable";
