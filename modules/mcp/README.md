@@ -175,7 +175,7 @@ catalog route.
 
 The `huggingface` server searches and explores HuggingFace Hub.
 
-**Requires:** `HF_TOKEN` (see [`.env.example`](../../.env.example)).
+**Requires:** `HF_TOKEN`, injected from OpenBao by the nix-darwin `with-hf-token` wrapper.
 
 **Tools:** search models, datasets, spaces, and papers; inspect models and datasets; compare models.
 

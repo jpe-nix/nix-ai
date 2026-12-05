@@ -126,7 +126,7 @@ graph LR
 |--------|-----------|------|-------|
 | `apple-events` | stdio (bunx) | macOS TCC prompts | Reminders and Calendar; Darwin-only |
 | `fabric` | stdio (uvx) | Fabric CLI setup | Pattern execution |
-| `huggingface` | stdio (uvx) | `HF_TOKEN` from Keychain | Hub/model/dataset search |
+| `huggingface` | stdio (uvx) | `HF_TOKEN` from OpenBao (`with-hf-token`) | Hub/model/dataset search |
 | `time` | stdio (uvx) | None | Official maintained Python server |
 
 ### Shared Agentgateway Routes
