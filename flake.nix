@@ -40,13 +40,13 @@
     };
 
     ai-llm-prompts = {
-      url = "github:jpe-ai-agents/ai-llm-prompts?ref=v1";
+      url = "github:jpe-ai-agents/ai-llm-prompts";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # LLM role map source (lib/role-map.nix).
     homelab-contracts = {
-      url = "github:jpe-ansible/homelab-contracts?ref=v5";
+      url = "github:jpe-ansible/homelab-contracts";
       flake = false;
     };
 
@@ -87,7 +87,7 @@
     # Canonical shared plugin and cross-tool skill source. Retain the input
     # name for compatibility; non-Claude harnesses consume it directly.
     jacobpevans-cc-plugins = {
-      url = "github:JacobPEvans-ai/claude-code-plugins?ref=v6";
+      url = "github:JacobPEvans-ai/claude-code-plugins";
       flake = false;
     };
 
@@ -98,10 +98,8 @@
 
     # Declarative Claude Code module and marketplace source.
     nix-claude-code = {
-      # Pinned to main explicitly: nix-claude-code is git-flow (default
-      # branch develop), so an unref'd url resolves to develop and tracks
-      # unreleased commits instead of release-please-tagged releases.
-      url = "github:jpe-nix/nix-claude-code?ref=v2";
+      # The module source follows the repository's default branch.
+      url = "github:jpe-nix/nix-claude-code";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         home-manager.follows = "home-manager";
@@ -117,10 +115,9 @@
       };
     };
 
-    # Launcher source from the current API branch; the module flake above
-    # remains pinned to its release branch.
+    # The launcher source follows the same repository default branch.
     nix-claude-code-launcher-src = {
-      url = "github:jpe-nix/nix-claude-code?ref=v2";
+      url = "github:jpe-nix/nix-claude-code";
       flake = false;
     };
 

@@ -19,7 +19,7 @@ jobs:
     if: >-
       github.event.check_run.conclusion == 'failure' &&
       !startsWith(github.event.check_run.name, 'forward')
-    uses: JacobPEvans/.github-ai/.github/workflows/github-event-forwarder.yml@cd8b9b6ef598a05d6eb591241733213ec3043502 # forwarder with the explicit secret; re-pin to its release after it merges
+    uses: JacobPEvans/.github-ai/.github/workflows/github-event-forwarder.yml@v2
     with:
       agent_name: pr-keeper
     secrets:
