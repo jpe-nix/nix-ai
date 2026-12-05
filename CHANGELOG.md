@@ -1,5 +1,16 @@
 # Changelog
 
+## [8.64.1](https://github.com/jpe-nix/nix-ai/compare/v8.64.0...v8.64.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **agent-launchers:** fall back to the package when binaryPath is null ([#3305](https://github.com/jpe-nix/nix-ai/issues/3305)) ([5eaf906](https://github.com/jpe-nix/nix-ai/commit/5eaf90686eb0741769fb9693e7a2b9b5424099d3))
+* **flake:** track the head of nix-agy ([#3307](https://github.com/jpe-nix/nix-ai/issues/3307)) ([ee8aa4f](https://github.com/jpe-nix/nix-ai/commit/ee8aa4f0132c2a94f1b51f5d48951d2aa434b398))
+* **mlx:** forward the judge fallback as small with thinking off ([#3313](https://github.com/jpe-nix/nix-ai/issues/3313)) ([93dc1b3](https://github.com/jpe-nix/nix-ai/commit/93dc1b3a61154f1eb64d39f066f62c7d596364e3))
+* **mlx:** serve speech from the local mlx-audio residents ([#3309](https://github.com/jpe-nix/nix-ai/issues/3309)) ([d032724](https://github.com/jpe-nix/nix-ai/commit/d032724665e65268c357db5938c5d8b8ec99cad1))
+* **openwhispr:** upload recordings as WAV to the router ([#3311](https://github.com/jpe-nix/nix-ai/issues/3311)) ([0a33394](https://github.com/jpe-nix/nix-ai/commit/0a333942e2f0539a9a87145b1b3d913f6e23e3f7))
+
 ## [8.64.0](https://github.com/jpe-nix/nix-ai/compare/v8.63.1...v8.64.0) (2026-12-05)
 
 
