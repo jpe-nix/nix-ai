@@ -44,14 +44,15 @@ let
         inherit callerId env;
         prefix = hook { inherit callerId env; };
       };
+  # A binaryPath option that is declared but left null counts as unset.
   executableFor =
     name: tool:
-    tool.cfg.binaryPath or (
-      if (tool.cfg.package or null) != null then
-        "${tool.cfg.package}/bin/${name}"
-      else
-        throw "agent-launchers: ${name} has neither binaryPath nor package"
-    );
+    if (tool.cfg.binaryPath or null) != null then
+      tool.cfg.binaryPath
+    else if (tool.cfg.package or null) != null then
+      "${tool.cfg.package}/bin/${name}"
+    else
+      throw "agent-launchers: ${name} has neither binaryPath nor package";
   gatewayWrapperFor =
     name: target: gateway:
     pkgs.writeShellScript "${name}-gateway-launcher" ''

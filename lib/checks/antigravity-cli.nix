@@ -139,6 +139,14 @@ in
         expected = true;
       }
       {
+        # nix-agy's binaryPath defaults to null; the launcher must fall back to the package.
+        name = "agent launcher target for agy is the package binary";
+        actual = lib.hasInfix (builtins.unsafeDiscardStringContext "${cfg.package}/bin/agy") (
+          builtins.unsafeDiscardStringContext hmConfig.config.home.activation.agentLauncherTargets.data
+        );
+        expected = true;
+      }
+      {
         name = "antigravity-cli.trustedWorkspaces";
         actual = settings.trustedWorkspaces;
         expected = expectedTrustedWorkspaces;
