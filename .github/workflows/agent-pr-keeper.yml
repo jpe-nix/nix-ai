@@ -19,7 +19,7 @@ jobs:
     if: >-
       github.event.check_run.conclusion == 'failure' &&
       !startsWith(github.event.check_run.name, 'forward')
-    uses: JacobPEvans/.github-ai/.github/workflows/github-event-forwarder.yml@main
+    uses: JacobPEvans/.github-ai/.github/workflows/github-event-forwarder.yml@v2
     with:
       agent_name: pr-keeper
     secrets:
