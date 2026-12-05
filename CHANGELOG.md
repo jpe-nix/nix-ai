@@ -1,5 +1,17 @@
 # Changelog
 
+## [8.65.0](https://github.com/jpe-nix/nix-ai/compare/v8.64.1...v8.65.0) (2026-12-05)
+
+
+### Features
+
+* **agent-skills:** list openbao-secrets in core group ([#3321](https://github.com/jpe-nix/nix-ai/issues/3321)) ([7e98f10](https://github.com/jpe-nix/nix-ai/commit/7e98f10155a56aa624d9b35b1ab3f5e969894fde))
+
+
+### Bug Fixes
+
+* **antigravity-cli:** deny Claude models in the agent guard ([#3314](https://github.com/jpe-nix/nix-ai/issues/3314)) ([2e4baf6](https://github.com/jpe-nix/nix-ai/commit/2e4baf67bfca3a79730df606a036472b67fd4c9d))
+
 ## [8.64.1](https://github.com/jpe-nix/nix-ai/compare/v8.64.0...v8.64.1) (2026-12-05)
 
 

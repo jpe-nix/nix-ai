@@ -64,6 +64,7 @@ rec {
     "find-skills"
     "handoff"
     "native-first"
+    "openbao-secrets"
     # Herdr pane messaging and Sheprd's browser, automation and mod skills,
     # which every session uses to reach the other agents.
     "herdr"
