@@ -134,6 +134,11 @@ in
         expected = true;
       }
       {
+        name = "antigravity-cli.guards.modelRanks has no Claude models";
+        actual = builtins.filter (lib.hasPrefix "claude") cfg.guards.modelRanks;
+        expected = [ ];
+      }
+      {
         name = "antigravity-cli.validateSettings.enable";
         actual = cfg.validateSettings.enable;
         expected = true;
@@ -216,6 +221,38 @@ in
         jq -S . "$source" > actual.json
         jq -S . "$expectedPath" > expected.json
         cmp actual.json expected.json
+        touch "$out"
+      '';
+
+  # Claude models are unranked, so the guard treats them as unknown and denies them.
+  antigravity-cli-guard-denies-claude =
+    let
+      guardCommand = lib.findFirst (lib.hasInfix "agy-agent-guard") (throw "agyAgentGuard hook missing") (
+        lib.concatMap (entry: map (hook: hook.command) entry.hooks) cfg.nativeHooks.agyAgentGuard.PreToolUse
+      );
+      payload =
+        caller: target:
+        builtins.toJSON {
+          modelName = caller;
+          toolCall = {
+            id = "fixture";
+            name = "invoke_subagent";
+            args.model = target;
+          };
+        };
+    in
+    pkgs.runCommand "check-antigravity-cli-guard-denies-claude"
+      {
+        nativeBuildInputs = [ pkgs.jq ];
+        upgrade = payload "gemini-4-hydrogen-medium" "claude-sonnet-4.6";
+        caller = payload "claude-opus-4.6" "gemini-3.6-flash-medium";
+        same = payload "gemini-4-hydrogen-medium" "gemini-4-hydrogen-medium";
+      }
+      ''
+        decide() { printf '%s' "$1" | ${guardCommand} | jq -r .decision; }
+        test "$(decide "$upgrade")" = deny
+        test "$(decide "$caller")" = deny
+        test "$(decide "$same")" = allow
         touch "$out"
       '';
 
