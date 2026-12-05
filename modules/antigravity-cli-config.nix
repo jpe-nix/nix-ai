@@ -252,6 +252,11 @@ in
       enable = lib.mkDefault true;
       package = lib.mkDefault llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.antigravity-cli;
       validateSettings.enable = true;
+      # No session starts a swarm unless the user asked, or launches a costlier agent.
+      guards = {
+        swarmPolicy = "explicit-command-only";
+        preventModelEscalation = true;
+      };
       mcpServerNames = lib.attrNames mcpServers;
       inherit mcpServers;
       settings = {

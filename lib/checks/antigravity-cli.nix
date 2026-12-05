@@ -85,6 +85,7 @@ in
       "extensions"
       "generatedMcpConfig"
       "generatedSettings"
+      "guards"
       "keybindings"
       "mcpServerNames"
       "mcpServers"
@@ -116,6 +117,21 @@ in
         name = "antigravity-cli.callerId unset (no gateway-key launcher wrap)";
         actual = cfg.callerId;
         expected = null;
+      }
+      {
+        name = "antigravity-cli.guards.swarmPolicy";
+        actual = cfg.guards.swarmPolicy;
+        expected = "explicit-command-only";
+      }
+      {
+        name = "antigravity-cli.guards.preventModelEscalation";
+        actual = cfg.guards.preventModelEscalation;
+        expected = true;
+      }
+      {
+        name = "antigravity-cli.nativeHooks.agyAgentGuard PreToolUse";
+        actual = builtins.length (cfg.nativeHooks.agyAgentGuard.PreToolUse or [ ]) > 0;
+        expected = true;
       }
       {
         name = "antigravity-cli.validateSettings.enable";
