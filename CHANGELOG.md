@@ -1,5 +1,13 @@
 # Changelog
 
+## [8.62.2](https://github.com/jpe-nix/nix-ai/compare/v8.62.1...v8.62.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* **mlx:** install the prebuilt mlx wheels unstripped ([#3281](https://github.com/jpe-nix/nix-ai/issues/3281)) ([b57e74c](https://github.com/jpe-nix/nix-ai/commit/b57e74c04fa36fa988ea5c00eb9d246294f6d595))
+* **mlx:** skip stripping the prebuilt mlx wheel ([b57e74c](https://github.com/jpe-nix/nix-ai/commit/b57e74c04fa36fa988ea5c00eb9d246294f6d595))
+
 ## [8.62.1](https://github.com/jpe-nix/nix-ai/compare/v8.62.0...v8.62.1) (2026-12-04)
 
 
