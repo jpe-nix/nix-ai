@@ -45,8 +45,10 @@ reply="$(jq -r '.choices[0].message.content' "$out")"
 if [[ "$name" == *-clerk ]]; then
   printf '%s' "$reply" >"$out.json"
   schema="${ASK_AGENT_CLERK_SCHEMA:?ask-agent: set ASK_AGENT_CLERK_SCHEMA}"
-  if ! check-jsonschema --schemafile "$schema" "$out.json" >/dev/null 2>&1; then
-    echo "ask-agent: agent-${name} reply is not a clerk envelope: ${reply:0:400}" >&2
+  if ! errors="$(check-jsonschema --schemafile "$schema" "$out.json" 2>&1)"; then
+    echo "ask-agent: agent-${name} reply is not a clerk envelope:" >&2
+    printf '%s\n' "$errors" >&2
+    echo "ask-agent: the reply begins: ${reply:0:2000}" >&2
     jq -cn '{status: "error", outcome: "The agent reply was not a valid clerk envelope.",
       ids: [], items: [], readback: null,
       error: {code: "malformed_envelope", message: "The reply did not match the clerk envelope schema."}}'
