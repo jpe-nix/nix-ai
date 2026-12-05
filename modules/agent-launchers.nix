@@ -45,7 +45,7 @@ let
         prefix = hook { inherit callerId env; };
       };
   # A binaryPath option that is declared but left null counts as unset.
-  executableFor =
+  realExecutableFor =
     name: tool:
     if (tool.cfg.binaryPath or null) != null then
       tool.cfg.binaryPath
@@ -53,6 +53,60 @@ let
       "${tool.cfg.package}/bin/${name}"
     else
       throw "agent-launchers: ${name} has neither binaryPath nor package";
+  agyModelPolicyWrapperFor =
+    target:
+    pkgs.writeShellApplication {
+      name = "agy-model-policy";
+      text = ''
+        real_agy=${lib.escapeShellArg target}
+        args=("$@")
+        has_model=0
+        has_effort=0
+        index=0
+
+        while [ "$index" -lt "''${#args[@]}" ]; do
+          arg="''${args[$index]}"
+          case "$arg" in
+            --model)
+              has_model=1
+              index=$((index + 1))
+              if [ "$index" -lt "''${#args[@]}" ]; then
+                model="''${args[$index]}"
+                if [[ "''${model,,}" == *claude* ]]; then
+                  printf '%s\n' 'agy: Claude models are not allowed' >&2
+                  exit 2
+                fi
+              fi
+              ;;
+            --model=*)
+              has_model=1
+              model="''${arg#--model=}"
+              if [[ "''${model,,}" == *claude* ]]; then
+                printf '%s\n' 'agy: Claude models are not allowed' >&2
+                exit 2
+              fi
+              ;;
+            --effort | --effort=*) has_effort=1 ;;
+          esac
+          index=$((index + 1))
+        done
+
+        if [ "$has_model" -eq 0 ]; then
+          if [ "$has_effort" -eq 0 ]; then
+            exec "$real_agy" --model gemini-4-hydrogen-medium --effort medium "''${args[@]}"
+          fi
+          exec "$real_agy" --model gemini-4-hydrogen-medium "''${args[@]}"
+        fi
+
+        exec "$real_agy" "''${args[@]}"
+      '';
+    };
+  executableFor =
+    name: tool:
+    let
+      target = realExecutableFor name tool;
+    in
+    if name == "agy" then "${agyModelPolicyWrapperFor target}/bin/agy-model-policy" else target;
   gatewayWrapperFor =
     name: target: gateway:
     pkgs.writeShellScript "${name}-gateway-launcher" ''
@@ -85,7 +139,7 @@ let
     lib.mapAttrsToList (
       name: tool:
       let
-        target = executableFor name tool;
+        target = realExecutableFor name tool;
         message = "WARNING: agent launcher '${name}' target is missing or not executable: ${target}";
       in
       ''
