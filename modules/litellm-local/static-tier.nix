@@ -73,15 +73,28 @@ let
     modelId:
     let
       contract = staticResidentModels.${modelId};
+      upstream = contract.serverModelName or modelId;
+      # LiteLLM serves transcription and speech through the openai provider only.
+      # Chat uses custom_openai with chat completions, as the fallback tier's local
+      # rung: the openai provider sends /v1/messages through LiteLLM's Responses
+      # bridge, and mlx-lm-server implements chat completions only.
+      provider =
+        if
+          builtins.elem contract.mode [
+            "audio_transcription"
+            "audio_speech"
+          ]
+        then
+          { model = "openai/${upstream}"; }
+        else
+          {
+            model = "custom_openai/${upstream}";
+            use_chat_completions_api = true;
+          };
     in
     {
       model_name = residentName modelId;
-      litellm_params = {
-        # custom_openai with chat completions, as the fallback tier's local rung: the openai
-        # provider sends /v1/messages through LiteLLM's Responses bridge, and mlx-lm-server
-        # implements chat completions only, so Anthropic-shaped callers got a 404.
-        model = "custom_openai/${contract.serverModelName or modelId}";
-        use_chat_completions_api = true;
+      litellm_params = provider // {
         api_base = "http://127.0.0.1:${toString contract.servicePort}/v1";
         api_key = "os.environ/OPENAI_API_KEY";
         timeout = contract.timeoutSeconds;

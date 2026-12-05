@@ -36,6 +36,11 @@ let
   inklingCfg = inklingHm.config.programs.mlx;
   inkling = "mlx-community/Inkling-2-Mini-4bit";
   prVersions = import ../../lib/versions.nix;
+  audioServer = import ../../modules/mlx/mlx-audio-server.nix {
+    inherit pkgs;
+    inherit (prVersions) mlxAudioInstallSpec;
+    uvPythonVersion = "3.14";
+  };
   prServer = import ../../modules/mlx/mlx-lm-server.nix {
     inherit pkgs;
     cfg = inklingCfg;
@@ -75,6 +80,15 @@ in
       && builtins.match ".*--model.*" command == null
       || throw "mlx-audio must compile without --model and with --port and --host: ${command}";
     pkgs.runCommand "check-mlx-audio-command" { } "touch $out";
+
+  # The server needs ffmpeg to decode compressed uploads, and its pinned release
+  # must resolve even when the user-level uv cutoff is longer than the lock's.
+  mlx-audio-server-runtime = pkgs.runCommand "check-mlx-audio-server-runtime" { } ''
+    wrapper=${audioServer.pkg}/bin/mlx-audio-server
+    grep -F -- "${lib.getBin pkgs.ffmpeg}/bin" "$wrapper"
+    grep -F -- "--exclude-newer-package 'mlx-audio=3 days'" "$wrapper"
+    touch $out
+  '';
 
   mlx-lm-pr-command =
     assert
