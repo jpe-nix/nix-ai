@@ -95,7 +95,7 @@ cluster-hosted Open WebUI.
 |---------|------------|-----------|---------|-----------------|
 | Claude Code | `modules/claude-config.nix` | Desktop app | Primary AI coding assistant | `~/.claude/settings.json`, `~/.claude.json` |
 | Local LiteLLM proxy | `modules/litellm-local/` | HTTP :4100 (loopback) | Capability aliases + cost-ordered medium fallback chain | rendered config, `modules/litellm-local/fallback-tier.nix` |
-| Antigravity CLI | `modules/antigravity-cli/` | CLI | Google Antigravity assistant | `~/.gemini/antigravity-cli/settings.json` |
+| Antigravity CLI | `nix-agy` + `modules/antigravity-cli-config.nix` | CLI | Google Antigravity assistant | `~/.gemini/antigravity-cli/settings.json`, `~/.gemini/config/mcp_config.json`, `~/.gemini/config/hooks.json` |
 | Codex CLI | `modules/codex/` | CLI | OpenAI coding assistant | `~/.codex/config.toml` |
 | Qwen Code | `modules/qwen-code/` | CLI | Local-first coding assistant | `~/.qwen/settings.json` |
 | GitHub Copilot CLI | `modules/copilot.nix` | CLI | Trusted folder configuration | `~/.copilot/config.json` |
@@ -115,7 +115,7 @@ graph LR
     MCPCAT["modules/mcp/catalog.nix\nprograms.aiMcp.servers"]
 
     MCPCAT -->|normalized for Claude| CSETTINGS["modules/claude-config.nix\n→ ~/.claude.json"]
-    MCPCAT -->|normalized for Antigravity| GSETTINGS["modules/antigravity-cli/settings.nix\n→ ~/.gemini/antigravity-cli/settings.json"]
+    MCPCAT -->|normalized for Antigravity| GSETTINGS["modules/antigravity-cli-config.nix\n→ ~/.gemini/config/mcp_config.json"]
     MCPCAT -->|normalized for Codex| DSETTINGS["modules/codex/settings.nix\n→ ~/.codex/config.toml"]
     MCPCAT -->|normalized for Qwen| QSETTINGS["modules/qwen-code/settings.nix\n→ ~/.qwen/settings.json"]
 ```
@@ -165,7 +165,6 @@ and adding any required runtime secret injection.
 | 11434 | llama-swap proxy | HTTP (OpenAI-compatible) | `modules/mlx/` |
 | 11436+ | MLX model-server workers (mlx-lm) | HTTP (managed by llama-swap) | `modules/mlx/` |
 | 8180 | Fabric REST API (opt-in) | HTTP + Swagger UI | `modules/fabric/` |
-| 9379 | LiteRT-LM classifier (Antigravity CLI gemma router, opt-in) | HTTP | `modules/antigravity-cli/` |
 | 30030 | Cribl MCP | HTTP | `orbstack-kubernetes` repo |
 
 OTLP collector endpoints are **not** listed here. They are site-specific and

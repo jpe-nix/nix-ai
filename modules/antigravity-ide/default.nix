@@ -51,6 +51,7 @@ let
       '';
 
   allowedCommandsJson = builtins.toJSON allowedCommands;
+  cliOwnsMcpConfig = config.programs.antigravity-cli.enable or false;
 in
 {
   options.programs.antigravity-ide = {
@@ -110,11 +111,13 @@ in
               && $DRY_RUN_CMD mv "$settings_file.tmp" "$settings_file"
           fi
 
-          # Merge mcp_config.json
-          export PATH="${pkgs.jq}/bin:$PATH"
-          $DRY_RUN_CMD ${../scripts/merge-json-settings.sh} \
-            "${mcpConfigJson}" \
-            "${homeDir}/.gemini/config/mcp_config.json"
+          ${lib.optionalString (!cliOwnsMcpConfig) ''
+            # The CLI module owns the shared MCP file when it is enabled.
+            export PATH="${pkgs.jq}/bin:$PATH"
+            $DRY_RUN_CMD ${../scripts/merge-json-settings.sh} \
+              "${mcpConfigJson}" \
+              "${homeDir}/.gemini/config/mcp_config.json"
+          ''}
 
           # Merge globalPermissionGrants in ~/.gemini/config/config.json
           gemini_config="${homeDir}/.gemini/config/config.json"

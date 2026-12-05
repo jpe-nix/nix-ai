@@ -22,7 +22,7 @@ in
   nativeMcpMaps = {
     claude = hm.config.programs.claude.mcpServers;
     codex = codexMcpServers;
-    antigravity-cli = hm.config.programs.antigravity-cli.generatedSettings.mcpServers;
+    antigravity-cli = hm.config.programs.antigravity-cli.generatedMcpConfig.mcpServers or { };
     antigravity-ide = antigravityIdeMcpServers;
     "qwen-code" = hm.config.programs.qwen-code.generatedSettings.mcpServers;
     opencode = opencodeConfig.mcp;

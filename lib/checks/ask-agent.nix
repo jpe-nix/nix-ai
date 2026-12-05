@@ -91,6 +91,7 @@ assert
         replies = {
             "hello world": "mock reply", "envelope": envelope,
             "missing-readback": missing_readback, "prose": "Done.",
+            "limit": "I read 20 of the 21 tasks so far.",
         }
         loopback = socket.inet_ntoa(socket.INADDR_LOOPBACK.to_bytes(4, "big"))
 
@@ -109,6 +110,9 @@ assert
                 if self.path != "/v1/chat/completions":
                     status = 400
                     payload = {"error": {"message": "unexpected request path"}}
+                elif self.headers.get("authorization") != "Bearer local":
+                    status = 401
+                    payload = {"error": {"message": "missing or unexpected bearer token"}}
                 elif (
                     request["model"] not in ("agent-demo", "agent-demo-clerk")
                     or len(content) != 2
@@ -125,7 +129,8 @@ assert
                     payload = {"error": {"message": "rate limited"}}
                 else:
                     status = 200
-                    payload = {"choices": [{"message": {"content": replies[content[1]]}}]}
+                    finish = "length" if content[1] == "limit" else "stop"
+                    payload = {"choices": [{"message": {"content": replies[content[1]]}, "finish_reason": finish}]}
                 body = json.dumps(payload).encode()
                 self.send_response(status)
                 self.send_header("content-type", "application/json")
@@ -217,6 +222,26 @@ assert
             grep -qF "readback" "$work/missing-readback.err" || {
               echo "ask-agent did not report the missing readback property" >&2
               cat "$work/missing-readback.err" >&2
+              exit 1
+            }
+
+            # A clerk cut off at its turn or output limit gets an error envelope that says so.
+            status=0
+            ASK_AGENT_URL="$base" ${askAgent}/bin/ask-agent demo-clerk limit >"$work/limit.out" 2>"$work/limit.err" || status=$?
+            [ "$status" = 2 ] || {
+              echo "ask-agent exited $status for a clerk reply cut off at its limit, expected 2" >&2
+              cat "$work/limit.err" >&2
+              exit 1
+            }
+            jq -e '.error.code == "malformed_envelope" and (.error.message | contains("turn or output limit"))' \
+              "$work/limit.out" >/dev/null || {
+              echo "ask-agent did not name the limit in the error envelope" >&2
+              cat "$work/limit.out" >&2
+              exit 1
+            }
+            grep -qF "finish_reason length" "$work/limit.err" || {
+              echo "ask-agent did not log the finish_reason" >&2
+              cat "$work/limit.err" >&2
               exit 1
             }
 
