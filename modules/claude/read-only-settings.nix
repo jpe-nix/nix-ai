@@ -1,6 +1,6 @@
-# Claude Code reads settings.json but does not save into it: Home Manager links
-# the render. Preferences it would otherwise save there are declared here.
-# ~/.claude.json, its own state file, stays writable.
+# Home Manager links settings.json read-only. A choice Claude Code tries to save
+# there, such as /model, lasts for that session only, so lasting preferences are
+# declared here. ~/.claude.json, its own state file, stays writable.
 { config, lib, ... }:
 {
   config = lib.mkIf config.programs.claude.enable {
