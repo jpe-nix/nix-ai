@@ -178,6 +178,9 @@ py.override {
         # so the runtime-deps check cannot see it and would fail on "not
         # installed".
         dontCheckRuntimeDeps = true;
+        # The wheels ship release-built binaries. Stripping them again leaves
+        # mlx/core.so with a LINKEDIT layout that dyld refuses to load.
+        dontStrip = true;
         pythonImportsCheck = [ "mlx.core" ];
       };
     })
