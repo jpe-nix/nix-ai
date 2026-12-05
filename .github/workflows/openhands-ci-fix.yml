@@ -42,7 +42,7 @@ jobs:
     with:
       runner_label: review
       repo_context: This repository provides Nix home-manager modules for AI coding tools, agent configuration, MCP servers, and MLX inference.
-      ci_structure: CI Gate runs Nix validation, repository policy checks, security scans, Darwin checks, flake-lock freshness, and lane-alias parity before aggregating into Merge Gate.
+      ci_structure: CI Gate runs Darwin checks and lane-alias parity, then job gate calls the shared gate for Nix validation, repository policy checks, security scans and flake-lock freshness.
       daily_run_limit: "5"
       local_only: true
       local_model: review-local
@@ -68,7 +68,7 @@ jobs:
       runner_label: review
       local_model: review-local
       repo_context: This repository provides Nix home-manager modules for AI coding tools, agent configuration, MCP servers, and MLX inference.
-      ci_structure: CI Gate runs Nix validation, repository policy checks, security scans, Darwin checks, flake-lock freshness, and lane-alias parity before aggregating into Merge Gate.
+      ci_structure: CI Gate runs Darwin checks and lane-alias parity, then job gate calls the shared gate for Nix validation, repository policy checks, security scans and flake-lock freshness.
       dry_run: ${{ vars.AI_AGENT_CI_FIX_DRY_RUN != 'false' }}
     secrets:
       LLM_ROUTER_BASE_URL: ${{ secrets.LLM_ROUTER_BASE_URL }}
