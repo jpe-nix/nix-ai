@@ -6,6 +6,7 @@
   modelDir,
   modelTrustRemoteCode ? { },
   defaultModel ? null,
+  memoryGuardGb ? null,
 }:
 let
   apiName =
@@ -34,6 +35,7 @@ let
 in
 {
   omlxModelSettings = modelSettings;
+  inherit memoryGuardGb;
   pkg = pkgs.writeShellScriptBin "omlx-model-server" ''
     settings_file=${modelSettingsFile}
     ${pkgs.coreutils}/bin/mkdir -p ${pkgs.lib.escapeShellArg basePath}
@@ -50,6 +52,7 @@ in
       --hf-cache \
       --headless \
       --no-cache \
+      ${pkgs.lib.optionalString (memoryGuardGb != null) "--memory-guard-gb ${toString memoryGuardGb}"} \
       "$@"
   '';
 
