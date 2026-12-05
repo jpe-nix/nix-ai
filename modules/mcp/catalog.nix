@@ -100,7 +100,7 @@ in
   # HuggingFace MCP - Model/dataset/paper search and documentation
   # ================================================================
   # Community stdio package: https://github.com/shreyaskarnik/huggingface-mcp-server
-  # Requires: HF_TOKEN (see .env.example).
+  # Requires: HF_TOKEN, injected from OpenBao by the nix-darwin with-hf-token wrapper.
   huggingface = codexMcp {
     command = "${mcpPkgs.huggingface-mcp-server}/bin/huggingface-mcp-server";
     args = [ ];
