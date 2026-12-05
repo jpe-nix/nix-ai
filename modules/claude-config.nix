@@ -199,7 +199,7 @@ in
 
       settings = {
         # advisorModel left unset (null = advisor tool off; it forwards the
-        # whole conversation). Per session: `claude config set advisorModel …`.
+        # whole conversation). Per session: `claude --advisor <model>`.
 
         # No built-in desktop banner; the attention-notify plugin raises it.
         preferredNotifChannel = "notifications_disabled";

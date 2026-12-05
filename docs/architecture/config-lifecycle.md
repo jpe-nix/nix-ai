@@ -90,7 +90,7 @@ consuming tool writes to its own config file at runtime.
 ### Why `home.file` Symlinks Break for Agent Settings
 
 Claude Code (`~/.claude.json`), Antigravity, Codex, and Qwen write to their config files at runtime:
-authentication tokens, session state, user preferences set via `claude config set`, etc.
+authentication tokens, session state, user preferences chosen inside the tool, etc.
 
 A `home.file` symlink points into `/nix/store/` which is world-readable but **not
 writable** (mode `r-xr-xr-x`). Any runtime write from the tool would fail with
