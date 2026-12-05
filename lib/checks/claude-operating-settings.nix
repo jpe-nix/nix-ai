@@ -4,6 +4,14 @@ let
   helpers = import ./helpers.nix { inherit pkgs; };
   unsetConfig = mkHmConfig [ ];
   unsetEnv = unsetConfig.config.programs.claude.settings.env;
+  preferences = {
+    inherit (unsetConfig.config.programs.claude.settings)
+      tui
+      feedbackDrafts
+      agentPushNotifEnabled
+      inputNeededNotifEnabled
+      ;
+  };
   autoModeEnvironment = unsetConfig.config.programs.claude.autoMode.environment;
   queryUrl = "https://metrics.example.invalid/api/query";
   tokenFile = "/tmp/test-agent-quota-token";
@@ -38,5 +46,13 @@ in
     assert
       autoModeForcePushPolicyCorrect
       || throw "auto-mode must describe force-push as off-limits on every branch";
+    assert
+      preferences == {
+        tui = "fullscreen";
+        feedbackDrafts = "off";
+        agentPushNotifEnabled = true;
+        inputNeededNotifEnabled = true;
+      }
+      || throw "declared preferences must reach settings.json as plain values, got ${builtins.toJSON preferences}";
     helpers.mkMarker "check-claude-operating-settings" "Claude operating settings: quota environment and auto-mode policy verified";
 }
