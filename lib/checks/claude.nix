@@ -133,16 +133,6 @@ in
         expected = 180;
       }
       {
-        name = "settings.autoCompactThresholdPercent";
-        actual = cfg.settings.autoCompactThresholdPercent;
-        expected = 50;
-      }
-      {
-        name = "settings.autoCompactWindow";
-        actual = cfg.settings.autoCompactWindow;
-        expected = "800000";
-      }
-      {
         name = "settings.env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS";
         actual = cfg.settings.env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS or null;
         expected = "1";

@@ -1434,11 +1434,11 @@
         "visual-explainer-marketplace": "visual-explainer-marketplace"
       },
       "locked": {
-        "lastModified": 1796445576,
-        "narHash": "sha256-hrmfjsTUa3Pe47GrKWcafZT3+AJU0E4ySNLP21kCdAk=",
+        "lastModified": 1796489067,
+        "narHash": "sha256-4TGaqdVF9oSXO2/VZ/AAkkWsYOjLj9SERVwZyxy1kIk=",
         "owner": "jpe-nix",
         "repo": "nix-claude-code",
-        "rev": "f65b30931c9693679c5eeba99535e9f8e90a4bbe",
+        "rev": "fd04e5a84444672a108b17ac0d56b1e614b040fe",
         "type": "github"
       },
       "original": {

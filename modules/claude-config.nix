@@ -208,11 +208,6 @@ in
         # now; forcing it removed low/medium as real options.
         alwaysThinkingEnabled = false;
 
-        # Compaction fires at window x percent = 800000 x 50% = 400000 tokens
-        # (Claude Code caps the window at the model's own context window).
-        # Both are curated options; don't also set the raw env vars.
-        autoCompactThresholdPercent = lib.mkDefault 50;
-        autoCompactWindow = lib.mkDefault "800000";
         cleanupPeriodDays = 180;
         # Lessons live in the shared, git-tracked agent instructions that every
         # CLI reads, not in Claude's per-machine memory directory.
