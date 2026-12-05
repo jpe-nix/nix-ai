@@ -20,6 +20,10 @@ let
           type = lib.types.nullOr lib.types.attrs;
           default = null;
         };
+        settings = lib.mkOption {
+          type = lib.types.attrsOf lib.types.str;
+          default = { };
+        };
       };
     };
   router = {
@@ -69,6 +73,9 @@ in
         model = "qwen3-asr-1-7b";
       }
       || throw "openwhispr: transcription must use the router's speech-to-text model";
+    assert
+      ow.settings.cloudTranscriptionProvider or null == "custom"
+      || throw "openwhispr: recordings must be re-encoded to WAV before upload";
     assert overridden.model == "x" || throw "openwhispr: a host value must win over the default";
     assert
       !((mkHmConfig [ ]).options.programs ? openwhispr)

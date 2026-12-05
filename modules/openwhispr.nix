@@ -32,6 +32,9 @@ in
         };
         # The router serves speech-to-text under its catalog name; no role maps to it.
         transcription = endpoint "qwen3-asr-1-7b";
+        # OpenWhispr re-encodes recordings to WAV only for its `custom` provider,
+        # and not every speech backend behind the router decodes WebM/Opus.
+        settings.cloudTranscriptionProvider = lib.mkDefault "custom";
       };
     }
   );
