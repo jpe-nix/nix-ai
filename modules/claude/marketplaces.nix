@@ -62,7 +62,7 @@ let
           KEEP_LISTED = lib.concatStringsSep " " keepListed;
         }
         ''
-          ${./scripts/mark-manual-invoke.sh} ${src} "$out"
+          ${pkgs.bash}/bin/bash ${./scripts/mark-manual-invoke.sh} ${src} "$out"
         '';
 
   # ponytail carries a SubagentStart entry that fires on every subagent spawn.
