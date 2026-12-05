@@ -27,8 +27,8 @@
     # to that pin — forcing 26.05 both breaks builds and loses every cache hit.
     llm-agents.url = "github:numtide/llm-agents.nix";
     nix-herdr = {
-      # Tracks main; flake.lock holds the exact revision.
-      url = "github:jpe-nix/nix-herdr";
+      # Follows the floating major tag; flake.lock holds the exact revision.
+      url = "github:jpe-nix/nix-herdr?ref=v0";
       # Herdr builds on nixpkgs-unstable; share this flake's unstable root.
       inputs.nixpkgs.follows = "nixpkgs-unstable";
       inputs.home-manager.follows = "home-manager";
