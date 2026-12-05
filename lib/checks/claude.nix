@@ -177,6 +177,26 @@ in
         expected = true;
       }
       {
+        name = "settings.tui";
+        actual = cfg.settings.tui or null;
+        expected = "fullscreen";
+      }
+      {
+        name = "settings.feedbackDrafts";
+        actual = cfg.settings.feedbackDrafts or null;
+        expected = "off";
+      }
+      {
+        name = "settings.agentPushNotifEnabled";
+        actual = cfg.settings.agentPushNotifEnabled or null;
+        expected = true;
+      }
+      {
+        name = "settings.inputNeededNotifEnabled";
+        actual = cfg.settings.inputNeededNotifEnabled or null;
+        expected = true;
+      }
+      {
         name = "sandbox.enabled";
         actual = cfg.settings.sandbox.enabled;
         expected = false;
