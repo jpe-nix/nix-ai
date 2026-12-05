@@ -5,22 +5,30 @@
   basePath,
   modelDir,
   modelTrustRemoteCode ? { },
+  defaultModel ? null,
 }:
 let
+  apiName =
+    modelId:
+    import ../../lib/model-server-name.nix {
+      inherit (pkgs) lib;
+      backend = "omlx";
+      inherit modelId;
+    };
+  trustedModels = pkgs.lib.mapAttrs' (
+    modelId: _: pkgs.lib.nameValuePair (apiName modelId) { trust_remote_code = true; }
+  ) (pkgs.lib.filterAttrs (_: trustRemoteCode: trustRemoteCode) modelTrustRemoteCode);
+  # Without is_default, oMLX answers requests that name no model with the
+  # alphabetically first model in the HF cache.
   modelSettings = {
     version = 3;
-    models = pkgs.lib.mapAttrs' (
-      modelId: _:
-      pkgs.lib.nameValuePair
-        (import ../../lib/model-server-name.nix {
-          inherit (pkgs) lib;
-          backend = "omlx";
-          inherit modelId;
-        })
-        {
-          trust_remote_code = true;
-        }
-    ) (pkgs.lib.filterAttrs (_: trustRemoteCode: trustRemoteCode) modelTrustRemoteCode);
+    models =
+      trustedModels
+      // pkgs.lib.optionalAttrs (defaultModel != null) {
+        ${apiName defaultModel} = (trustedModels.${apiName defaultModel} or { }) // {
+          is_default = true;
+        };
+      };
   };
   modelSettingsFile = pkgs.writeText "omlx-model-settings.json" (builtins.toJSON modelSettings);
 in
