@@ -1134,11 +1134,11 @@
     "jacobpevans-cc-plugins": {
       "flake": false,
       "locked": {
-        "lastModified": 1796440051,
-        "narHash": "sha256-e+1BRJuOMIwz/KHXhK+MNMUiGwkj3SEX9Vj/6Rcpk5A=",
+        "lastModified": 1796492595,
+        "narHash": "sha256-vW3hFwaiWHhFZlhTW5+5xmLHGa6qxYHG31htnxBvaCM=",
         "owner": "JacobPEvans-ai",
         "repo": "claude-code-plugins",
-        "rev": "084685522d8f03f785aa719daa1b06985d3399dc",
+        "rev": "f9ba0a7c1ed3a267e2a5d6680a533c70d4830838",
         "type": "github"
       },
       "original": {
