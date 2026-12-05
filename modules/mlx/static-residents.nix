@@ -1,4 +1,4 @@
-# Up to four always-loaded MLX resident servers. The catalog owns every model limit,
+# Up to five always-loaded resident model servers. The catalog owns every model limit,
 # the generated consumer file and the launch arguments are compiled from it.
 {
   config,
@@ -87,10 +87,17 @@ let
       args = [
         (lib.getExe mlxModelServerPkgs.${contract.backend})
       ]
-      ++ lib.optionals (contract.backend == "omlx") [
-        "--preflight-model-id"
-        modelId
-      ]
+      # These two backends do not name the model right after --model.
+      ++
+        lib.optionals
+          (lib.elem contract.backend [
+            "omlx"
+            "llama-cpp"
+          ])
+          [
+            "--preflight-model-id"
+            modelId
+          ]
       ++ mkModelArgs modelId contract.servicePort
       ++ (cfg.modelExtraArgs.${modelId} or [ ]);
       logDir = "${config.home.homeDirectory}/Library/Logs/mlx-model-server";
@@ -139,8 +146,8 @@ in
   config = lib.mkIf (cfg.enable && contracts != { }) {
     assertions = [
       {
-        assertion = builtins.length (builtins.attrNames contracts) <= 4;
-        message = "programs.mlx may render at most four static resident model servers.";
+        assertion = builtins.length (builtins.attrNames contracts) <= 5;
+        message = "programs.mlx may render at most five static resident model servers.";
       }
       {
         # Resident weights are wired GPU memory. A standalone limit of 0 means

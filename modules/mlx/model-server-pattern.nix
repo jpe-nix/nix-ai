@@ -47,6 +47,7 @@
   omlxServer,
   mlxVlmServer,
   mlxAudioServer,
+  llamaCppServer,
 }:
 let
   patterns = {
@@ -57,6 +58,9 @@ let
     mlx-vlm = lib.escapeRegex mlxVlmServer.launchScriptBasename;
     mlx-vlm-native = lib.escapeRegex mlxVlmServer.nativeLaunchScriptBasename;
     mlx-audio = lib.escapeRegex mlxAudioServer.launchScriptBasename;
+    # A native binary, so argv holds its full store path. The whole path keeps
+    # the reap off other llama-server processes on the host.
+    llama-cpp = lib.escapeRegex (lib.getExe llamaCppServer);
   };
   backendsInUse = lib.unique ([ cfg.modelServerBackend ] ++ lib.attrValues cfg.modelBackends);
   selected = map (backend: patterns.${backend}) backendsInUse;

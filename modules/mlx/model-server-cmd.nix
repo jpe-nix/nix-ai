@@ -60,6 +60,16 @@ rec {
             [ ]
           else
             throw "programs.mlx.modelRevisions.\"${modelId}\": mlx-audio serves the repo id and cannot load a pinned revision."
+        else if backend == "llama-cpp" then
+          if revision == null then
+            throw "programs.mlx.modelRevisions.\"${modelId}\": llama-cpp loads files from a pinned snapshot and needs a revision."
+          else
+            lib.concatLists (
+              lib.mapAttrsToList (flag: file: [
+                flag
+                "${modelArg}/${file}"
+              ]) cfg.modelSnapshotFileArgs.${modelId}
+            )
         else
           [
             "--model"
@@ -176,6 +186,16 @@ rec {
         "--max-concurrent-requests"
         (toString (effectiveConcurrency modelId))
       ];
+      # One slot per concurrent request, each with the model's whole window.
+      llamaCppFlags = [
+        "--gpu-layers"
+        "99"
+        "--parallel"
+        (toString (effectiveConcurrency modelId))
+        "--ctx-size"
+        (toString (effectiveConcurrency modelId * cfg.modelContextWindows.${modelId}))
+        "--no-kv-unified"
+      ];
       mlxModelServerFlags =
         {
           mlx-lm = mlxLmFlags;
@@ -184,6 +204,7 @@ rec {
           mlx-vlm = mlxVlmFlags;
           mlx-vlm-native = mlxVlmNativeFlags;
           mlx-audio = [ ];
+          llama-cpp = llamaCppFlags;
         }
         .${backend};
     in

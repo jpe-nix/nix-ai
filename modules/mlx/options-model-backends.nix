@@ -31,6 +31,7 @@
         "mlx-vlm"
         "mlx-vlm-native"
         "mlx-audio"
+        "llama-cpp"
       ]
     );
     default = { };
@@ -38,5 +39,14 @@
       { "mlx-community/<vision-language-model>" = "mlx-vlm"; }
     '';
     description = "Per-physical-model override of programs.mlx.modelServerBackend, for models the host backend cannot serve.";
+  };
+
+  options.programs.mlx.modelSnapshotFileArgs = lib.mkOption {
+    type = lib.types.attrsOf (lib.types.attrsOf lib.types.str);
+    default = { };
+    example = lib.literalExpression ''
+      { "<publisher>/<model>" = { "--model" = "<weights>.gguf"; }; }
+    '';
+    description = "Per-physical-model server flags whose values are files inside the pinned snapshot. Used by the llama-cpp backend, which loads files rather than a snapshot directory.";
   };
 }

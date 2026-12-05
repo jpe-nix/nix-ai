@@ -57,6 +57,12 @@ let
     pkg = mlxLmServer.prPkg;
     launchScriptBasename = mlxLmServer.prLaunchScriptBasename;
   };
+  # nixpkgs names the package's multi-tool as its main program.
+  llamaCppServer = pkgs.llama-cpp // {
+    meta = pkgs.llama-cpp.meta // {
+      mainProgram = "llama-server";
+    };
+  };
   mlxModelServerPkgs = {
     mlx-lm = mlxLmServer.pkg;
     mlx-lm-pr = mlxLmPrServer.pkg;
@@ -64,6 +70,7 @@ let
     mlx-vlm = mlxVlmServer.pkg;
     mlx-vlm-native = mlxVlmServer.nativePkg;
     mlx-audio = mlxAudioServer.pkg;
+    llama-cpp = llamaCppServer;
   };
   mlxModelServerPkg = mlxModelServerPkgs.${cfg.modelServerBackend};
   apiUrl = "http://${cfg.host}:${toString cfg.port}/v1";
@@ -92,6 +99,7 @@ let
         omlxServer
         mlxVlmServer
         mlxAudioServer
+        llamaCppServer
         ;
     })
     modelServerProcessPattern

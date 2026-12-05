@@ -24,6 +24,7 @@ let
       "mlx-vlm"
       "mlx-vlm-native"
       "omlx"
+      "llama-cpp"
     ]
     && (serving.endpoint or null) == "/v1/chat/completions";
   # Speech residents serve the audio endpoints instead of chat completions.

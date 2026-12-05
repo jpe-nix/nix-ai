@@ -10,6 +10,7 @@ let
   qwen4Profile = qwen4.profiles.mlx;
   asr = modelCatalog."mlx-community/Qwen3-ASR-1.7B-8bit".profiles.mlx;
   tts = modelCatalog."mlx-community/Ming-3.0-tts-0.5B-8bit".profiles.mlx;
+  cleanup = modelCatalog."whisperstream/stream-1-mini".profiles.mlx;
 in
 {
   # The resident budget reserves 30 GB for six-bit weights and quantization metadata.
@@ -109,6 +110,35 @@ in
     mode = "audio_speech";
     servicePort = 11431;
     args = [ ];
+    classes.resident = { };
+  };
+
+  # Dictation cleanup: the publisher's own GGUF on llama.cpp, with the prompt
+  # cache of finished requests capped at 256 MiB. A request that fills its slot
+  # ends with finish reason `length`.
+  stream-1-mini = {
+    model = "whisperstream/stream-1-mini";
+    revision = "ee30dd90bd346d781d0e420d3c6c23244798e7b9";
+    backend = "llama-cpp";
+    snapshotFileArgs = {
+      "--model" = "stream-1-mini-vocabulary-q4_k_m.gguf";
+      "--chat-template-file" = "chat_template.jinja";
+    };
+    # Weights plus every slot's context, which llama.cpp allocates at load.
+    weightGb = 1.4;
+    contextWindowTokens = cleanup.context_window;
+    maxOutputTokens = 2048;
+    concurrency = cleanup.max_parallel_requests;
+    queueSize = 25;
+    fixedTimeoutSeconds = 30;
+    servicePort = 11432;
+    args = [
+      "--jinja"
+      "--reasoning"
+      "off"
+      "--cache-ram"
+      "256"
+    ];
     classes.resident = { };
   };
 }
