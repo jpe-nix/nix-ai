@@ -1,5 +1,17 @@
 # Changelog
 
+## [8.63.0](https://github.com/jpe-nix/nix-ai/compare/v8.62.3...v8.63.0) (2026-12-05)
+
+
+### Features
+
+* **agent-skills:** add an always-listed sdlc skill group ([#3291](https://github.com/jpe-nix/nix-ai/issues/3291)) ([0c39373](https://github.com/jpe-nix/nix-ai/commit/0c393734c321039e1250ed63a7cbda1cc895c4e4))
+
+
+### Bug Fixes
+
+* **ask-agent:** print the schema error for a malformed clerk reply ([#3290](https://github.com/jpe-nix/nix-ai/issues/3290)) ([d9ac328](https://github.com/jpe-nix/nix-ai/commit/d9ac328c064c2451d36099faf6ab1a4d8aa8f3ad))
+
 ## [8.62.3](https://github.com/jpe-nix/nix-ai/compare/v8.62.2...v8.62.3) (2026-12-05)
 
 
