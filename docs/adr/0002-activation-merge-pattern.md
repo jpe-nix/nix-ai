@@ -25,7 +25,7 @@ approach be used instead?
 ## Decision
 
 Use **activation-time deep-merge** for config files that the AI tools write to at runtime.
-Use **`home.file` symlinks** for config files that are read-only from the tool's perspective.
+Use **`home.file` symlinks** for config files that Nix alone writes. A change a tool tries to save there is not kept.
 
 **Files that require deep-merge** (tools write runtime state to these):
 
@@ -37,10 +37,10 @@ Use **`home.file` symlinks** for config files that are read-only from the tool's
 | `~/.codex/config.toml` | Auth state from `codex login` |
 | `~/.config/mlx/llama-swap.json` | Runtime model discovery (`mlx-discover` appends entries) |
 
-**Files that use `home.file` symlinks** (tools only read these):
+**Files that use `home.file` symlinks** (Nix alone writes these):
 
-- `~/.claude/settings.json` — linked although Claude Code tries to save choices such as `/model` here: a choice lasts
-  for that session only (`modules/claude/read-only-settings.nix`)
+- `~/.claude/settings.json` — Claude Code tries to save choices such as `/model` here. A choice lasts for that
+  session only (`modules/claude/read-only-settings.nix`)
 - `~/.claude/plugins/marketplaces/<name>/` — plugin definitions (read-only)
 - `~/.claude/commands/`, `~/.claude/skills/`, `~/.claude/rules/` — slash commands, skills, rules
 - `~/.config/fabric/patterns/` — Fabric prompt patterns
