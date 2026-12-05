@@ -32,7 +32,6 @@ Use **`home.file` symlinks** for config files that are read-only from the tool's
 | File | Runtime writes |
 |------|---------------|
 | `~/.claude.json` | Session trust, auth tokens, `allowedTools` for project sessions |
-| `~/.claude/settings.json` | User preferences set via `claude config set`, cached settings |
 | `~/.claude/plugins/known_marketplaces.json` | Plugin cache state, indexed marketplace entries |
 | `~/.gemini/settings.json` | Auth tokens, session preferences |
 | `~/.codex/config.toml` | Auth state from `codex login` |
@@ -40,6 +39,7 @@ Use **`home.file` symlinks** for config files that are read-only from the tool's
 
 **Files that use `home.file` symlinks** (tools only read these):
 
+- `~/.claude/settings.json` — Claude Code accepts a read-only file (`modules/claude/read-only-settings.nix`)
 - `~/.claude/plugins/marketplaces/<name>/` — plugin definitions (read-only)
 - `~/.claude/commands/`, `~/.claude/skills/`, `~/.claude/rules/` — slash commands, skills, rules
 - `~/.config/fabric/patterns/` — Fabric prompt patterns
