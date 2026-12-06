@@ -16,9 +16,13 @@ on:
   push:
     branches: [develop]
 
+# A new commit on a pull request cancels its older run. A develop push run is
+# never cancelled: it is the only run that saves the Nix store cache, and
+# merges land faster than it finishes. GitHub keeps one push run going and only
+# the newest one waiting, so a burst of merges still costs two runs.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
