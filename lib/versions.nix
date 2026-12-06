@@ -99,8 +99,7 @@ in
   # wheel hashes cannot drift apart.
   #
   # mlx and mlx-lm move in lockstep (renovate.json5
-  # mlx-core group). renovate.json5 blocks transformers 5.13.0, which breaks
-  # mlx-lm at import; the rule there carries the reproduction detail.
+  # mlx-core group).
   # renovate: datasource=pypi depName=parakeet-mlx
   parakeetMlx = "0.8.0";
   mlxVlmInstallSpec = "mlx-vlm==${uvLock.version "mlx-vlm"}";

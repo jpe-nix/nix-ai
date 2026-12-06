@@ -105,9 +105,16 @@ let
     safetensors = [ ];
     huggingface-hub = [ "click" ];
     hf-xet = [ ];
+    # transformers 5.25 requires kernels>=0.19.1; nixpkgs ships 0.17.
+    kernels = [ ];
+  };
+  # Runtime dependencies a locked release needs beyond nixpkgs' list for the
+  # same package (nixpkgs' transformers has kernels only as an extra).
+  lockExtraDeps = self: {
+    transformers = [ self.kernels ];
   };
   fromLockWheel =
-    super: name: relax:
+    self: super: name: relax:
     super.buildPythonPackage {
       pname = name;
       version = uvLock.version name;
@@ -124,7 +131,7 @@ let
       ]
       ++ lib.optional isLinux pkgs.autoPatchelfHook;
       buildInputs = lib.optional isLinux pkgs.stdenv.cc.cc.lib;
-      dependencies = super.${name}.propagatedBuildInputs;
+      dependencies = super.${name}.propagatedBuildInputs ++ (lockExtraDeps self).${name} or [ ];
       pythonRelaxDeps = relax;
       pythonImportsCheck = [ (lib.replaceStrings [ "-" ] [ "_" ] name) ];
     };
@@ -132,8 +139,8 @@ in
 py.override {
   self = py;
   packageOverrides =
-    _self: super:
-    lib.mapAttrs (fromLockWheel super) lockWheels
+    self: super:
+    lib.mapAttrs (fromLockWheel self super) lockWheels
     // (lib.optionalAttrs (useAppleWheel || isLinux) {
       mlx = super.buildPythonPackage {
         pname = "mlx";
