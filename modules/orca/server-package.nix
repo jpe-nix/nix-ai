@@ -12,7 +12,7 @@ stdenv.mkDerivation rec {
 
   src = fetchurl {
     url = "https://github.com/stablyai/orca/releases/download/v${version}/orca-server-linux-x64.tar.gz";
-    hash = "sha256-MNxQJGZDVQ06nBeQ32ePIhFqZR00HrddpEVpyOc6gyY=";
+    hash = "sha256-o6AkAQn/TZaLWRbrg64zt7rCkiF5NX5o/P41VrarHhU=";
   };
 
   nativeBuildInputs = [ autoPatchelfHook ];
