@@ -102,7 +102,7 @@ let
   };
 
   # renovate: datasource=pypi depName=cecli-dev
-  version = "1.14.4";
+  version = "1.15.0";
 in
 python3Packages.buildPythonApplication {
   pname = "cecli";

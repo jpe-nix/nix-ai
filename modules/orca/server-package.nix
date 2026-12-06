@@ -8,7 +8,7 @@
 stdenv.mkDerivation rec {
   pname = "orca-server";
   # renovate: datasource=github-releases depName=stablyai/orca
-  version = "1.4.285";
+  version = "1.4.287";
 
   src = fetchurl {
     url = "https://github.com/stablyai/orca/releases/download/v${version}/orca-server-linux-x64.tar.gz";
