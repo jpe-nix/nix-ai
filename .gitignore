@@ -8,7 +8,6 @@ __pycache__
 .env
 .env.*
 !.env.example
-AGENTS.local.md
 
 # Git worktrees created inside the clone. `.claude/worktrees/` is Claude Code's
 # native EnterWorktree location; `.claude-wt/` was an ad-hoc manual base. Both
