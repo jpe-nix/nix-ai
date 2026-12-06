@@ -76,7 +76,13 @@ let
   };
   hmConfigAgyModelPolicy = mkHmConfig [
     {
-      programs.antigravity-cli.package = agyModelPolicyStub;
+      # This check exercises only the agy wrapper. The shared launcher package
+      # includes every enabled CLI, so keep unrelated launchers out of its closure.
+      programs = {
+        claude.enable = lib.mkForce false;
+        codex.enable = lib.mkForce false;
+        antigravity-cli.package = agyModelPolicyStub;
+      };
     }
   ];
   agyLauncherPackage =
