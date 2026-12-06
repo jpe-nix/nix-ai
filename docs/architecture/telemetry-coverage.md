@@ -25,8 +25,8 @@ spot the chain itself was built to remove — one layer up.
 **Both the proxy and Codex gate on `telemetry.enable && tracesEndpoint != null`,
 so both are inert while no endpoint is configured.** Setting `telemetry.enable`
 alone is not enough and never has been. Check the rendered config rather than
-the deployed file before concluding either one is emitting: `~/.codex/config.toml`
-is activation-merged, so it can still carry
+the deployed file before concluding either one is emitting: `~/.claude/settings.json`
+and `~/.codex/config.toml` are activation-merged, so they can still carry
 endpoints from an older generation after the config that produced them is gone.
 A deployed file showing an endpoint is evidence about the past, not the present.
 
