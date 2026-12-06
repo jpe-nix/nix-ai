@@ -105,9 +105,23 @@ let
     safetensors = [ ];
     huggingface-hub = [ "click" ];
     hf-xet = [ ];
+    # transformers 5.25 requires kernels>=0.19.1; nixpkgs 26.05 ships 0.11.
+    kernels = [ ];
+  };
+  # Runtime dependencies a locked release needs beyond the list of the older
+  # nixpkgs release of the same package: huggingface-hub 2 moved from httpx to
+  # httpx2, kernels 0.19 added tomlkit, and transformers 5.25 added kernels.
+  lockExtraDeps = self: {
+    huggingface-hub = [ self.httpx2 ];
+    kernels = with self; [
+      packaging
+      pyyaml
+      tomlkit
+    ];
+    transformers = [ self.kernels ];
   };
   fromLockWheel =
-    super: name: relax:
+    self: super: name: relax:
     super.buildPythonPackage {
       pname = name;
       version = uvLock.version name;
@@ -124,7 +138,7 @@ let
       ]
       ++ lib.optional isLinux pkgs.autoPatchelfHook;
       buildInputs = lib.optional isLinux pkgs.stdenv.cc.cc.lib;
-      dependencies = super.${name}.propagatedBuildInputs;
+      dependencies = super.${name}.propagatedBuildInputs ++ (lockExtraDeps self).${name} or [ ];
       pythonRelaxDeps = relax;
       pythonImportsCheck = [ (lib.replaceStrings [ "-" ] [ "_" ] name) ];
     };
@@ -132,8 +146,8 @@ in
 py.override {
   self = py;
   packageOverrides =
-    _self: super:
-    lib.mapAttrs (fromLockWheel super) lockWheels
+    self: super:
+    lib.mapAttrs (fromLockWheel self super) lockWheels
     // (lib.optionalAttrs (useAppleWheel || isLinux) {
       mlx = super.buildPythonPackage {
         pname = "mlx";
@@ -200,23 +214,21 @@ py.override {
         disabledTestPaths = (old.disabledTestPaths or [ ]) ++ [ "tests/test_muse_spark.py" ];
       });
 
-      # lm-eval is a test input of mlx-lm; accelerate and peft are test inputs
-      # of lm-eval only, never in the served env. They come from nixpkgs'
-      # unmodified set so their store paths are the ones cache.nixos.org
-      # already built and tested.
-      lm-eval = super.lm-eval.overridePythonAttrs (old: {
-        nativeCheckInputs = map (
-          p:
-          if
-            lib.elem (p.pname or "") [
-              "accelerate"
-              "peft"
-            ]
-          then
-            py.pkgs.${p.pname}
-          else
-            p
-        ) old.nativeCheckInputs;
+      # datasets reaches this set only as a test input (mlx-lm -> lm-eval ->
+      # datasets/evaluate). nixpkgs 26.05 ships 4.5.0, which caps
+      # huggingface-hub below 2 (datasets 5 allows <3). The mlx-lm checks that
+      # use it still run. Drop this when nixpkgs ships datasets 5.
+      datasets = super.datasets.overridePythonAttrs (old: {
+        pythonRelaxDeps = (old.pythonRelaxDeps or [ ]) ++ [ "huggingface-hub" ];
       });
+
+      # lm-eval is a test input of mlx-lm. Its own test inputs, accelerate
+      # and peft, used to come from nixpkgs' unmodified set to reuse cached
+      # store paths, but that set carries huggingface-hub 1.x next to this
+      # set's 2.x: kernels (a transformers dependency) registers a setuptools
+      # entry point, so lm-eval's build imported it against the old hub and
+      # failed. lm-eval's own suite is upstream's and already runs in
+      # nixpkgs; mlx-lm's checks still exercise it here.
+      lm-eval = super.lm-eval.overridePythonAttrs { doCheck = false; };
     };
 }
