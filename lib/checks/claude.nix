@@ -211,7 +211,7 @@ in
       {
         name = "remoteControl.service is enabled on Darwin only";
         actual = cfg.remoteControl.service.enable;
-        expected = pkgs.stdenv.hostPlatform.isDarwin;
+        expected = cfg.enable && pkgs.stdenv.hostPlatform.isDarwin;
       }
       {
         name = "remoteControl.service.workingDirectory follows userConfig.paths.git";

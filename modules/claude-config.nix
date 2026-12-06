@@ -139,9 +139,10 @@ in
       # Keep `claude remote-control` running in the background (launchd), rooted
       # at the git checkout tree. Hosts that keep that tree on another volume
       # set userConfig.paths.git; nothing here names a host or a path. The
-      # service is a launchd agent, so it is enabled on Darwin only.
+      # service is a launchd agent, so it is enabled on Darwin only, and only
+      # while Claude Code itself is enabled.
       remoteControl.service = {
-        enable = pkgs.stdenv.hostPlatform.isDarwin;
+        enable = config.programs.claude.enable && pkgs.stdenv.hostPlatform.isDarwin;
         workingDirectory = config.userConfig.paths.git;
       };
 
