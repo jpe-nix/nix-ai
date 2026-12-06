@@ -22,7 +22,46 @@
         "type": "github"
       }
     },
+    "channels_2": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_2",
+        "nixpkgs-unstable": "nixpkgs-unstable_2"
+      },
+      "locked": {
+        "dir": "channels",
+        "lastModified": 1793376537,
+        "narHash": "sha256-QQxccT+Zqfmb2gMPk60T93oUk4nIeekx9nod3vu2gWA=",
+        "owner": "dryvist",
+        "repo": "nix-devenv",
+        "rev": "396e8a806c7cfa7b23dd18c093152d90562e66b1",
+        "type": "github"
+      },
+      "original": {
+        "dir": "channels",
+        "owner": "dryvist",
+        "ref": "v0",
+        "repo": "nix-devenv",
+        "type": "github"
+      }
+    },
     "crate2nix": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1772186516,
+        "narHash": "sha256-8s28pzmQ6TOIUzznwFibtW1CMieMUl1rYJIxoQYor58=",
+        "owner": "rossng",
+        "repo": "crate2nix",
+        "rev": "ba5dd398e31ee422fbe021767eb83b0650303a6e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rossng",
+        "repo": "crate2nix",
+        "rev": "ba5dd398e31ee422fbe021767eb83b0650303a6e",
+        "type": "github"
+      }
+    },
+    "crate2nix_2": {
       "flake": false,
       "locked": {
         "lastModified": 1772186516,
@@ -49,10 +88,39 @@
         "nix": "nix",
         "nixd": "nixd",
         "nixpkgs": [
-          "nix-devenv",
+          "mlx-server-shell",
           "nixpkgs"
         ],
         "rust-overlay": "rust-overlay"
+      },
+      "locked": {
+        "lastModified": 1793731702,
+        "narHash": "sha256-WlVNaWXVTYaGBNey2Z+20sY1lT7BvzJEECb+VlDDdk0=",
+        "owner": "cachix",
+        "repo": "devenv",
+        "rev": "9655d320b8f9df74dbecf681f52a7334574606c3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "cachix",
+        "repo": "devenv",
+        "type": "github"
+      }
+    },
+    "devenv_2": {
+      "inputs": {
+        "crate2nix": "crate2nix_2",
+        "flake-compat": "flake-compat_2",
+        "flake-parts": "flake-parts_2",
+        "ghostty": "ghostty_2",
+        "git-hooks": "git-hooks_2",
+        "nix": "nix_2",
+        "nixd": "nixd_2",
+        "nixpkgs": [
+          "nix-devenv",
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay_2"
       },
       "locked": {
         "lastModified": 1793731702,
@@ -106,6 +174,22 @@
       "locked": {
         "lastModified": 1767039857,
         "narHash": "sha256-vNpUSpF5Nuw8xvDLj2KCwwksIbjua2LZCqhV1LNRDns=",
+        "owner": "edolstra",
+        "repo": "flake-compat",
+        "rev": "5edf11c44bc78a0d334f6334cdaf7d60d732daab",
+        "type": "github"
+      },
+      "original": {
+        "owner": "edolstra",
+        "repo": "flake-compat",
+        "type": "github"
+      }
+    },
+    "flake-compat_3": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1767039857,
+        "narHash": "sha256-vNpUSpF5Nuw8xvDLj2KCwwksIbjua2LZCqhV1LNRDns=",
         "owner": "NixOS",
         "repo": "flake-compat",
         "rev": "5edf11c44bc78a0d334f6334cdaf7d60d732daab",
@@ -118,6 +202,28 @@
       }
     },
     "flake-parts": {
+      "inputs": {
+        "nixpkgs-lib": [
+          "mlx-server-shell",
+          "devenv",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1790898470,
+        "narHash": "sha256-zTwuwezD0w3hpga6a6P8emidzAZFyWqlNeRBlpWOOl8=",
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "rev": "024633cd702b10285db5cb19b40ad48d2399ba60",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "type": "github"
+      }
+    },
+    "flake-parts_2": {
       "inputs": {
         "nixpkgs-lib": [
           "nix-devenv",
@@ -174,7 +280,51 @@
         "type": "github"
       }
     },
+    "ghostty_2": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1786026742,
+        "narHash": "sha256-tRtgTg/i3w1nFdRHU2IGekfJN8EyP+HARW4MtoUZyqk=",
+        "owner": "ghostty-org",
+        "repo": "ghostty",
+        "rev": "22d13172cde98a0a4dda05d3d6a3fcb0dd8ed018",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ghostty-org",
+        "repo": "ghostty",
+        "rev": "22d13172cde98a0a4dda05d3d6a3fcb0dd8ed018",
+        "type": "github"
+      }
+    },
     "git-hooks": {
+      "inputs": {
+        "flake-compat": [
+          "mlx-server-shell",
+          "devenv",
+          "flake-compat"
+        ],
+        "nixpkgs": [
+          "mlx-server-shell",
+          "devenv",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1791909798,
+        "narHash": "sha256-VAhpCOmrun/KXimYfR8NM88bciKCui7CqHHhThSzgag=",
+        "owner": "cachix",
+        "repo": "git-hooks.nix",
+        "rev": "1ba1dbfe28738c9a71c266be6efa5b89e75491a9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "cachix",
+        "repo": "git-hooks.nix",
+        "type": "github"
+      }
+    },
+    "git-hooks_2": {
       "inputs": {
         "flake-compat": [
           "nix-devenv",
@@ -201,9 +351,9 @@
         "type": "github"
       }
     },
-    "git-hooks_2": {
+    "git-hooks_3": {
       "inputs": {
-        "flake-compat": "flake-compat_2",
+        "flake-compat": "flake-compat_3",
         "nixpkgs": [
           "nix-devenv",
           "nixpkgs"
@@ -246,7 +396,114 @@
         "type": "github"
       }
     },
+    "mlx-server-shell": {
+      "inputs": {
+        "channels": "channels",
+        "devenv": "devenv",
+        "nixpkgs": [
+          "nix-devenv",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "dir": "shells/mlx-server",
+        "lastModified": 1794610692,
+        "narHash": "sha256-Q1CN27IJPs87tr3fPw1N9h/gaUGhC8qHaBT9Kwgp/Uk=",
+        "owner": "jpe-nix",
+        "repo": "nix-devenv",
+        "rev": "dcc893e2cec5072e3d7eb0884f3279abb53f17b3",
+        "type": "github"
+      },
+      "original": {
+        "dir": "shells/mlx-server",
+        "owner": "jpe-nix",
+        "ref": "v0",
+        "repo": "nix-devenv",
+        "type": "github"
+      }
+    },
     "nix": {
+      "inputs": {
+        "flake-compat": [
+          "mlx-server-shell",
+          "devenv",
+          "flake-compat"
+        ],
+        "flake-parts": [
+          "mlx-server-shell",
+          "devenv",
+          "flake-parts"
+        ],
+        "git-hooks-nix": [
+          "mlx-server-shell",
+          "devenv",
+          "git-hooks"
+        ],
+        "nixpkgs": [
+          "mlx-server-shell",
+          "devenv",
+          "nixpkgs"
+        ],
+        "nixpkgs-23-11": [
+          "mlx-server-shell",
+          "devenv"
+        ],
+        "nixpkgs-regression": [
+          "mlx-server-shell",
+          "devenv"
+        ]
+      },
+      "locked": {
+        "lastModified": 1792603708,
+        "narHash": "sha256-9KB9OFCP71d8n4Gg09saO6H1VuVzHdjusheiHtgn9jc=",
+        "owner": "cachix",
+        "repo": "nix",
+        "rev": "082f14105a3e545e1d60bbbc9028dba19f114a0d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "cachix",
+        "ref": "devenv-2.35",
+        "repo": "nix",
+        "type": "github"
+      }
+    },
+    "nix-devenv": {
+      "inputs": {
+        "channels": "channels_2",
+        "devenv": "devenv_2",
+        "dryvist-github": "dryvist-github",
+        "git-hooks": "git-hooks_3",
+        "homelab-contracts": "homelab-contracts",
+        "nixpkgs": [
+          "nix-devenv",
+          "channels",
+          "nixpkgs"
+        ],
+        "nixpkgs-unstable": [
+          "nix-devenv",
+          "channels",
+          "nixpkgs-unstable"
+        ],
+        "tofu-github": "tofu-github",
+        "treefmt-nix": "treefmt-nix_3"
+      },
+      "locked": {
+        "lastModified": 1794610692,
+        "narHash": "sha256-Q1CN27IJPs87tr3fPw1N9h/gaUGhC8qHaBT9Kwgp/Uk=",
+        "owner": "jpe-nix",
+        "repo": "nix-devenv",
+        "rev": "dcc893e2cec5072e3d7eb0884f3279abb53f17b3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jpe-nix",
+        "ref": "v0",
+        "repo": "nix-devenv",
+        "type": "github"
+      }
+    },
+    "nix_2": {
       "inputs": {
         "flake-compat": [
           "nix-devenv",
@@ -292,42 +549,35 @@
         "type": "github"
       }
     },
-    "nix-devenv": {
+    "nixd": {
       "inputs": {
-        "channels": "channels",
-        "devenv": "devenv",
-        "dryvist-github": "dryvist-github",
-        "git-hooks": "git-hooks_2",
-        "homelab-contracts": "homelab-contracts",
+        "flake-parts": [
+          "mlx-server-shell",
+          "devenv",
+          "flake-parts"
+        ],
         "nixpkgs": [
-          "nix-devenv",
-          "channels",
+          "mlx-server-shell",
+          "devenv",
           "nixpkgs"
         ],
-        "nixpkgs-unstable": [
-          "nix-devenv",
-          "channels",
-          "nixpkgs-unstable"
-        ],
-        "tofu-github": "tofu-github",
-        "treefmt-nix": "treefmt-nix_2"
+        "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1794610692,
-        "narHash": "sha256-Q1CN27IJPs87tr3fPw1N9h/gaUGhC8qHaBT9Kwgp/Uk=",
-        "owner": "dryvist",
-        "repo": "nix-devenv",
-        "rev": "dcc893e2cec5072e3d7eb0884f3279abb53f17b3",
+        "lastModified": 1792826393,
+        "narHash": "sha256-oUBZXzDvTAh/b0xzHrhXzX7W8ZgPXLTdgS9L9ol6buc=",
+        "owner": "nix-community",
+        "repo": "nixd",
+        "rev": "87012f56073f179c544fde6379bc954584217555",
         "type": "github"
       },
       "original": {
-        "owner": "dryvist",
-        "ref": "v0",
-        "repo": "nix-devenv",
+        "owner": "nix-community",
+        "repo": "nixd",
         "type": "github"
       }
     },
-    "nixd": {
+    "nixd_2": {
       "inputs": {
         "flake-parts": [
           "nix-devenv",
@@ -339,7 +589,7 @@
           "devenv",
           "nixpkgs"
         ],
-        "treefmt-nix": "treefmt-nix"
+        "treefmt-nix": "treefmt-nix_2"
       },
       "locked": {
         "lastModified": 1792826393,
@@ -387,12 +637,67 @@
         "type": "github"
       }
     },
+    "nixpkgs-unstable_2": {
+      "locked": {
+        "lastModified": 1792506237,
+        "narHash": "sha256-Q/8KLB6jNfpaUN1HAedE/u/Et9feE/zYSsutBLKrCFk=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "5adc50831c259f87faeb09ddf930d43597197473",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_2": {
+      "locked": {
+        "lastModified": 1792683697,
+        "narHash": "sha256-P4nss8/EUu51hOQDdkso+pCQBdt0DT/lrfXWaZEDnEA=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "752cbac9446602fbb78bdd1c3597455a3dd38432",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "ref": "nixpkgs-26.05-darwin",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
+        "mlx-server-shell": "mlx-server-shell",
         "nix-devenv": "nix-devenv"
       }
     },
     "rust-overlay": {
+      "inputs": {
+        "nixpkgs": [
+          "mlx-server-shell",
+          "devenv",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1793086596,
+        "narHash": "sha256-ObKS44vw4IIVpQ69YJzUGjZ0IwnpWoUlwjJSY7gefdo=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "c7e9d512653a35ef4d5879c3df4d44d7b78d0e6d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "rust-overlay_2": {
       "inputs": {
         "nixpkgs": [
           "nix-devenv",
@@ -449,7 +754,7 @@
     "treefmt-nix": {
       "inputs": {
         "nixpkgs": [
-          "nix-devenv",
+          "mlx-server-shell",
           "devenv",
           "nixd",
           "nixpkgs"
@@ -470,6 +775,29 @@
       }
     },
     "treefmt-nix_2": {
+      "inputs": {
+        "nixpkgs": [
+          "nix-devenv",
+          "devenv",
+          "nixd",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1791885023,
+        "narHash": "sha256-C3alQ2MEt0zVrUSho5NUDo3jmhbff72++bfwoqT9Omo=",
+        "owner": "numtide",
+        "repo": "treefmt-nix",
+        "rev": "0d6d739a833ba9a9c93034862e4a7b061a062a1c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "treefmt-nix",
+        "type": "github"
+      }
+    },
+    "treefmt-nix_3": {
       "inputs": {
         "nixpkgs": [
           "nix-devenv",
