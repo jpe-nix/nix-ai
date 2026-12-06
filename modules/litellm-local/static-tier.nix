@@ -56,9 +56,14 @@ let
   };
   # The router's `judge` role is `small` with thinking off, behind a narrower set
   # of keys. Its rung asks for that directly, so a key that serves `small` works.
-  rungOverrides.judge = {
+  smallNoThinkingRequest = {
     model = "custom_openai/small";
     extra_body = noThinkingBody;
+  };
+  rungOverrides = {
+    judge = smallNoThinkingRequest;
+    # The router serves no model under this name; its on-premises `small` role stands in.
+    stream-1-mini = smallNoThinkingRequest;
   };
 
   # One deployment per resident worker. Every role on that worker is a routing

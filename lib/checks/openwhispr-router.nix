@@ -41,6 +41,12 @@ let
     ]).config;
   ow = cfg.programs.openwhispr;
   url = cfg.programs.litellmLocal.baseUrl;
+  withCleanupModel =
+    (mkHmConfig [
+      stub
+      router
+      { services.aiStack.roleOverrides.stream-1-mini = "whisperstream/stream-1-mini"; }
+    ]).config.programs.openwhispr;
   overridden =
     (mkHmConfig [
       stub
@@ -61,6 +67,20 @@ in
         model = "fast";
       }
       || throw "openwhispr: cleanup must use the router's fast role";
+    assert
+      !(ow.settings ? "customPrompt.cleanup")
+      || throw "openwhispr: without the cleanup model the app must keep its own prompt";
+    assert
+      withCleanupModel.inference.dictationCleanup == {
+        inherit url;
+        model = "stream-1-mini";
+      }
+      || throw "openwhispr: cleanup must use the stream-1-mini model when the host serves it";
+    # The publisher's prompt_sha256.chat for the pinned revision.
+    assert
+      builtins.hashString "sha256" withCleanupModel.settings."customPrompt.cleanup"
+      == "3555c01ea0594a448603b61d6b08c5bb425e99fb0b5ac43f2a13a2c08bdd1f90"
+      || throw "openwhispr: the cleanup prompt must be the publisher's, byte for byte";
     assert
       ow.inference.noteFormatting == {
         inherit url;
