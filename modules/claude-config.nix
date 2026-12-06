@@ -209,7 +209,8 @@ in
 
       settings = {
         # advisorModel left unset (null = advisor tool off; it forwards the
-        # whole conversation). Per session: `claude --advisor <model>`.
+        # whole conversation). A model picked with `/advisor` lasts until the
+        # next switch, which strips the key.
 
         # No built-in desktop banner; the attention-notify plugin raises it.
         preferredNotifChannel = "notifications_disabled";
