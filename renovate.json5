@@ -38,26 +38,6 @@
     },
     {
       "description": [
-        "Exclude a transformers release that breaks mlx-lm during import; the",
-        "release fails while registering a model and prevents worker startup.",
-        "Remove the restriction after upstream fixes the registration behavior.",
-      ],
-      "matchDatasources": ["pypi"],
-      "matchPackageNames": ["transformers"],
-      "allowedVersions": "!/^5\\.13\\.0$/",
-    },
-    {
-      "description": [
-        "Keep huggingface-hub below the next major release while tokenizers",
-        "requires the current major. Remove the hold when tokenizers supports",
-        "the next major release.",
-      ],
-      "matchDatasources": ["pypi"],
-      "matchPackageNames": ["huggingface-hub"],
-      "allowedVersions": "<2.0.0",
-    },
-    {
-      "description": [
         "Hold the interpreter pin if Renovate annotations are added to",
         "lib/python.nix. Keep this hold scoped to that file so other pins and",
         "lockfile maintenance remain enabled.",
