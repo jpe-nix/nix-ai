@@ -136,6 +136,16 @@ in
       # routes Claude Code through the proxy (enable && !claudeDirect).
       remoteControlAtStartup = true;
 
+      # Keep `claude remote-control` running in the background (launchd), rooted
+      # at the git checkout tree. Hosts that keep that tree on another volume
+      # set userConfig.paths.git; nothing here names a host or a path. The
+      # service is a launchd agent, so it is enabled on Darwin only, and only
+      # while Claude Code itself is enabled.
+      remoteControl.service = {
+        enable = config.programs.claude.enable && pkgs.stdenv.hostPlatform.isDarwin;
+        workingDirectory = config.userConfig.paths.git;
+      };
+
       # Auto-approve CLAUDE.md external imports under the consumer's workspace
       # roots (userConfig.trustedProjectDirs, maintainer profile). Empty default
       # so a fresh consumer is prompted; the maintainer sets their own roots.

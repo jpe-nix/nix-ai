@@ -1087,9 +1087,9 @@
       },
       "original": {
         "owner": "jpe-ansible",
+        "ref": "v5",
         "repo": "homelab-contracts",
-        "type": "github",
-        "ref": "v5"
+        "type": "github"
       }
     },
     "homelab-contracts_2": {
@@ -1144,9 +1144,9 @@
       },
       "original": {
         "owner": "JacobPEvans-ai",
+        "ref": "v6",
         "repo": "claude-code-plugins",
-        "type": "github",
-        "ref": "v6"
+        "type": "github"
       }
     },
     "karpathy-skills": {
@@ -1389,9 +1389,9 @@
       },
       "original": {
         "owner": "jpe-nix",
+        "ref": "v1",
         "repo": "nix-agy",
-        "type": "github",
-        "ref": "v1"
+        "type": "github"
       }
     },
     "nix-claude-code": {
@@ -1437,18 +1437,18 @@
         "visual-explainer-marketplace": "visual-explainer-marketplace"
       },
       "locked": {
-        "lastModified": 1796510892,
-        "narHash": "sha256-KxAKjBzBRcB+2QUOLGyh6vNghHoi46NuQml8AcMXlzc=",
+        "lastModified": 1796583337,
+        "narHash": "sha256-FBgsCF/qmuw0FSDb7DbikFcpYli43BS2ULFdBcEq0Hs=",
         "owner": "jpe-nix",
         "repo": "nix-claude-code",
-        "rev": "6aa83c4448f09bfa6f04f26b6d7668444d8df5de",
+        "rev": "403961754b7a07b30b8d3b19307eb1d012b84bc2",
         "type": "github"
       },
       "original": {
         "owner": "jpe-nix",
+        "ref": "v2",
         "repo": "nix-claude-code",
-        "type": "github",
-        "ref": "v2"
+        "type": "github"
       }
     },
     "nix-claude-code-launcher-src": {
@@ -1463,9 +1463,9 @@
       },
       "original": {
         "owner": "jpe-nix",
+        "ref": "v2",
         "repo": "nix-claude-code",
-        "type": "github",
-        "ref": "v2"
+        "type": "github"
       }
     },
     "nix-codex": {
