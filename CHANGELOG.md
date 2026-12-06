@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.67.1](https://github.com/jpe-nix/nix-ai/compare/v8.67.0...v8.67.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **mlx:** run lm-eval's checks against the upgraded python set ([#3348](https://github.com/jpe-nix/nix-ai/issues/3348)) ([7a3225f](https://github.com/jpe-nix/nix-ai/commit/7a3225fa033f7bd369c744ac618b760f1c4630cd))
+
 ## [8.67.0](https://github.com/jpe-nix/nix-ai/compare/v8.66.0...v8.67.0) (2026-12-06)
 
 

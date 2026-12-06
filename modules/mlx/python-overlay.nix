@@ -213,22 +213,17 @@ py.override {
         # sandbox exposes (Linux has no Metal back-end at all).
         disabledTestPaths = (old.disabledTestPaths or [ ]) ++ [ "tests/test_muse_spark.py" ];
       });
-
-      # datasets reaches this set only as a test input (mlx-lm -> lm-eval ->
-      # datasets/evaluate). nixpkgs 26.05 ships 4.5.0, which caps
-      # huggingface-hub below 2 (datasets 5 allows <3). The mlx-lm checks that
-      # use it still run. Drop this when nixpkgs ships datasets 5.
-      datasets = super.datasets.overridePythonAttrs (old: {
+    }
+    # datasets and diffusers reach this set only as test inputs (mlx-lm ->
+    # lm-eval -> datasets/evaluate, and lm-eval -> peft -> diffusers). nixpkgs
+    # 26.05 ships datasets 4.5.0 and diffusers 0.38.0, which cap
+    # huggingface-hub below 2 (datasets 5 and diffusers 0.43 allow <3). The
+    # checks that use them still run. Drop each name when nixpkgs ships a
+    # release that allows hub 2.
+    // lib.genAttrs [ "datasets" "diffusers" ] (
+      name:
+      super.${name}.overridePythonAttrs (old: {
         pythonRelaxDeps = (old.pythonRelaxDeps or [ ]) ++ [ "huggingface-hub" ];
-      });
-
-      # lm-eval is a test input of mlx-lm. Its own test inputs, accelerate
-      # and peft, used to come from nixpkgs' unmodified set to reuse cached
-      # store paths, but that set carries huggingface-hub 1.x next to this
-      # set's 2.x: kernels (a transformers dependency) registers a setuptools
-      # entry point, so lm-eval's build imported it against the old hub and
-      # failed. lm-eval's own suite is upstream's and already runs in
-      # nixpkgs; mlx-lm's checks still exercise it here.
-      lm-eval = super.lm-eval.overridePythonAttrs { doCheck = false; };
-    };
+      })
+    );
 }
