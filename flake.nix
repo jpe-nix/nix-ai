@@ -44,7 +44,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # LLM role map source (lib/role-map.nix).
+    # LLM role map source (lib/role-map.nix); follows its floating major tag.
     homelab-contracts = {
       url = "github:jpe-ansible/homelab-contracts?ref=v5";
       flake = false;
@@ -86,6 +86,7 @@
 
     # Canonical shared plugin and cross-tool skill source. Retain the input
     # name for compatibility; non-Claude harnesses consume it directly.
+    # Follows its floating major tag.
     jacobpevans-cc-plugins = {
       url = "github:JacobPEvans-ai/claude-code-plugins?ref=v6";
       flake = false;
@@ -145,6 +146,7 @@
       flake = false;
     };
 
+    # Antigravity module; follows its floating major tag.
     nix-agy = {
       url = "github:jpe-nix/nix-agy?ref=v1";
       inputs.nixpkgs.follows = "nixpkgs";
