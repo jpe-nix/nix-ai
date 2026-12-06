@@ -1,5 +1,26 @@
 # Changelog
 
+## [8.66.0](https://github.com/jpe-nix/nix-ai/compare/v8.65.0...v8.66.0) (2026-12-06)
+
+
+### Features
+
+* **claude:** link Claude settings.json read-only ([#3333](https://github.com/jpe-nix/nix-ai/issues/3333)) ([7de78b6](https://github.com/jpe-nix/nix-ai/commit/7de78b6d55cc9376c21bf09e7e1a32167c4260b7))
+* **herdr:** follow the nix-herdr v0 release ([#3318](https://github.com/jpe-nix/nix-ai/issues/3318)) ([d0e7a5d](https://github.com/jpe-nix/nix-ai/commit/d0e7a5d959780aa24bfa25d575d406b73962950f))
+* **litellm-local:** let a router rung use its own key variable ([#3324](https://github.com/jpe-nix/nix-ai/issues/3324)) ([c118b64](https://github.com/jpe-nix/nix-ai/commit/c118b649c094a4c1ba59691b0a6aaf98fb7b2801))
+* **specialists:** preload the shared ask-clerk skill for every tracker specialist ([#3319](https://github.com/jpe-nix/nix-ai/issues/3319)) ([bcabc31](https://github.com/jpe-nix/nix-ai/commit/bcabc31c872f5d5a18a30cfbe269a6c27d9614cf))
+
+
+### Bug Fixes
+
+* **claude:** run current models at upstream default effort ([#3320](https://github.com/jpe-nix/nix-ai/issues/3320)) ([a5b88a9](https://github.com/jpe-nix/nix-ai/commit/a5b88a9bb50b2052d92284083726e09ce588b956))
+* **claude:** use the upstream auto-compact window ([#3325](https://github.com/jpe-nix/nix-ai/issues/3325)) ([ddb47ef](https://github.com/jpe-nix/nix-ai/commit/ddb47efcf32b222bfb02427fd189dbcbf5e4bdf3))
+* **flake:** update nix-agy for its settings validation fix ([#3328](https://github.com/jpe-nix/nix-ai/issues/3328)) ([595a997](https://github.com/jpe-nix/nix-ai/commit/595a997b2befdd2d96990faa272df7f15907486f))
+* follow the prompt catalog major version tag ([#3317](https://github.com/jpe-nix/nix-ai/issues/3317)) ([609723f](https://github.com/jpe-nix/nix-ai/commit/609723fd4eec0efa71702d725b31dcd7506d2243))
+* follow the prompt catalog major version tag ([#3317](https://github.com/jpe-nix/nix-ai/issues/3317)) ([c466736](https://github.com/jpe-nix/nix-ai/commit/c46673687bd58a85a717ad2642c2d6dffa75209f))
+* follow the prompt catalog's major version tag ([609723f](https://github.com/jpe-nix/nix-ai/commit/609723fd4eec0efa71702d725b31dcd7506d2243))
+* **litellm-local:** route Anthropic messages through the chat-completions provider ([#3334](https://github.com/jpe-nix/nix-ai/issues/3334)) ([9394548](https://github.com/jpe-nix/nix-ai/commit/93945483c9eb525551eb806cef60644195615398))
+
 ## [8.65.0](https://github.com/jpe-nix/nix-ai/compare/v8.64.1...v8.65.0) (2026-12-05)
 
 

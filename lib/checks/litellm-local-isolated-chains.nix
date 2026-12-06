@@ -46,7 +46,21 @@ let
       }
     ];
 
-  rendered = (mkChainConfig { qwen = qwenChain; }).config.programs.litellmLocal.renderedConfig;
+  # A router rung with its own key variable, beside qwen-homelab, which keeps the default.
+  keyedChain = [
+    {
+      name = "keyed-homelab";
+      router = "test-keyed-group";
+      apiKeyEnv = "EXAMPLE_ROUTER_KEY";
+      contextWindow = 32768;
+    }
+  ];
+
+  rendered =
+    (mkChainConfig {
+      qwen = qwenChain;
+      keyed = keyedChain;
+    }).config.programs.litellmLocal.renderedConfig;
   inherit (rendered.litellm_settings) fallbacks;
   contextFallbacks = rendered.litellm_settings.context_window_fallbacks;
 
@@ -70,8 +84,14 @@ let
   qwenLocalEntry = lib.findFirst (d: d.model_name == "qwen-local") { } rendered.model_list;
   qwenLocalWindowDerived = (qwenLocalEntry.model_info.max_input_tokens or null) == 32768;
   qwenHomelabRouted = lib.any (
-    d: d.model_name == "qwen-homelab" && d.litellm_params.model == "openai/test-router-model"
+    d: d.model_name == "qwen-homelab" && d.litellm_params.model == "custom_openai/test-router-model"
   ) rendered.model_list;
+  keyOf =
+    name:
+    (lib.findFirst (d: d.model_name == name) { } rendered.model_list).litellm_params.api_key or null;
+  routerKeysRendered =
+    keyOf "keyed-homelab" == "os.environ/EXAMPLE_ROUTER_KEY"
+    && keyOf "qwen-homelab" == "os.environ/OPENAI_API_KEY";
 
   # home-manager throws on ANY failed assertion once `config` is touched, so
   # catch it with tryEval rather than reading `config.assertions`.
@@ -118,7 +138,15 @@ in
       || throw "qwen-local declares no contextWindow, so it must inherit programs.mlx.modelContextWindows; without it the chain cannot escape an overflow; got ${builtins.toJSON qwenLocalEntry}";
     assert
       qwenHomelabRouted
-      || throw "qwen-homelab must render as openai/test-router-model against the shared router, with no terminal rung appended";
+      || throw "qwen-homelab must render as custom_openai/test-router-model against the shared router, with no terminal rung appended";
+    assert
+      routerKeysRendered
+      || throw "a router rung must authenticate with its apiKeyEnv variable (keyed-homelab: EXAMPLE_ROUTER_KEY) and default to OPENAI_API_KEY (qwen-homelab); got ${
+        builtins.toJSON {
+          keyed = keyOf "keyed-homelab";
+          qwen = keyOf "qwen-homelab";
+        }
+      }";
     assert
       plainChainAccepted
       || throw "the qwen chain must evaluate: it is the positive control for the negative cases below";

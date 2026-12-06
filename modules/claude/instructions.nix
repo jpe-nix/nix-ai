@@ -5,9 +5,8 @@
 # Claude-only section from the catalog instructions package, so Claude loads the same
 # core instructions as Codex.
 #
-# modelSettings pins per-model effort so a runtime /effort pick cannot leave a
-# model below the `effortLevel` floor in ../claude-config.nix: Opus and Fable
-# run at high, Haiku (the subagent default) at xhigh.
+# modelSettings pins Sonnet 5.5 at xhigh effort. Every other model runs at its
+# upstream default.
 {
   config,
   lib,
@@ -30,13 +29,7 @@ in
       force = true;
     };
 
-    programs.claude.settings.modelSettings = {
-      claude-opus-5.effortLevel = "high";
-      claude-opus-5-5.effortLevel = "high";
-      claude-fable-5.effortLevel = "high";
-      claude-fable-5-1.effortLevel = "high";
-      claude-haiku-5-5.effortLevel = "xhigh";
-    };
+    programs.claude.settings.modelSettings.claude-sonnet-5-5.effortLevel = "xhigh";
 
     # Load each directory's AGENTS.md beside its CLAUDE.md files. By default
     # Claude Code skips AGENTS.md wherever a CLAUDE.md or CLAUDE.local.md exists.

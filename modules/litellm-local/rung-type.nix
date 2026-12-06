@@ -27,6 +27,18 @@ lib.types.submodule {
         edited in the router's admin UI, not here.
       '';
     };
+    apiKeyEnv = lib.mkOption {
+      type = lib.types.strMatching "[A-Z][A-Z0-9_]*";
+      default = "OPENAI_API_KEY";
+      example = "EXAMPLE_ROUTER_KEY";
+      description = ''
+        Environment variable a `router` rung authenticates to the shared
+        router with. The default is the variable every other leg uses.
+        Another name lets one group reach the router with its own, narrower
+        key; the launch prefix supplies that variable. A rung this host
+        serves itself ignores it.
+      '';
+    };
     contextWindow = lib.mkOption {
       type = lib.types.nullOr lib.types.ints.positive;
       default = null;

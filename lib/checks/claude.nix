@@ -121,7 +121,7 @@ in
         expected = true;
       }
       {
-        # Off by default: thinking follows effortLevel, not a forced flag.
+        # Off by default: thinking follows effort, not a forced flag.
         # See modules/claude-config.nix for the full rationale.
         name = "alwaysThinkingEnabled";
         actual = cfg.settings.alwaysThinkingEnabled;
@@ -131,16 +131,6 @@ in
         name = "cleanupPeriodDays";
         actual = cfg.settings.cleanupPeriodDays;
         expected = 180;
-      }
-      {
-        name = "settings.autoCompactThresholdPercent";
-        actual = cfg.settings.autoCompactThresholdPercent;
-        expected = 50;
-      }
-      {
-        name = "settings.autoCompactWindow";
-        actual = cfg.settings.autoCompactWindow;
-        expected = "800000";
       }
       {
         name = "settings.env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS";
@@ -168,12 +158,18 @@ in
         expected = "concise";
       }
       {
-        # Default to medium: the account-tier upstream default (high on this
-        # estate's Opus/Max tier) costs ~2x for ~2 points of accuracy on
-        # routine work. See modules/claude-config.nix for the full rationale.
+        # nix-ai sets no top-level effort, so models keep their upstream default.
         name = "effortLevel";
         actual = cfg.effortLevel;
-        expected = "high";
+        expected = null;
+      }
+      {
+        # Sonnet 5.5 is the one deliberate effort pin.
+        name = "settings.modelSettings";
+        actual = cfg.settings.modelSettings;
+        expected = {
+          claude-sonnet-5-5.effortLevel = "xhigh";
+        };
       }
       {
         name = "validateSettings.enable";

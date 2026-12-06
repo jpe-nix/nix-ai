@@ -32,7 +32,7 @@ activation scripts via Nix store paths baked into the derivation at evaluation t
 **Examples:**
 
 - `modules/mlx/default.nix` → `pkgs.writeText "llama-swap-config.json"` (process management config)
-- `modules/claude-config.nix` (+ `nix-claude-code` flake input) → JSON derivation for settings merge
+- `modules/claude-config.nix` (+ `nix-claude-code` flake input) → JSON derivation for `settings.json`
 - `modules/codex/settings.nix` → TOML derivation for config merge
 - `modules/qwen-code/settings.nix` → JSON derivation for config merge
 
@@ -68,7 +68,7 @@ All `home.activation` entries and their targets:
 
 | Activation Name | Source File | Target File | What It Does |
 |----------------|-------------|-------------|-------------|
-| Claude settings merge | `nix-claude-code` flake input (wired via `modules/claude-config.nix`) | `~/.claude.json`, `~/.claude/settings.json` | MCP servers, project trust, permissions, plugins, hooks, model, sandbox |
+| `claudeJsonMerge` | `nix-claude-code` flake input (wired via `modules/claude-config.nix`) | `~/.claude.json` | MCP servers, project trust |
 | `knownMarketplacesMerge` | `nix-claude-code` flake input (`modules/settings.nix`) | `~/.claude/plugins/known_marketplaces.json` | Generated plugin marketplace registry (installLocation + source) |
 | `mergeAntigravitySettings` | `nix-agy` settings module + `modules/antigravity-cli-config.nix` | `~/.gemini/antigravity-cli/settings.json` | Native permissions, trusted workspaces |
 | `codexConfigMerge` | `modules/codex/settings.nix` | `~/.codex/config.toml` | Model, MCP servers, approval policy and reviewer |
@@ -83,14 +83,14 @@ consuming tool writes to its own config file at runtime.
 
 | Pattern | Mechanism | Used When | Examples |
 |---------|-----------|-----------|---------|
-| **Nix store symlink** | `home.file` | Tool is read-only toward config | Plugin dirs, shared skills, patterns, playbooks, copilot trusted folders |
+| **Nix store symlink** | `home.file` | Tool is read-only toward config, or accepts a file it cannot write | `~/.claude/settings.json`, plugin dirs, shared skills, patterns, playbooks, copilot trusted folders |
 | **Activation deep-merge** | `home.activation` + shell script | Tool writes runtime state to config | `~/.claude.json`, `~/.gemini/antigravity-cli/settings.json`, `~/.codex/config.toml`, `~/.qwen/settings.json` |
 | **Activation seed + runtime extension** | `seed-config.py` + `mlx-discover` | Config is both Nix-seeded and runtime-extensible | `~/.config/mlx/llama-swap.json` |
 
 ### Why `home.file` Symlinks Break for Agent Settings
 
-Claude Code, Antigravity, Codex, and Qwen all write to their config files at runtime:
-authentication tokens, session state, user preferences set via `claude config set`, etc.
+Claude Code (`~/.claude.json`), Antigravity, Codex, and Qwen write to their config files at runtime:
+authentication tokens, session state, user preferences chosen inside the tool, etc.
 
 A `home.file` symlink points into `/nix/store/` which is world-readable but **not
 writable** (mode `r-xr-xr-x`). Any runtime write from the tool would fail with
@@ -99,6 +99,12 @@ writable** (mode `r-xr-xr-x`). Any runtime write from the tool would fail with
 The deep-merge activation script creates (or updates) a real file at the target path,
 owned by the user, writable at runtime. Nix-managed keys are overlaid each rebuild;
 everything else is preserved.
+
+`~/.claude/settings.json` is the exception. Claude Code
+[supports a settings file it cannot write](https://code.claude.com/docs/en/settings), so
+`modules/claude/read-only-settings.nix` links it with `home.file` in `homeManagerModules.default`.
+A choice saved inside Claude Code, such as `/model`, lasts for that session only. Declare lasting
+preferences in Nix.
 
 ### Codex Approvals
 
@@ -143,7 +149,6 @@ graph TD
     subgraph Activation["Activation Time — darwin-rebuild switch"]
         A1["seedLlamaSwapConfig\n→ ~/.config/mlx/llama-swap.json"]
         A2["claudeJsonMerge\n→ ~/.claude.json"]
-        A3["claudeSettingsMerge\n→ ~/.claude/settings.json"]
         A4["codexConfigMerge\n→ ~/.codex/config.toml"]
         A5["qwenCodeSettingsMerge\n→ ~/.qwen/settings.json"]
     end
@@ -151,12 +156,12 @@ graph TD
     subgraph Runtime["Runtime — mutable user files"]
         R1["~/.config/mlx/llama-swap.json\n(mlx-discover extends)"]
         R2["~/.claude.json\n(Claude Code writes session state)"]
-        R3["~/.claude/settings.json\n(Claude Code writes preferences)"]
         R4["~/.codex/config.toml\n(Codex writes runtime state)"]
         R5["~/.qwen/settings.json\n(Qwen writes runtime state)"]
     end
 
     subgraph Symlinks["home.file Symlinks — read-only"]
+        S0["~/.claude/settings.json"]
         S1["~/.claude/plugins/marketplaces/"]
         S2["~/.claude/commands/, agents/, skills/, rules/"]
         S5["~/.agents/\nAGENTS.md, CLAUDE.md, agentsmd/, skills/"]
@@ -168,7 +173,7 @@ graph TD
 
     NS1 --> A1 --> R1
     NS2 --> A2 --> R2
-    NS2 --> A3 --> R3
+    NS2 --> S0
     NS2 --> A4 --> R4
     NS2 --> A5 --> R5
     NS3 --> S1

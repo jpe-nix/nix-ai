@@ -39,4 +39,29 @@ in
       autoModeForcePushPolicyCorrect
       || throw "auto-mode must describe force-push as off-limits on every branch";
     helpers.mkMarker "check-claude-operating-settings" "Claude operating settings: quota environment and auto-mode policy verified";
+
+  # A priority wrapper on a freeform settings key shows up here as an attrset.
+  claude-operating-preferences = helpers.mkDefaultsRegression {
+    label = "Claude preference";
+    checkName = "check-claude-operating-preferences";
+    checks = [
+      {
+        name = "declared preferences";
+        actual = {
+          inherit (unsetConfig.config.programs.claude.settings)
+            tui
+            feedbackDrafts
+            agentPushNotifEnabled
+            inputNeededNotifEnabled
+            ;
+        };
+        expected = {
+          tui = "fullscreen";
+          feedbackDrafts = "off";
+          agentPushNotifEnabled = true;
+          inputNeededNotifEnabled = true;
+        };
+      }
+    ];
+  };
 }

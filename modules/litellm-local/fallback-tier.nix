@@ -85,16 +85,14 @@ let
         (
           if isRouterRung m then
             {
-              model = "openai/${m.router}";
+              model = "custom_openai/${m.router}";
               api_base = "os.environ/LLM_ROUTER_URL";
-              api_key = "os.environ/OPENAI_API_KEY";
+              api_key = "os.environ/${m.apiKeyEnv or "OPENAI_API_KEY"}";
             }
           else
             {
-              # custom_openai, not openai: the openai provider sends Anthropic
-              # /v1/messages through LiteLLM's Responses bridge, which never converts a
-              # mid-conversation system turn, and the local model's chat template rejects it.
-              # custom_openai takes the chat-completions path, which converts that turn.
+              # custom_openai sends Anthropic /v1/messages through the
+              # chat-completions path for local and router-forwarding entries.
               model = "custom_openai/${m.serverModelName or m.id}";
               api_base = "os.environ/${localEndpointEnvVar}";
               # The loopback server takes no credential. LiteLLM still wants the key
@@ -146,7 +144,7 @@ let
   terminal = {
     model_name = effectiveTerminalName;
     litellm_params = {
-      model = if routerEntryModel == null then "openai/*" else "openai/${routerEntryModel}";
+      model = if routerEntryModel == null then "openai/*" else "custom_openai/${routerEntryModel}";
       api_base = "os.environ/LLM_ROUTER_URL";
       api_key = "os.environ/OPENAI_API_KEY";
     };
@@ -162,7 +160,7 @@ let
     {
       model_name = "sensitivity-homelab";
       litellm_params = {
-        model = "openai/sensitivity";
+        model = "custom_openai/sensitivity";
         api_base = "os.environ/LLM_ROUTER_URL";
         api_key = "os.environ/OPENAI_API_KEY";
       };

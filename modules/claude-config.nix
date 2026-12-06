@@ -131,10 +131,6 @@ in
       # See: https://code.claude.com/docs/en/output-styles
       outputStyle = "concise";
 
-      # Effort floor for every session and subagent; per-model overrides
-      # live in ./claude/instructions.nix.
-      effortLevel = "high";
-
       # Remote Control refuses to start while ANTHROPIC_BASE_URL points away
       # from api.anthropic.com. settings-env.nix sets it only when litellmLocal
       # routes Claude Code through the proxy (enable && !claudeDirect).
@@ -203,7 +199,7 @@ in
 
       settings = {
         # advisorModel left unset (null = advisor tool off; it forwards the
-        # whole conversation). Per session: `claude config set advisorModel …`.
+        # whole conversation). Per session: `claude --advisor <model>`.
 
         # No built-in desktop banner; the attention-notify plugin raises it.
         preferredNotifChannel = "notifications_disabled";
@@ -212,11 +208,6 @@ in
         # now; forcing it removed low/medium as real options.
         alwaysThinkingEnabled = false;
 
-        # Compaction fires at window x percent = 800000 x 50% = 400000 tokens
-        # (Claude Code caps the window at the model's own context window).
-        # Both are curated options; don't also set the raw env vars.
-        autoCompactThresholdPercent = lib.mkDefault 50;
-        autoCompactWindow = lib.mkDefault "800000";
         cleanupPeriodDays = 180;
         # Lessons live in the shared, git-tracked agent instructions that every
         # CLI reads, not in Claude's per-machine memory directory.

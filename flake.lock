@@ -42,15 +42,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1796447358,
-        "narHash": "sha256-BXwGerX7qKZFTuoTGqHYTk9tA3d3y/aA7XSOaXO7MLk=",
+        "lastModified": 1796471538,
+        "narHash": "sha256-XizS/tX28CY4Ww/T3dE8zpzBrmWvEPAK4JRqrs3iJOU=",
         "owner": "jpe-ai-agents",
         "repo": "ai-llm-prompts",
-        "rev": "2fad7f688eb959d08ec57ad5f9b2854219cc70a9",
+        "rev": "7e6d70675d36f702cb0149ddc0a2c4bd17fd663a",
         "type": "github"
       },
       "original": {
         "owner": "jpe-ai-agents",
+        "ref": "v1",
         "repo": "ai-llm-prompts",
         "type": "github"
       }
@@ -491,7 +492,7 @@
           "nix-devenv",
           "nixpkgs"
         ],
-        "rust-overlay": "rust-overlay_2"
+        "rust-overlay": "rust-overlay"
       },
       "locked": {
         "lastModified": 1792680408,
@@ -1296,28 +1297,6 @@
         "type": "github"
       }
     },
-    "native-ui": {
-      "inputs": {
-        "nixpkgs": [
-          "nix-herdr",
-          "nixpkgs"
-        ],
-        "rust-overlay": "rust-overlay"
-      },
-      "locked": {
-        "lastModified": 1795736605,
-        "narHash": "sha256-R4hjCdPoQPO0yMslhdVz8XYzlw2eNvieD5NGegH0TTE=",
-        "owner": "sheprd-labs",
-        "repo": "sheprd",
-        "rev": "fa85efc4a601a7c597465ce719d26cb4dc2ef3bf",
-        "type": "github"
-      },
-      "original": {
-        "owner": "sheprd-labs",
-        "repo": "sheprd",
-        "type": "github"
-      }
-    },
     "nix": {
       "inputs": {
         "flake-compat": [
@@ -1399,11 +1378,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796459306,
-        "narHash": "sha256-rR1rwVt+z2cL/gjbm/csqQt9ZayCXy21R18sXNCQesA=",
+        "lastModified": 1796487946,
+        "narHash": "sha256-1ckdx++s0ehA16983HVSAifmu1E4LS6o+yyPlhT8/1E=",
         "owner": "jpe-nix",
         "repo": "nix-agy",
-        "rev": "9e73ee7be65184b8531b3ce7b042892d505f3785",
+        "rev": "6a6ef81d4213f05eb2e198129d3e33d76b7a51ed",
         "type": "github"
       },
       "original": {
@@ -1455,11 +1434,11 @@
         "visual-explainer-marketplace": "visual-explainer-marketplace"
       },
       "locked": {
-        "lastModified": 1796445576,
-        "narHash": "sha256-hrmfjsTUa3Pe47GrKWcafZT3+AJU0E4ySNLP21kCdAk=",
+        "lastModified": 1796499811,
+        "narHash": "sha256-ISNuA42CSSMfKSb46KABAzlvZQ0Ir2jGWG2wRcQWWtE=",
         "owner": "jpe-nix",
         "repo": "nix-claude-code",
-        "rev": "f65b30931c9693679c5eeba99535e9f8e90a4bbe",
+        "rev": "e8a461c57359b9f4bb5be1fd60572b4d6642b097",
         "type": "github"
       },
       "original": {
@@ -1567,23 +1546,22 @@
           "home-manager"
         ],
         "home-manager-src": "home-manager-src",
-        "native-ui": "native-ui",
         "nix-devenv": "nix-devenv",
         "nixpkgs": [
           "nixpkgs-unstable"
-        ],
-        "sheprd-tap": "sheprd-tap"
+        ]
       },
       "locked": {
-        "lastModified": 1795740589,
-        "narHash": "sha256-ydzi2l+Y2WA/6drUJI30UAs6XFauAAVQKsmDM351SGE=",
+        "lastModified": 1796485452,
+        "narHash": "sha256-g0f9B0gNDTVFLma2c0afQajiBNpLAXjS4/YPCjr++Xc=",
         "owner": "jpe-nix",
         "repo": "nix-herdr",
-        "rev": "d9707401dfc67cfe921596cbbc5181296f103d01",
+        "rev": "970a73803eef8ef095a3ef01dbaa2b63868b483d",
         "type": "github"
       },
       "original": {
         "owner": "jpe-nix",
+        "ref": "v0",
         "repo": "nix-herdr",
         "type": "github"
       }
@@ -1798,28 +1776,6 @@
       "inputs": {
         "nixpkgs": [
           "nix-herdr",
-          "native-ui",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1793956102,
-        "narHash": "sha256-dASUovwB3DUoTm6daga0hsNZZAFCCGlUS4FPBjK0OwA=",
-        "owner": "oxalica",
-        "repo": "rust-overlay",
-        "rev": "74cebce67ef6671ea48fda353a5be2d229bd2920",
-        "type": "github"
-      },
-      "original": {
-        "owner": "oxalica",
-        "repo": "rust-overlay",
-        "type": "github"
-      }
-    },
-    "rust-overlay_2": {
-      "inputs": {
-        "nixpkgs": [
-          "nix-herdr",
           "nix-devenv",
           "devenv",
           "nixpkgs"
@@ -1852,22 +1808,6 @@
       "original": {
         "owner": "sheprd-labs",
         "repo": "sheprd",
-        "type": "github"
-      }
-    },
-    "sheprd-tap": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1795711533,
-        "narHash": "sha256-y4xdI2bFP1Sk5sjjRLft8fXXhYWjd3sF6TIAMvWoRpE=",
-        "owner": "sheprd-labs",
-        "repo": "homebrew-tap",
-        "rev": "c3d6a07d06fc93edbc761bf17dcc03cd29d0ba98",
-        "type": "github"
-      },
-      "original": {
-        "owner": "sheprd-labs",
-        "repo": "homebrew-tap",
         "type": "github"
       }
     },

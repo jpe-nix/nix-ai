@@ -47,15 +47,10 @@ let
   );
   contextFallbacksAreExplicit = lib.all (t: lib.elem t renderedGroups) contextFallbackTargets;
 
-  # The last rung in the rendered model_list is the terminal one.
-  #
-  # `lib.last` THROWS on an empty list, which would abort evaluation with a
-  # builtins error instead of failing this check with its own message — turning
-  # the most degenerate case (nothing rendered at all) into the least legible
-  # one. Guard it so an empty or missing model_list falls through to a normal
-  # failing check.
+  # The terminal chain rung is named `medium-homelab`; direct router groups
+  # can follow it in model_list, so select it by name instead of by position.
   renderedList = rendered.model_list or [ ];
-  terminalEntry = if renderedList == [ ] then { } else lib.last renderedList;
+  terminalEntry = lib.findFirst (d: d.model_name == "medium-homelab") { } renderedList;
   terminalParams = terminalEntry.litellm_params or { };
   # A bare wildcard passes the caller's own group name through. Acceptable only
   # when the terminal rung IS the group consumers address; the fixture declares
@@ -63,7 +58,7 @@ let
   # An absent model_list has no terminal rung, so it cannot be naming an
   # upstream group: fail rather than pass vacuously.
   terminalNamesUpstreamGroup =
-    renderedList != [ ] && (terminalParams.model or "openai/*") != "openai/*";
+    renderedList != [ ] && (terminalParams.model or null) == "custom_openai/test-router-entry";
 
   retriesConfigured = (settings.num_retries or 0) > 0;
 
@@ -93,7 +88,7 @@ let
   # no local window; its overflow escape is the router's, not this host's.
   headEntry = lib.findFirst (d: d.model_name == "medium") { } renderedList;
   headIsRouterRung =
-    (headEntry.litellm_params.model or null) == "openai/test-gpu-group"
+    (headEntry.litellm_params.model or null) == "custom_openai/test-gpu-group"
     && (headEntry.litellm_params.api_base or null) == "os.environ/LLM_ROUTER_URL"
     && !(headEntry ? model_info);
   headNotInContextFallbacks = !(lib.any (e: e ? medium) (settings.context_window_fallbacks or [ ]));
@@ -107,6 +102,10 @@ let
     smallEntry != null
     && smallEntry.litellm_params == headEntry.litellm_params
     && smallChain == headChain;
+
+  sensitivityEntry = lib.findFirst (d: d.model_name == "sensitivity-homelab") { } renderedList;
+  sensitivityUsesChatPath =
+    (sensitivityEntry.litellm_params.model or null) == "custom_openai/sensitivity";
 
   # `local-only` must be served on the host's loopback endpoint and must not
   # appear in any chain, or its one guarantee (never leaves the host) is gone.
@@ -131,11 +130,15 @@ let
       ok =
         localOnlyEntry != null
         && lib.hasPrefix "custom_openai/" (localOnlyEntry.litellm_params.model or "");
-      msg = "`local-only` must use the custom_openai provider: the openai provider's Responses bridge passes a mid-conversation system turn through and the local model's chat template rejects it; got entry ${builtins.toJSON localOnlyEntry}";
+      msg = "`local-only` must use custom_openai so Anthropic /v1/messages takes the chat-completions path; got entry ${builtins.toJSON localOnlyEntry}";
     }
     {
       ok = headIsRouterRung;
-      msg = "the head rung declared with `router = <group>` must render as `openai/<group>` against LLM_ROUTER_URL with no local model_info; got: ${builtins.toJSON headEntry}";
+      msg = "the head rung declared with `router = <group>` must render as `custom_openai/<group>` against LLM_ROUTER_URL with no local model_info; got: ${builtins.toJSON headEntry}";
+    }
+    {
+      ok = sensitivityUsesChatPath;
+      msg = "sensitivity-homelab must use custom_openai against the shared router; got: ${builtins.toJSON sensitivityEntry}";
     }
     {
       ok = headNotInContextFallbacks;
@@ -188,21 +191,16 @@ let
         + builtins.toJSON derivedWindow;
     }
     {
-      # The terminal rung is a wildcard passthrough, so LiteLLM forwards the
-      # REQUESTED group name upstream. While the rung is named
-      # `medium-homelab`, forwarding that name reaches a router that does not
-      # serve it: the rung then 404s as a fallback AND when addressed directly,
-      # so the chain ends on something that cannot answer. Observed live on a
-      # converged host before this check existed.
+      # This fixture supplies routerEntryModel, so the terminal must forward
+      # that configured router group rather than a wildcard or local alias.
       #
       # Asserting the rendered param, not the option, because the option can be
       # set and still not reach the config.
       ok = terminalNamesUpstreamGroup;
       msg =
         "the terminal rung must forward a group the shared router serves, not "
-        + "pass through its own name: with local rungs declared the rung is "
-        + "named `medium-homelab`, and `openai/*` forwards THAT upstream, "
-        + "which 404s. Rendered terminal params: "
+        + "pass through its own name: the fixture's configured group must use "
+        + "the custom_openai chat-completions path. Rendered terminal params: "
         + builtins.toJSON terminalParams;
     }
     {
