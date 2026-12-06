@@ -10,6 +10,7 @@
 }:
 let
   mcpClient = import ./mcp/client.nix { inherit lib; };
+  inherit (import ../vars/ai-stack.nix) agentDefaults;
   tools = {
     claude = {
       renderer = import "${nix-claude-code-launcher-src}/lib/mk-launcher.nix";
@@ -57,7 +58,11 @@ let
     target:
     pkgs.writeShellApplication {
       name = "agy-model-policy";
-      runtimeEnv.REAL_AGY = target;
+      runtimeEnv = {
+        REAL_AGY = target;
+        AGY_DEFAULT_MODEL = agentDefaults.agy.model;
+        AGY_DEFAULT_EFFORT = agentDefaults.agy.effort;
+      };
       text = builtins.readFile ./scripts/agy-model-policy.sh;
     };
   executableFor =

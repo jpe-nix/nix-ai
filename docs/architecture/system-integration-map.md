@@ -95,7 +95,7 @@ cluster-hosted Open WebUI.
 |---------|------------|-----------|---------|-----------------|
 | Claude Code | `modules/claude-config.nix` | Desktop app | Primary AI coding assistant | `~/.claude/settings.json`, `~/.claude.json` |
 | Local LiteLLM proxy | `modules/litellm-local/` | HTTP :4100 (loopback) | Capability aliases + cost-ordered medium fallback chain | rendered config, `modules/litellm-local/fallback-tier.nix` |
-| Antigravity CLI | `nix-agy` + `modules/antigravity-cli-config.nix` | CLI | Google Antigravity assistant | `~/.gemini/antigravity-cli/settings.json`, `~/.gemini/config/mcp_config.json`, `~/.gemini/config/hooks.json` |
+| Antigravity CLI | `nix-agy` + `modules/agent-launchers.nix` | CLI | Google Antigravity assistant; launcher enforces the registry's Hydrogen model at medium effort | `~/.gemini/antigravity-cli/settings.json`, `~/.gemini/config/mcp_config.json`, `~/.gemini/config/hooks.json` |
 | Codex CLI | `modules/codex/` | CLI | OpenAI coding assistant | `~/.codex/config.toml` |
 | Qwen Code | `modules/qwen-code/` | CLI | Local-first coding assistant | `~/.qwen/settings.json` |
 | GitHub Copilot CLI | `modules/copilot.nix` | CLI | Trusted folder configuration | `~/.copilot/config.json` |

@@ -79,11 +79,15 @@ actually implemented — to surface bugs at eval time.
 ## Settings consumption — the central registry
 
 All agents read from the same source of truth: `vars/ai-stack.nix`.
-That file holds `models` (capability-class registry), `endpoints`,
-the non-secret Z.ai provider, model, and Doppler selectors under `zai`,
-`nodeports`, and `cliVersions`. nix-side consumers `import` it; non-nix
-consumers read `~/.config/ai-stack/registry.json` (written every
-rebuild from the same data).
+That file holds `agentDefaults`, `endpoints`, the non-secret Z.ai provider,
+model, and Doppler selectors under `zai`, `nodeports`, and `cliVersions`.
+The generated `~/.config/ai-stack/registry.json` also includes `models`
+(the capability-class registry) and effective endpoints. nix-side consumers
+`import` the data file; non-nix consumers read the generated JSON.
+
+`agentDefaults.agy` supplies the Antigravity launcher model and effort. The
+launcher and its regression check both read these values from the registry;
+the launcher allows only the configured pair.
 
 A new agent must NOT hardcode model IDs, endpoint URLs, or version
 strings. Reach into the registry instead.

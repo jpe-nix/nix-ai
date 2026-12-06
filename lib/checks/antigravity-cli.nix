@@ -8,6 +8,7 @@
 let
   inherit (pkgs) lib;
   helpers = import ./helpers.nix { inherit pkgs; };
+  agyDefaults = (import ../../vars/ai-stack.nix).agentDefaults.agy;
   cfg = hmConfig.config.programs.antigravity-cli;
   settings = cfg.generatedSettings;
   hmConfigMcp = mkHmConfig [
@@ -278,7 +279,7 @@ in
   antigravity-cli-model-policy-launcher =
     pkgs.runCommand "check-antigravity-cli-model-policy-launcher" { }
       ''
-        ${pkgs.bash}/bin/bash ${./scripts/agy-model-policy-test.sh} ${agyLauncher}
+        ${pkgs.bash}/bin/bash ${./scripts/agy-model-policy-test.sh} ${lib.escapeShellArg agyLauncher} ${lib.escapeShellArg agyDefaults.model} ${lib.escapeShellArg agyDefaults.effort}
         touch "$out"
       '';
 }
