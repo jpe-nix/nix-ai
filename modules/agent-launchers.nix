@@ -45,7 +45,7 @@ let
         prefix = hook { inherit callerId env; };
       };
   # A binaryPath option that is declared but left null counts as unset.
-  executableFor =
+  realExecutableFor =
     name: tool:
     if (tool.cfg.binaryPath or null) != null then
       tool.cfg.binaryPath
@@ -53,6 +53,19 @@ let
       "${tool.cfg.package}/bin/${name}"
     else
       throw "agent-launchers: ${name} has neither binaryPath nor package";
+  agyModelPolicyWrapperFor =
+    target:
+    pkgs.writeShellApplication {
+      name = "agy-model-policy";
+      runtimeEnv.REAL_AGY = target;
+      text = builtins.readFile ./scripts/agy-model-policy.sh;
+    };
+  executableFor =
+    name: tool:
+    let
+      target = realExecutableFor name tool;
+    in
+    if name == "agy" then "${agyModelPolicyWrapperFor target}/bin/agy-model-policy" else target;
   gatewayWrapperFor =
     name: target: gateway:
     pkgs.writeShellScript "${name}-gateway-launcher" ''
@@ -85,7 +98,7 @@ let
     lib.mapAttrsToList (
       name: tool:
       let
-        target = executableFor name tool;
+        target = realExecutableFor name tool;
         message = "WARNING: agent launcher '${name}' target is missing or not executable: ${target}";
       in
       ''
