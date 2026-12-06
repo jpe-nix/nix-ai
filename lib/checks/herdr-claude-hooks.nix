@@ -56,12 +56,12 @@ in
           }
         ];
       };
-      composedActivation = pkgs.writeText "claude-composed-activation" composed.config.home.activation.claudeSettingsMerge.data;
-      legacyActivation = pkgs.writeText "claude-legacy-activation" legacy.config.home.activation.claudeSettingsMerge.data;
+      # settings.json is a read-only link, so the render is the file's source.
+      renderOf = c: c.config.home.file."${c.config.programs.claude.configDir}/settings.json".source;
     in
     pkgs.runCommand "check-herdr-claude-rendered-hooks" { nativeBuildInputs = [ pkgs.jq ]; } ''
       set -euo pipefail
-      settings_json=$(grep -o '/nix/store/[a-z0-9]*-claude-settings\.json' ${composedActivation} | head -1)
+      settings_json=${renderOf composed}
       jq -e '
         [.hooks.SessionStart[]?.hooks[]?.command | select(type == "string")] as $commands |
         ($commands | map(select(contains("herdr-agent-state.sh"))) | length) == 1 and
@@ -70,7 +70,7 @@ in
         ($commands | map(select(. == "fixture-caller-two")) | length) == 1 and
         any(.hooks.SessionStart[]?.hooks[]?; (.command // "" | contains("session-start.sh")) and .async == true and .timeout == 300)
       ' "$settings_json" >/dev/null
-      legacy_json=$(grep -o '/nix/store/[a-z0-9]*-claude-settings\.json' ${legacyActivation} | head -1)
+      legacy_json=${renderOf legacy}
       jq -e '
         [.hooks.SessionStart[]?.hooks[]?.command | select(type == "string")] as $commands |
         ($commands | map(select(. == "fixture-legacy")) | length) == 1 and

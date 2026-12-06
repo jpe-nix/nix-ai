@@ -64,11 +64,11 @@ in
         "security/"
         ".tmp/"
         ".DS_Store"
-        # Per-machine rendered configuration. home-manager writes these as
-        # regular files (an activation merge, not a store symlink), so
-        # `--no-links` does not protect them: with `--update`, whichever host
-        # rebuilt most recently overwrites the peer's copy, handing it this
-        # host's OTEL host.name and other machine-specific settings.
+        # Per-machine configuration. `~/.claude/settings.json` is a store
+        # symlink, which `--no-links` skips. The others are regular files that
+        # only these patterns protect: with `--update`, whichever host rebuilt
+        # most recently overwrites the peer's copy, handing it this host's OTEL
+        # host.name and other machine-specific settings.
         #
         # rsync runs once per top-level path (each of `paths` is its own
         # transfer root), and this list is shared across every one of those

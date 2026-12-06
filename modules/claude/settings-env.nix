@@ -65,13 +65,6 @@
   # Effort level via env var (alternative to settings.json key)
   # CLAUDE_CODE_EFFORT_LEVEL = "medium";
 
-  # Auto-compact threshold is set via
-  # `programs.claude.settings.autoCompactThresholdPercent` in
-  # claude-config.nix, not here — CLAUDE_AUTOCOMPACT_PCT_OVERRIDE in this
-  # `env` block would silently win over that option (nix-claude-code emits
-  # the option into this same env var), and a hardcoded value here is
-  # invisible to whoever is reading the option's own default. Set it there.
-
   # Sandbox tools the delegation routing hook may pick (space-separated);
   # widened per tool once it is proven.
   AGENT_ROUTE_ZCODE_TOOLS = "zcode cursor-agent opencode-qwen";

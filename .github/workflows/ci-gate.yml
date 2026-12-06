@@ -157,7 +157,7 @@ jobs:
   # The reusable workflow's check job sets timeout-minutes: 5.
   lane-alias-parity:
     needs: lane-alias-names
-    uses: jpe-ansible/homelab-contracts/.github/workflows/alias-parity.yml@f6e4ebba06d57708a8ca05b9424b5e7ba1f7be45 # v5.85.3
+    uses: jpe-ansible/homelab-contracts/.github/workflows/alias-parity.yml@1110664a893f72ea336018bb21226db551ad7269 # v5.87.0
     with:
       names-artifact: lane-alias-names
       names-files: lane-alias-parity-nix-ai.json

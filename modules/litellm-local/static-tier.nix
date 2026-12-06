@@ -57,7 +57,7 @@ let
   # The router's `judge` role is `small` with thinking off, behind a narrower set
   # of keys. Its rung asks for that directly, so a key that serves `small` works.
   rungOverrides.judge = {
-    model = "openai/small";
+    model = "custom_openai/small";
     extra_body = noThinkingBody;
   };
 
@@ -178,7 +178,7 @@ in
     map (role: {
       model_name = routerRung role;
       litellm_params = {
-        model = "openai/${role}";
+        model = "custom_openai/${role}";
         api_base = "os.environ/LLM_ROUTER_URL";
         api_key = "os.environ/OPENAI_API_KEY";
       }
@@ -187,7 +187,7 @@ in
     ++ map (role: {
       model_name = routerRung (noThinkingName role);
       litellm_params = {
-        model = "openai/${role}";
+        model = "custom_openai/${role}";
         api_base = "os.environ/LLM_ROUTER_URL";
         api_key = "os.environ/OPENAI_API_KEY";
         extra_body = noThinkingBody;

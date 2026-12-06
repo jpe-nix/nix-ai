@@ -1134,11 +1134,11 @@
     "jacobpevans-cc-plugins": {
       "flake": false,
       "locked": {
-        "lastModified": 1796440051,
-        "narHash": "sha256-e+1BRJuOMIwz/KHXhK+MNMUiGwkj3SEX9Vj/6Rcpk5A=",
+        "lastModified": 1796492595,
+        "narHash": "sha256-vW3hFwaiWHhFZlhTW5+5xmLHGa6qxYHG31htnxBvaCM=",
         "owner": "JacobPEvans-ai",
         "repo": "claude-code-plugins",
-        "rev": "084685522d8f03f785aa719daa1b06985d3399dc",
+        "rev": "f9ba0a7c1ed3a267e2a5d6680a533c70d4830838",
         "type": "github"
       },
       "original": {
@@ -1378,11 +1378,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796459306,
-        "narHash": "sha256-rR1rwVt+z2cL/gjbm/csqQt9ZayCXy21R18sXNCQesA=",
+        "lastModified": 1796487946,
+        "narHash": "sha256-1ckdx++s0ehA16983HVSAifmu1E4LS6o+yyPlhT8/1E=",
         "owner": "jpe-nix",
         "repo": "nix-agy",
-        "rev": "9e73ee7be65184b8531b3ce7b042892d505f3785",
+        "rev": "6a6ef81d4213f05eb2e198129d3e33d76b7a51ed",
         "type": "github"
       },
       "original": {
@@ -1434,11 +1434,11 @@
         "visual-explainer-marketplace": "visual-explainer-marketplace"
       },
       "locked": {
-        "lastModified": 1796445576,
-        "narHash": "sha256-hrmfjsTUa3Pe47GrKWcafZT3+AJU0E4ySNLP21kCdAk=",
+        "lastModified": 1796499811,
+        "narHash": "sha256-ISNuA42CSSMfKSb46KABAzlvZQ0Ir2jGWG2wRcQWWtE=",
         "owner": "jpe-nix",
         "repo": "nix-claude-code",
-        "rev": "f65b30931c9693679c5eeba99535e9f8e90a4bbe",
+        "rev": "e8a461c57359b9f4bb5be1fd60572b4d6642b097",
         "type": "github"
       },
       "original": {
