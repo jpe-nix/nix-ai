@@ -12,7 +12,7 @@ stdenvNoCC.mkDerivation rec {
 
   src = fetchurl {
     url = "https://github.com/stablyai/orca/releases/download/v${version}/orca-macos-arm64.dmg";
-    hash = "sha256-tmm9oy5fpitgcghare6pzn1dmuTb4CVA3eFHId2bsZw=";
+    hash = "sha256-koOS0aGzDka/EW0kDuT6HgMSmIx7Nlf6O9q9yKd/zKo=";
   };
 
   nativeBuildInputs = [ undmg ];
