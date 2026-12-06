@@ -222,23 +222,13 @@ py.override {
         pythonRelaxDeps = (old.pythonRelaxDeps or [ ]) ++ [ "huggingface-hub" ];
       });
 
-      # lm-eval is a test input of mlx-lm; accelerate and peft are test inputs
-      # of lm-eval only, never in the served env. They come from nixpkgs'
-      # unmodified set so their store paths are the ones cache.nixos.org
-      # already built and tested.
-      lm-eval = super.lm-eval.overridePythonAttrs (old: {
-        nativeCheckInputs = map (
-          p:
-          if
-            lib.elem (p.pname or "") [
-              "accelerate"
-              "peft"
-            ]
-          then
-            py.pkgs.${p.pname}
-          else
-            p
-        ) old.nativeCheckInputs;
-      });
+      # lm-eval is a test input of mlx-lm. Its own test inputs, accelerate
+      # and peft, used to come from nixpkgs' unmodified set to reuse cached
+      # store paths, but that set carries huggingface-hub 1.x next to this
+      # set's 2.x: kernels (a transformers dependency) registers a setuptools
+      # entry point, so lm-eval's build imported it against the old hub and
+      # failed. lm-eval's own suite is upstream's and already runs in
+      # nixpkgs; mlx-lm's checks still exercise it here.
+      lm-eval = super.lm-eval.overridePythonAttrs { doCheck = false; };
     };
 }
