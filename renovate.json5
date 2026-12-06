@@ -38,13 +38,16 @@
     },
     {
       "description": [
-        "Exclude a transformers release that breaks mlx-lm during import; the",
-        "release fails while registering a model and prevents worker startup.",
-        "Remove the restriction after upstream fixes the registration behavior.",
+        "Keep transformers below 5.25.1, the first release that requires",
+        "huggingface-hub 2 or newer. The huggingface-hub hold below keeps that",
+        "major out, so a newer transformers cannot resolve. Remove this hold",
+        "together with the huggingface-hub hold.",
+        "The range also keeps out 5.13.0, which breaks mlx-lm during import;",
+        "Renovate only proposes versions above the pinned one.",
       ],
       "matchDatasources": ["pypi"],
       "matchPackageNames": ["transformers"],
-      "allowedVersions": "!/^5\\.13\\.0$/",
+      "allowedVersions": "<5.25.1",
     },
     {
       "description": [
