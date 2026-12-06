@@ -105,12 +105,19 @@ let
     safetensors = [ ];
     huggingface-hub = [ "click" ];
     hf-xet = [ ];
-    # transformers 5.25 requires kernels>=0.19.1; nixpkgs ships 0.17.
+    # transformers 5.25 requires kernels>=0.19.1; nixpkgs 26.05 ships 0.11.
     kernels = [ ];
   };
-  # Runtime dependencies a locked release needs beyond nixpkgs' list for the
-  # same package (nixpkgs' transformers has kernels only as an extra).
+  # Runtime dependencies a locked release needs beyond the list of the older
+  # nixpkgs release of the same package: huggingface-hub 2 moved from httpx to
+  # httpx2, kernels 0.19 added tomlkit, and transformers 5.25 added kernels.
   lockExtraDeps = self: {
+    huggingface-hub = [ self.httpx2 ];
+    kernels = with self; [
+      packaging
+      pyyaml
+      tomlkit
+    ];
     transformers = [ self.kernels ];
   };
   fromLockWheel =
@@ -205,6 +212,14 @@ py.override {
         # Its muse_spark model tests launch Metal kernels, which no Nix build
         # sandbox exposes (Linux has no Metal back-end at all).
         disabledTestPaths = (old.disabledTestPaths or [ ]) ++ [ "tests/test_muse_spark.py" ];
+      });
+
+      # datasets reaches this set only as a test input (mlx-lm -> lm-eval ->
+      # datasets/evaluate). nixpkgs 26.05 ships 4.5.0, which caps
+      # huggingface-hub below 2 (datasets 5 allows <3). The mlx-lm checks that
+      # use it still run. Drop this when nixpkgs ships datasets 5.
+      datasets = super.datasets.overridePythonAttrs (old: {
+        pythonRelaxDeps = (old.pythonRelaxDeps or [ ]) ++ [ "huggingface-hub" ];
       });
 
       # lm-eval is a test input of mlx-lm; accelerate and peft are test inputs
