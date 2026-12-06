@@ -8,6 +8,7 @@
 let
   inherit (pkgs) lib;
   helpers = import ./helpers.nix { inherit pkgs; };
+  agyDefaults = (import ../../vars/ai-stack.nix).agentDefaults.agy;
   cfg = hmConfig.config.programs.antigravity-cli;
   settings = cfg.generatedSettings;
   hmConfigMcp = mkHmConfig [
@@ -68,6 +69,21 @@ let
       programs.antigravity-ide.enable = true;
     }
   ];
+
+  agyModelPolicyStub = pkgs.writeShellApplication {
+    name = "agy";
+    text = builtins.readFile ./scripts/agy-stub.sh;
+  };
+  hmConfigAgyModelPolicy = mkHmConfig [
+    {
+      programs.antigravity-cli.package = agyModelPolicyStub;
+    }
+  ];
+  agyLauncherPackage =
+    lib.findFirst (package: (package.name or "") == "agent-cli-launchers")
+      (throw "agent-cli-launchers package missing from Antigravity fixture")
+      hmConfigAgyModelPolicy.config.home.packages;
+  agyLauncher = "${agyLauncherPackage}/bin/agy";
 in
 {
   antigravity-cli-options-regression = helpers.mkOptionsRegression {
@@ -259,4 +275,11 @@ in
   antigravity-cli-settings-json = builtins.seq hmConfig.activationPackage (
     helpers.mkMarker "check-antigravity-cli-settings-json" "Antigravity settings activation package evaluates successfully"
   );
+
+  antigravity-cli-model-policy-launcher =
+    pkgs.runCommand "check-antigravity-cli-model-policy-launcher" { }
+      ''
+        ${pkgs.bash}/bin/bash ${./scripts/agy-model-policy-test.sh} ${lib.escapeShellArg agyLauncher} ${lib.escapeShellArg agyDefaults.model} ${lib.escapeShellArg agyDefaults.effort}
+        touch "$out"
+      '';
 }

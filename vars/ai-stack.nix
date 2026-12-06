@@ -23,6 +23,14 @@
 #     docs/architecture/per-agent-flakes.md) when the schema changes,
 #     so the JSON shape stays self-explanatory.
 {
+  # Model and effort allowed by the Antigravity launcher policy. Keep this
+  # data in the runtime registry so the wrapper and its regression check share
+  # the same approved values.
+  agentDefaults.agy = {
+    model = "gemini-4-hydrogen-medium";
+    effort = "medium";
+  };
+
   # Endpoint values resolve from module options: `mlx_local` follows
   # services.aiStack.localRouterUrl, and `router` is injected from the
   # consumer's services.aiStack.llmRouterEndpoint. This data file carries no
