@@ -57,49 +57,8 @@ let
     target:
     pkgs.writeShellApplication {
       name = "agy-model-policy";
-      text = ''
-        real_agy=${lib.escapeShellArg target}
-        args=("$@")
-        has_model=0
-        has_effort=0
-        index=0
-
-        while [ "$index" -lt "''${#args[@]}" ]; do
-          arg="''${args[$index]}"
-          case "$arg" in
-            --model)
-              has_model=1
-              index=$((index + 1))
-              if [ "$index" -lt "''${#args[@]}" ]; then
-                model="''${args[$index]}"
-                if [[ "''${model,,}" == *claude* ]]; then
-                  printf '%s\n' 'agy: Claude models are not allowed' >&2
-                  exit 2
-                fi
-              fi
-              ;;
-            --model=*)
-              has_model=1
-              model="''${arg#--model=}"
-              if [[ "''${model,,}" == *claude* ]]; then
-                printf '%s\n' 'agy: Claude models are not allowed' >&2
-                exit 2
-              fi
-              ;;
-            --effort | --effort=*) has_effort=1 ;;
-          esac
-          index=$((index + 1))
-        done
-
-        if [ "$has_model" -eq 0 ]; then
-          if [ "$has_effort" -eq 0 ]; then
-            exec "$real_agy" --model gemini-4-hydrogen-medium --effort medium "''${args[@]}"
-          fi
-          exec "$real_agy" --model gemini-4-hydrogen-medium "''${args[@]}"
-        fi
-
-        exec "$real_agy" "''${args[@]}"
-      '';
+      runtimeEnv.REAL_AGY = target;
+      text = builtins.readFile ./scripts/agy-model-policy.sh;
     };
   executableFor =
     name: tool:
