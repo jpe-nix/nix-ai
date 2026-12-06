@@ -142,7 +142,11 @@ jobs:
           restore-prefixes-first-match: |
             nix-${{ runner.os }}-
           gc-max-store-size-linux: 6G
-          save: ${{ github.event_name != 'pull_request' }}
+          # Restore only. This key is the one the shared Nix Validate job saves,
+          # and a cache key can be written once. This eval-only job finishes
+          # minutes before Validate, so saving here stored an eval-only store
+          # under the key and Validate's built store was never kept.
+          save: false
 
       - name: Evaluate lane alias names
         run: nix eval --json .#lib.laneAliasParityNames > lane-alias-parity-nix-ai.json
