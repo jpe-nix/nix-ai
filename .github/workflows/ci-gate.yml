@@ -142,7 +142,11 @@ jobs:
           restore-prefixes-first-match: |
             nix-${{ runner.os }}-
           gc-max-store-size-linux: 6G
-          save: ${{ github.event_name != 'pull_request' }}
+          # Restore only. This key is the one the shared Nix Validate job saves,
+          # and a cache key can be written once. This eval-only job finishes
+          # minutes before Validate, so saving here stored an eval-only store
+          # under the key and Validate's built store was never kept.
+          save: false
 
       - name: Evaluate lane alias names
         run: nix eval --json .#lib.laneAliasParityNames > lane-alias-parity-nix-ai.json
@@ -157,7 +161,7 @@ jobs:
   # The reusable workflow's check job sets timeout-minutes: 5.
   lane-alias-parity:
     needs: lane-alias-names
-    uses: jpe-ansible/homelab-contracts/.github/workflows/alias-parity.yml@1110664a893f72ea336018bb21226db551ad7269 # v5.87.0
+    uses: jpe-ansible/homelab-contracts/.github/workflows/alias-parity.yml@v5
     with:
       names-artifact: lane-alias-names
       names-files: lane-alias-parity-nix-ai.json
