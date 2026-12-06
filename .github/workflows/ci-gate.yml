@@ -38,7 +38,7 @@ jobs:
       # actions: write must be granted here or the run fails at graph
       # validation (startup_failure).
       actions: write
-    uses: JacobPEvans/.github/.github/workflows/_ci-gate.yml@v1
+    uses: JacobPEvans/.github/.github/workflows/_ci-gate.yml@feat/nix-validate-changed-checks
     secrets:
       TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
     with:
@@ -103,7 +103,7 @@ jobs:
     name: Darwin Checks
     needs: changes
     if: ${{ github.event_name != 'pull_request' || github.base_ref == 'main' || needs.changes.outputs.nix == 'true' }}
-    uses: JacobPEvans/.github/.github/workflows/_nix-validate.yml@v1
+    uses: JacobPEvans/.github/.github/workflows/_nix-validate.yml@feat/nix-validate-changed-checks
     with:
       runner_label: macos-15
       all_systems: false
