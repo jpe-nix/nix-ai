@@ -38,12 +38,12 @@ let
     role:
     if role == "judge" then
       {
-        model = "openai/small";
+        model = "custom_openai/small";
         extra_body = noThinkingBody;
       }
     else
       {
-        model = "openai/${role}";
+        model = "custom_openai/${role}";
         extra_body = null;
       };
   roleHasRouterFallback =
@@ -68,7 +68,7 @@ in
       && small.litellm_params.api_base == "http://127.0.0.1:${toString small9b.servicePort}/v1"
       && (fallbackFor "small").small == [ "small-homelab" ]
       && (windowFallbackFor "small").small == [ "small-homelab" ]
-      && smallRouter.litellm_params.model == "openai/small"
+      && smallRouter.litellm_params.model == "custom_openai/small"
       && smallRouter.litellm_params.api_base == "os.environ/LLM_ROUTER_URL"
     then
       helpers.mkMarker "check-mlx-static-resident-router-fallback" "a stopped `small` resident falls back to the router under the same name, and an overflowing request goes there too"
@@ -91,7 +91,7 @@ in
       && (fallbackFor "small-no-thinking")."small-no-thinking" == [ "small-no-thinking-homelab" ]
       && (windowFallbackFor "small-no-thinking")."small-no-thinking" == [ "small-no-thinking-homelab" ]
       && smallNoThinkingRung != null
-      && smallNoThinkingRung.litellm_params.model == "openai/small"
+      && smallNoThinkingRung.litellm_params.model == "custom_openai/small"
       && smallNoThinkingRung.litellm_params.api_base == "os.environ/LLM_ROUTER_URL"
       && smallNoThinkingRung.litellm_params.extra_body == noThinkingBody
     then

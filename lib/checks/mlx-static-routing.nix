@@ -32,7 +32,7 @@ in
       && fast.litellm_params.model == judge.litellm_params.model
       && default.litellm_params.model == "custom_openai/${qwen.serverModelName}"
       && default.litellm_params.api_base == "http://127.0.0.1:${toString qwen.servicePort}/v1"
-      && medium.litellm_params.model == "openai/medium"
+      && medium.litellm_params.model == "custom_openai/medium"
       && medium.litellm_params.api_base == "os.environ/LLM_ROUTER_URL"
       &&
         (fallbackFor "medium").medium == [
