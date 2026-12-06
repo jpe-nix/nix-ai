@@ -55,7 +55,7 @@ constraint-dependencies = [
 # LiteLLM's upper bound excludes the security-fixed filelock release. Its
 # consumers here use the compatible FileLock and AsyncFileLock APIs.
 # renovate: datasource=pypi depName=filelock
-override-dependencies = ["filelock==4.2.4"]
+override-dependencies = ["filelock>=4.3.0"]
 # The 3-day global soak remains for other packages. NLTK needs a shorter
 # per-package soak to avoid selecting known-vulnerable versions.
 exclude-newer-package = { nltk = "2 days" }
