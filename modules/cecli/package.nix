@@ -102,7 +102,7 @@ let
   };
 
   # renovate: datasource=pypi depName=cecli-dev
-  version = "1.14.4";
+  version = "1.15.0";
 in
 python3Packages.buildPythonApplication {
   pname = "cecli";
@@ -115,7 +115,7 @@ python3Packages.buildPythonApplication {
   src = fetchPypi {
     pname = "cecli_dev";
     inherit version;
-    hash = "sha256-qjcIuht5sR0j2eblSbbMh0tg8yVEnzYAUHns7Ul7foQ=";
+    hash = "sha256-tVfriD6DhD5+PwTbQ+TvtYKYonD0jp7WYgaoXBbe9II=";
   };
 
   # nixpkgs-25.11 ships older versions of several deps than cecli's

@@ -91,13 +91,13 @@
     # informational only — package.nix has its own renovate-managed
     # version constant.
     # renovate: datasource=pypi depName=cecli-dev
-    cecli = "1.14.4";
+    cecli = "1.15.0";
 
     # Qwen Code — Alibaba's terminal coding agent. Brew-installed via
     # nix-darwin's homebrew.brews; this pin documents the expected
     # version so consumers can sanity-check what brew has.
     # renovate: datasource=github-releases depName=QwenLM/qwen-code
-    qwen-code = "0.29.1";
+    qwen-code = "0.29.3";
 
     # LangGraph platform CLI — brew-installed via nix-darwin homebrew.brews;
     # this pin documents the expected version so consumers can sanity-check
