@@ -70,7 +70,7 @@ in
       assertion = lib.all (
         r: !(isRouterRung r) || (r.router != "" && !(lib.hasInfix "/" r.router))
       ) rungs;
-      message = "litellm-local: an isolatedChains rung's `router` must be a plain GROUP name the shared router serves (no `/`, not empty), for the same reason as routerEntryModel: it renders as `openai/<value>` and forwards upstream.";
+      message = "litellm-local: an isolatedChains rung's `router` must be a plain GROUP name the shared router serves (no `/`, not empty), for the same reason as routerEntryModel: it renders as `custom_openai/<value>` and forwards upstream.";
     }
     {
       assertion = lib.all (r: (r.contextWindow or null) != null && r.contextWindow > 0) hostRungs;

@@ -26,7 +26,7 @@ let
     agentRoute != null
     &&
       agentRoute.litellm_params == {
-        model = "openai/agent-*";
+        model = "custom_openai/agent-*";
         api_base = "os.environ/LLM_ROUTER_URL";
         api_key = "os.environ/OPENAI_API_KEY";
         num_retries = 0;

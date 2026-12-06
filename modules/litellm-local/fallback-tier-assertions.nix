@@ -45,8 +45,8 @@
     # appears when something actually falls back — which is the worst moment
     # to discover the last rung cannot answer.
     # Null is not the only broken value. The rung renders as
-    # "openai/${routerEntryModel}", so "" yields a bare `openai/` and a value
-    # that already carries a provider yields `openai/openai/...` — both
+    # "custom_openai/${routerEntryModel}", so "" yields a bare provider and a
+    # value that already carries a provider yields a nested provider path — both
     # render cleanly and both 404 at runtime, which is the same
     # config-looks-right/rung-is-dead failure this option exists to end.
     # Requiring a plain group name also holds the rule that no provider is
@@ -58,10 +58,10 @@
       "litellm-local: programs.litellmLocal.routerEntryModel must be a "
       + "non-empty router GROUP name with no `/` once localModels is "
       + "non-empty (got ${builtins.toJSON routerEntryModel}). The terminal "
-      + "rung renders as `openai/<value>` and forwards it upstream: null or "
+      + "rung renders as `custom_openai/<value>` and forwards it upstream: null or "
       + "an empty value leaves the rung forwarding `${terminalName}`, which "
       + "the shared router does not serve, and a provider-prefixed value "
-      + "renders `openai/openai/...`. All three render cleanly and 404 at "
+      + "renders a nested provider path. All three render cleanly and 404 at "
       + "runtime. Name the router's own entry group — a group name, not a "
       + "provider or model id.";
   }
@@ -91,7 +91,7 @@
     message =
       "litellm-local: a rung's `router` must be a plain GROUP name the shared "
       + "router serves (no `/`, not empty) — the same rule as routerEntryModel, "
-      + "for the same reason: it renders as `openai/<value>` and forwards upstream.";
+      + "for the same reason: it renders as `custom_openai/<value>` and forwards upstream.";
   }
   {
     # THE DRY GUARD. This is the assertion that keeps the duplication from

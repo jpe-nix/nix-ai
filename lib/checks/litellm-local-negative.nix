@@ -15,10 +15,8 @@ let
   helpers = import ./helpers.nix { inherit pkgs; };
 
   # ---- empty model_list must fail as a check, not as a builtins error ------
-  # `lib.last` throws on an empty list. Without the guard in
-  # litellm-local-fallbacks.nix this evaluation raises
-  # `lists.last: list must not be empty!`, aborting the suite with a stack
-  # trace instead of the terminal-rung check's own message.
+  # With no model_list there is no terminal group. The fallback check must
+  # return false rather than throw while inspecting a missing entry.
   #
   # Read through the exported flag rather than `firstFallbackFailure`: that
   # helper returns the FIRST failing check, and an empty model_list already
@@ -80,7 +78,7 @@ in
   litellm-local-negative =
     assert
       emptyModelListIsFalseNotThrow
-      || throw "an empty model_list must make the terminal-rung check FALSE, not throw: restore the `renderedList == [ ]` guard around `lib.last` in lib/checks/litellm-local-fallbacks.nix";
+      || throw "an empty model_list must make the terminal-rung check FALSE, not throw: guard terminalNamesUpstreamGroup before reading terminal params in lib/checks/litellm-local-fallbacks.nix";
     assert
       everyBadRouterEntryRejected
       || throw "programs.litellmLocal.routerEntryModel must reject null, \"\" and a provider-prefixed value while localModels is non-empty; got evaluation results ${builtins.toJSON (map routerEntryEvaluates rejectedRouterEntries)}";

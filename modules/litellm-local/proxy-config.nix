@@ -55,7 +55,7 @@ let
   ++ lib.optional (aiStack.llmEndpoint == "router") {
     model_name = "agent-*";
     litellm_params = {
-      model = "openai/agent-*";
+      model = "custom_openai/agent-*";
       api_base = "os.environ/LLM_ROUTER_URL";
       api_key = "os.environ/OPENAI_API_KEY";
       num_retries = 0;

@@ -84,7 +84,7 @@ let
   qwenLocalEntry = lib.findFirst (d: d.model_name == "qwen-local") { } rendered.model_list;
   qwenLocalWindowDerived = (qwenLocalEntry.model_info.max_input_tokens or null) == 32768;
   qwenHomelabRouted = lib.any (
-    d: d.model_name == "qwen-homelab" && d.litellm_params.model == "openai/test-router-model"
+    d: d.model_name == "qwen-homelab" && d.litellm_params.model == "custom_openai/test-router-model"
   ) rendered.model_list;
   keyOf =
     name:
@@ -138,7 +138,7 @@ in
       || throw "qwen-local declares no contextWindow, so it must inherit programs.mlx.modelContextWindows; without it the chain cannot escape an overflow; got ${builtins.toJSON qwenLocalEntry}";
     assert
       qwenHomelabRouted
-      || throw "qwen-homelab must render as openai/test-router-model against the shared router, with no terminal rung appended";
+      || throw "qwen-homelab must render as custom_openai/test-router-model against the shared router, with no terminal rung appended";
     assert
       routerKeysRendered
       || throw "a router rung must authenticate with its apiKeyEnv variable (keyed-homelab: EXAMPLE_ROUTER_KEY) and default to OPENAI_API_KEY (qwen-homelab); got ${
