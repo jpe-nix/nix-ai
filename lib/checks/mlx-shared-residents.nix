@@ -1,4 +1,4 @@
-# Shared residents: four always-resident servers evaluate under the resident
+# Shared residents: five always-resident servers evaluate under the resident
 # cap, their serve commands carry the caps the catalog declares, and their
 # LiteLLM alias routes carry the audio mode.
 {
@@ -28,6 +28,10 @@ let
             class = "resident";
             roles = [ "ming-3.0-tts" ];
           };
+          stream-1-mini = {
+            class = "resident";
+            roles = [ "stream-1-mini" ];
+          };
         };
       };
       programs.litellmLocal.enable = true;
@@ -46,8 +50,11 @@ let
     mlxModelServerPkgs = {
       mlx-audio = pkgs.writeShellScriptBin "stub-mlx-audio-server" "";
       mlx-lm-pr = pkgs.writeShellScriptBin "stub-mlx-lm-pr-server" "";
+      llama-cpp = pkgs.writeShellScriptBin "stub-llama-server" "";
     };
   };
+  cleanup = "whisperstream/stream-1-mini";
+  cleanupAgent = hm.config.launchd.agents.mlx-static-resident-stream-1-mini.config.ProgramArguments;
   inkling = "mlx-community/Inkling-2-Mini-4bit";
   gemma = "mlx-community/gemma-4-12B-it-4bit";
   asr = "mlx-community/Qwen3-ASR-1.7B-8bit";
@@ -57,6 +64,7 @@ let
     gemma
     asr
     tts
+    cleanup
   ];
   routeFor =
     (import ./helpers.nix { inherit pkgs; }).routeFor
@@ -67,10 +75,21 @@ in
   mlx-shared-residents =
     assert
       allAssertionsHold
-      || throw "mlx shared residents: a module assertion failed under the four-resident cap";
+      || throw "mlx shared residents: a module assertion failed under the five-resident cap";
     assert
-      builtins.length (builtins.attrNames contracts) == 4
-      || throw "mlx shared residents: expected four static resident contracts";
+      builtins.length (builtins.attrNames contracts) == 5
+      || throw "mlx shared residents: expected five static resident contracts";
+    assert
+      builtins.match ".*stub-llama-server .*/snapshots/[0-9a-f]+/stream-1-mini-vocabulary-q4_k_m[.]gguf .*--parallel 2 --ctx-size 8192 --no-kv-unified.*" (
+        commands.mkModelCmd cleanup
+      ) != null
+      || throw "mlx shared residents: llama.cpp must load the pinned file with one 4096-token slot per request";
+    assert
+      builtins.elem "--preflight-model-id" cleanupAgent && builtins.elem "--cache-ram" cleanupAgent
+      || throw "mlx shared residents: the llama.cpp agent must name its model to the preflight and cap its prompt cache";
+    assert
+      (routeFor "stream-1-mini-homelab").litellm_params.model == "custom_openai/small"
+      || throw "mlx shared residents: the cleanup model must fall back to the router's small role";
     assert
       lib.all (m: contracts ? ${m}) models
       || throw "mlx shared residents: a shared resident has no static contract";

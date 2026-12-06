@@ -1078,17 +1078,18 @@
     "homelab-contracts": {
       "flake": false,
       "locked": {
-        "lastModified": 1796427573,
-        "narHash": "sha256-i8pqPFirT0iEH7B67Mo369xl5Fh/Z4ZG4zp0dH0RnuE=",
+        "lastModified": 1796495292,
+        "narHash": "sha256-9ovvxFHjMmLZWklH22rY1EAlTRakLBN5kA2wiJQIICs=",
         "owner": "jpe-ansible",
         "repo": "homelab-contracts",
-        "rev": "f6e4ebba06d57708a8ca05b9424b5e7ba1f7be45",
+        "rev": "1110664a893f72ea336018bb21226db551ad7269",
         "type": "github"
       },
       "original": {
         "owner": "jpe-ansible",
         "repo": "homelab-contracts",
-        "type": "github"
+        "type": "github",
+        "ref": "v5"
       }
     },
     "homelab-contracts_2": {
@@ -1134,17 +1135,18 @@
     "jacobpevans-cc-plugins": {
       "flake": false,
       "locked": {
-        "lastModified": 1796440051,
-        "narHash": "sha256-e+1BRJuOMIwz/KHXhK+MNMUiGwkj3SEX9Vj/6Rcpk5A=",
+        "lastModified": 1796553204,
+        "narHash": "sha256-xUPrBaLyMgkiVmoapTWfAmUQfTdDvEyzDtHJsVkQq/A=",
         "owner": "JacobPEvans-ai",
         "repo": "claude-code-plugins",
-        "rev": "084685522d8f03f785aa719daa1b06985d3399dc",
+        "rev": "850415f60d4ccb63ee9bc1199eb2c0f48a2aaef1",
         "type": "github"
       },
       "original": {
         "owner": "JacobPEvans-ai",
         "repo": "claude-code-plugins",
-        "type": "github"
+        "type": "github",
+        "ref": "v6"
       }
     },
     "karpathy-skills": {
@@ -1378,17 +1380,18 @@
         ]
       },
       "locked": {
-        "lastModified": 1796487946,
-        "narHash": "sha256-1ckdx++s0ehA16983HVSAifmu1E4LS6o+yyPlhT8/1E=",
+        "lastModified": 1796511672,
+        "narHash": "sha256-EJWL0ENMKqfNoEjXjDOQkXF/w4oHJeNgUTMz8qXVTKA=",
         "owner": "jpe-nix",
         "repo": "nix-agy",
-        "rev": "6a6ef81d4213f05eb2e198129d3e33d76b7a51ed",
+        "rev": "50708662a78515f4e96ca55248c91b90e073c985",
         "type": "github"
       },
       "original": {
         "owner": "jpe-nix",
         "repo": "nix-agy",
-        "type": "github"
+        "type": "github",
+        "ref": "v1"
       }
     },
     "nix-claude-code": {
@@ -1434,33 +1437,35 @@
         "visual-explainer-marketplace": "visual-explainer-marketplace"
       },
       "locked": {
-        "lastModified": 1796499811,
-        "narHash": "sha256-ISNuA42CSSMfKSb46KABAzlvZQ0Ir2jGWG2wRcQWWtE=",
+        "lastModified": 1796510892,
+        "narHash": "sha256-KxAKjBzBRcB+2QUOLGyh6vNghHoi46NuQml8AcMXlzc=",
         "owner": "jpe-nix",
         "repo": "nix-claude-code",
-        "rev": "e8a461c57359b9f4bb5be1fd60572b4d6642b097",
+        "rev": "6aa83c4448f09bfa6f04f26b6d7668444d8df5de",
         "type": "github"
       },
       "original": {
         "owner": "jpe-nix",
         "repo": "nix-claude-code",
-        "type": "github"
+        "type": "github",
+        "ref": "v2"
       }
     },
     "nix-claude-code-launcher-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1796445576,
-        "narHash": "sha256-hrmfjsTUa3Pe47GrKWcafZT3+AJU0E4ySNLP21kCdAk=",
+        "lastModified": 1796510892,
+        "narHash": "sha256-KxAKjBzBRcB+2QUOLGyh6vNghHoi46NuQml8AcMXlzc=",
         "owner": "jpe-nix",
         "repo": "nix-claude-code",
-        "rev": "f65b30931c9693679c5eeba99535e9f8e90a4bbe",
+        "rev": "6aa83c4448f09bfa6f04f26b6d7668444d8df5de",
         "type": "github"
       },
       "original": {
         "owner": "jpe-nix",
         "repo": "nix-claude-code",
-        "type": "github"
+        "type": "github",
+        "ref": "v2"
       }
     },
     "nix-codex": {

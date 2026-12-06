@@ -1,5 +1,18 @@
 # Changelog
 
+## [8.67.0](https://github.com/jpe-nix/nix-ai/compare/v8.66.0...v8.67.0) (2026-12-06)
+
+
+### Features
+
+* **mlx:** add a llama.cpp dictation cleanup resident ([#3330](https://github.com/jpe-nix/nix-ai/issues/3330)) ([871b974](https://github.com/jpe-nix/nix-ai/commit/871b9741f74a06756dc00129b3869a7739ca0696))
+
+
+### Bug Fixes
+
+* **deps:** drop stale Hugging Face holds and move to transformers 5.25.1 ([#3345](https://github.com/jpe-nix/nix-ai/issues/3345)) ([9ba9838](https://github.com/jpe-nix/nix-ai/commit/9ba9838c61195a5a2767e1f7f40740898f2a4206))
+* **deps:** upgrade filelock to 4.3.0 ([#3336](https://github.com/jpe-nix/nix-ai/issues/3336)) ([09d4f7f](https://github.com/jpe-nix/nix-ai/commit/09d4f7fc6aa1de938f31b8edfe1eaf97114c212b))
+
 ## [8.66.0](https://github.com/jpe-nix/nix-ai/compare/v8.65.0...v8.66.0) (2026-12-06)
 
 
