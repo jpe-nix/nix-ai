@@ -51,6 +51,7 @@ forAllSystems (
       mcp-server-time
       huggingface-mcp-server
       ;
+    mcp-remote = pkgs.callPackage ../modules/mcp/mcp-remote.nix { };
     inherit (vctCliPkgs) vct-cribl-cli vct-splunk-cli;
   }
   // nixpkgs.lib.optionalAttrs (system == "aarch64-darwin") {
