@@ -73,6 +73,10 @@ in
             touch $out
           '';
 
+      # Build mcp-remote from its current source and npm dependency hashes so
+      # a version bump without matching hashes fails CI.
+      mcp-remote-build = self.packages.${system}.mcp-remote;
+
       zcode-web-build = pkgs.runCommand "zcode-web-runtime-smoke" { } ''
         ${pkgs.python3}/bin/python ${../tests/zcode-web-smoke.py} \
           ${self.packages.${system}.zcode-web} $out ${(import ../vars/ai-stack.nix).zai.zcode.model}
@@ -210,6 +214,11 @@ in
     };
 }
 // (import ./darwin-checks.nix {
-  inherit nixpkgs home-manager src;
+  inherit
+    self
+    nixpkgs
+    home-manager
+    src
+    ;
   aiModule = self.homeManagerModules.default;
 })
