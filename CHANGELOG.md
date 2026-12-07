@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.68.4](https://github.com/jpe-nix/nix-ai/compare/v8.68.3...v8.68.4) (2026-12-07)
+
+
+### Bug Fixes
+
+* **vct-cli:** take the operator CLI sources from the consumer ([#3378](https://github.com/jpe-nix/nix-ai/issues/3378)) ([611167c](https://github.com/jpe-nix/nix-ai/commit/611167ca9e8646e8b0bb8a6175b2b586bfe249b0))
+
 ## [8.68.3](https://github.com/jpe-nix/nix-ai/compare/v8.68.2...v8.68.3) (2026-12-07)
 
 
