@@ -19,8 +19,8 @@ let
   # not evidence that the manual-only plan skill ran.
   planSkillGate = ''f="$(${pkgs.jq}/bin/jq -r .transcript_path)"; ${pkgs.jq}/bin/jq -e -s 'any(.[]; .type == "user" and (((.message.content // "") | if type == "string" then . elif type == "array" then map(select(.type == "text") | .text // "") | join("\n") else "" end) | test("<command-name>/agentops:plan<|skip agentops:plan|/agentops:plan skip")))' "$f" >/dev/null || { echo "Plan gate: ask the operator to type /agentops:plan, or to type 'skip agentops:plan' to waive it for this plan." >&2; exit 2; }'';
 
-  guard = pkgs.writeShellApplication {
-    name = "worktree-add-guard";
+  guardPolicy = pkgs.writeShellApplication {
+    name = "worktree-add-guard-policy";
     # gnused/gnugrep: the script's `sed -E 's/…/\n/g'` needs a GNU sed (BSD
     # sed inserts a literal `n`, not a newline) and its `\b` word boundaries
     # need GNU grep. Codex's own PATH when it invokes this hook is
@@ -33,6 +33,14 @@ let
       pkgs.gnugrep
     ];
     text = builtins.readFile ./worktree-add-guard.sh;
+  };
+
+  # The registered hook: the policy under an 8-second limit, below the
+  # harnesses' 10-second hook timeout; a hung or failing policy denies.
+  guard = import ./fail-closed.nix {
+    inherit pkgs;
+    name = "worktree-add-guard";
+    policy = "${guardPolicy}/bin/worktree-add-guard-policy";
   };
 
   codexQuota = pkgs.writeShellApplication {
@@ -75,10 +83,9 @@ in
     # and judge call it to decide whether Codex answers.
     { home.packages = [ codexQuota ]; }
 
-    # Same Bash matcher and timeout as the Codex registration below, so a hung
-    # guard costs one Bash call 10 seconds, not the 600-second default. A
-    # timed-out guard renders no decision: Claude Code sends the call through
-    # its normal permission flow (fail-open), per its hooks reference.
+    # Same Bash matcher and timeout as the Codex registration below. The
+    # wrapper's own 8-second limit fires first and denies, so a hung guard
+    # blocks one Bash call for at most 8 seconds instead of letting it through.
     (lib.mkIf (config.programs.claude.enable && cfg.worktreeAddGuard.enable) {
       programs.claude.hooks.events.PreToolUse = [
         {
