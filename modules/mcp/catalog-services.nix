@@ -74,6 +74,9 @@
   # through shared MCP configuration. The launchPrefix supplies the
   # token to this child only; never export it into the harness environment.
   # YOUTRACK_MCP_URL (servers.youtrack.env) is the full /mcp endpoint, set privately.
+  # The header stays an unexpanded ${YOUTRACK_TOKEN} placeholder: mcp-remote
+  # substitutes it from its own environment, so the process list never shows
+  # the token.
   # ================================================================
   youtrack = codexMcp {
     command = "sh";
@@ -81,7 +84,7 @@
       "-c"
       ''exec ${
         pkgs.lib.getExe (import ./mcp-remote.nix { inherit pkgs; })
-      } "$YOUTRACK_MCP_URL" --header "Authorization:Bearer $YOUTRACK_TOKEN"''
+      } "$YOUTRACK_MCP_URL" --header "Authorization:Bearer \''${YOUTRACK_TOKEN}"''
     ];
     # The URL is not secret: the host sets servers.youtrack.env.YOUTRACK_MCP_URL.
     env_vars = [ "YOUTRACK_TOKEN" ];
