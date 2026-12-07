@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "splunk-cli-fixture"
+version = "0.0.0"
+description = "Fixture operator CLI for the vct-cli checks"
+dependencies = []
+
+[project.scripts]
+splunk = "splunk_cli.__main__:main"
