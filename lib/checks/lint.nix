@@ -151,6 +151,31 @@
     ];
   } "${pkgs.bash}/bin/bash ${./scripts/worktree-add-guard-test.sh}";
 
+  # The fail-closed hook wrapper denies when its policy hangs past the limit or
+  # exits non-zero, and passes an allow (empty output) through unchanged.
+  hook-fail-closed =
+    let
+      wrap =
+        name: body:
+        import ../../modules/agent-hooks/fail-closed.nix {
+          inherit pkgs name;
+          limitSeconds = 1;
+          policy = "${pkgs.writeShellScript "${name}-policy" body}";
+        };
+      hangs = wrap "hangs" "sleep 30";
+      fails = wrap "fails" "exit 3";
+      allows = wrap "allows" "cat >/dev/null";
+    in
+    pkgs.runCommand "check-hook-fail-closed" { nativeBuildInputs = [ pkgs.jq ]; } ''
+      for w in ${hangs}/bin/hangs ${fails}/bin/fails; do
+        d=$(echo '{}' | $w | jq -r .hookSpecificOutput.permissionDecision)
+        [ "$d" = deny ] || { echo "FAIL: $w gave '$d', expected deny" >&2; exit 1; }
+      done
+      a=$(echo '{}' | ${allows}/bin/allows)
+      [ -z "$a" ] || { echo "FAIL: allow produced output: $a" >&2; exit 1; }
+      touch $out
+    '';
+
   # Checks the quota probe rejects an unusable CLI and preserves quota decisions.
   codex-quota = pkgs.runCommand "check-codex-quota" {
     SRC = src;
