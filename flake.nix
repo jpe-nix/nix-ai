@@ -99,6 +99,7 @@
       # The module source follows its floating major tag.
       url = "github:jpe-nix/nix-claude-code?ref=v2";
       inputs = {
+        pins.follows = "pins";
         nixpkgs.follows = "nixpkgs";
         home-manager.follows = "home-manager";
         claude-code-plugins.follows = "claude-code-plugins";
@@ -292,14 +293,6 @@
       flake = false;
     };
 
-    vct-cribl-cli = {
-      url = "github:VisiCore/vct-cribl-cli/main";
-      flake = false;
-    };
-    vct-splunk-cli = {
-      url = "github:VisiCore/vct-splunk-cli/main";
-      flake = false;
-    };
     gh-stack = {
       url = "github:github/gh-stack";
       flake = false;

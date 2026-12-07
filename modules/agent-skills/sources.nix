@@ -230,11 +230,6 @@
     skills = [ "goal-prompt" ];
     claude = [ ];
   };
-  vct-cribl-pack-validator-skills = {
-    input = "vct-cribl-pack-validator-skills";
-    skills = "all";
-    claude = [ ];
-  };
   vercel-skills = {
     input = "find-skills-src";
     skills = "all";
