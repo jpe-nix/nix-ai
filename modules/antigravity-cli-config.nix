@@ -82,6 +82,9 @@ let
     ) config.home.file
   );
 
+  # The rule lets a headless worker read any file under the git workspace root.
+  workspacePermissions = [ "read_file(${gitDir})" ];
+
   commandRules =
     commands: map (command: "command(${command})") (formatters.utils.flattenCommands commands);
 
@@ -203,7 +206,10 @@ let
 
   trustedWorkspaces = lib.unique (defaultTrustedWorkspaces ++ cfg.trustedFolders);
   allowRules = lib.unique (
-    commandRules permissions.allow ++ fastSubagentPermissions ++ instructionPermissions
+    commandRules permissions.allow
+    ++ fastSubagentPermissions
+    ++ instructionPermissions
+    ++ workspacePermissions
   );
   askRules = lib.unique (commandRules permissions.ask);
   denyRules = lib.unique (commandRules permissions.deny);
