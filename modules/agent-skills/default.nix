@@ -123,6 +123,9 @@ in
   ];
 
   config = {
+    # Use the maintained Vercel CLI from the consumer's pinned nixpkgs.
+    home.packages = [ pkgs.skills ];
+
     assertions = [
       {
         assertion = invalidNamedSkills == [ ];
