@@ -152,6 +152,12 @@ in
       && cfg.servers.youtrack.env_vars == [ "YOUTRACK_TOKEN" ]
       || throw "YouTrack must ship disabled with child-scoped URL and token injection";
     assert
+      pkgs.lib.hasInfix "Authorization:Bearer \\\${YOUTRACK_TOKEN}" (
+        pkgs.lib.last cfg.servers.youtrack.args
+      )
+      && !(pkgs.lib.hasInfix "$YOUTRACK_TOKEN" (pkgs.lib.last cfg.servers.youtrack.args))
+      || throw "YouTrack must pass its token as an unexpanded mcp-remote placeholder, never in argv";
+    assert
       launched.youtrack.command == "/test/injector"
       &&
         launched.youtrack.args == cfg.servers.youtrack.env_vars
