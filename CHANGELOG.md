@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.68.3](https://github.com/jpe-nix/nix-ai/compare/v8.68.2...v8.68.3) (2026-12-07)
+
+
+### Bug Fixes
+
+* **mcp:** match mcp-remote 0.17.3 to its hashes ([#3373](https://github.com/jpe-nix/nix-ai/issues/3373)) ([5582924](https://github.com/jpe-nix/nix-ai/commit/55829240fb8fe9339010ab45116040ff45a53566))
+
 ## [8.68.2](https://github.com/jpe-nix/nix-ai/compare/v8.68.1...v8.68.2) (2026-12-07)
 
 
