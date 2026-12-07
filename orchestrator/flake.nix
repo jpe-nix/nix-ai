@@ -1,18 +1,15 @@
 {
   description = "Orchestrator development shell";
 
-  inputs.nix-devenv.url = "github:dryvist/nix-devenv?ref=v0";
+  inputs.nix-devenv.url = "github:jpe-nix/nix-devenv?ref=v0";
+  inputs.orchestrator-shell = {
+    url = "github:jpe-nix/nix-devenv?ref=v0&dir=shells/orchestrator";
+    inputs.nixpkgs.follows = "nix-devenv/nixpkgs";
+  };
 
   outputs =
-    { nix-devenv, ... }:
-    let
-      shell = builtins.getFlake (
-        "git+https://github.com/dryvist/nix-devenv?ref=v0&rev="
-        + nix-devenv.rev
-        + "&dir=shells/orchestrator"
-      );
-    in
+    { orchestrator-shell, ... }:
     {
-      inherit (shell) devShells;
+      inherit (orchestrator-shell) devShells;
     };
 }
