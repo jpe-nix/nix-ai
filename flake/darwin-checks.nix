@@ -1,6 +1,7 @@
 # Focused macOS module checks for native agent launchers.
 # Kept separately so the full x86_64-linux regression suite remains Linux-only.
 {
+  self,
   nixpkgs,
   home-manager,
   aiModule,
@@ -115,5 +116,6 @@ in
     // {
       inherit (mlxOmlxRuntimeChecks) mlx-omlx-runtime;
       inherit (antigravityCliChecks) antigravity-cli-model-policy-launcher;
+      mcp-remote-build = self.packages.${system}.mcp-remote;
     };
 }
