@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.69.0](https://github.com/jpe-nix/nix-ai/compare/v8.68.5...v8.69.0) (2026-12-07)
+
+
+### Features
+
+* **mlx:** add a per-model catalog memory guard ([#3383](https://github.com/jpe-nix/nix-ai/issues/3383)) ([3ef79b4](https://github.com/jpe-nix/nix-ai/commit/3ef79b461f883863ec76b04dd481c6b1b4e43e41))
+
 ## [8.68.5](https://github.com/jpe-nix/nix-ai/compare/v8.68.4...v8.68.5) (2026-12-07)
 
 
