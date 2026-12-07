@@ -1,5 +1,14 @@
 # Changelog
 
+## [8.68.1](https://github.com/jpe-nix/nix-ai/compare/v8.68.0...v8.68.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **antigravity-cli:** allow reading files under the git workspace root ([#3364](https://github.com/jpe-nix/nix-ai/issues/3364)) ([dd14428](https://github.com/jpe-nix/nix-ai/commit/dd144285e6dadf0ddcff06401b7e1e4eb015596e))
+* **ci:** scope agy policy check to its launcher ([#3362](https://github.com/jpe-nix/nix-ai/issues/3362)) ([08808f3](https://github.com/jpe-nix/nix-ai/commit/08808f377d6a17ff4c0e343ec0417f78a633d291))
+* use floating nix-devenv shell inputs in subflakes ([#3361](https://github.com/jpe-nix/nix-ai/issues/3361)) ([7ad26d2](https://github.com/jpe-nix/nix-ai/commit/7ad26d2cda52c6e388c0b5ef12e3e1546c454591))
+
 ## [8.68.0](https://github.com/jpe-nix/nix-ai/compare/v8.67.1...v8.68.0) (2026-12-06)
 
 
