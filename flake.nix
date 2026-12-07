@@ -11,11 +11,10 @@
   };
 
   inputs = {
-    # Both are channel branches = the intended major-version pins. Renovate
-    # cannot bump either — a branch ref never changes, so there is nothing to
-    # diff. deps-flake-lock.yml relocks weekly, moving both together.
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
-    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    # Shared channel roots and release choices live in the pins flake.
+    pins.url = "github:jpe-nix/jpe-nix-inputs-pins?ref=v0";
+    nixpkgs.follows = "pins/nixpkgs";
+    nixpkgs-unstable.follows = "pins/nixpkgs-unstable";
     # Nix packages for AI coding agent CLIs (claude-code, codex, antigravity-cli,
     # copilot-cli, herdr, ...), rebuilt daily by numtide CI for x86_64-linux,
     # aarch64-linux and aarch64-darwin. This is what lets the stack run anywhere
@@ -24,7 +23,8 @@
     #
     # Deliberately does NOT set `inputs.nixpkgs.follows`, unlike every other
     # input here. It pins its own nixpkgs-unstable and cache.numtide.com is keyed
-    # to that pin — forcing 26.05 both breaks builds and loses every cache hit.
+    # to that pin — forcing the stable nixpkgs pin both breaks builds and loses
+    # every cache hit.
     llm-agents.url = "github:numtide/llm-agents.nix";
     nix-herdr = {
       # Follows the floating major tag; flake.lock holds the exact revision.
@@ -34,10 +34,7 @@
       inputs.home-manager.follows = "home-manager";
     };
 
-    home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    home-manager.follows = "pins/home-manager";
 
     ai-llm-prompts = {
       url = "github:jpe-ai-agents/ai-llm-prompts?ref=v1";

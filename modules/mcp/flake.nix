@@ -2,7 +2,8 @@
   description = "MCP runtime + server definitions for AI CLI tools (sub-flake of nix-ai)";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
+    pins.url = "github:jpe-nix/jpe-nix-inputs-pins?ref=v0";
+    nixpkgs.follows = "pins/nixpkgs";
   };
 
   outputs =
