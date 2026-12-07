@@ -19,6 +19,14 @@ rules:
       policies:
         dryvist/*: ref-pin
         JacobPEvans/*: ref-pin
+        JacobPEvans-ai/*: ref-pin
+        jpe-nix/*: ref-pin
+        jpe-private/*: ref-pin
+        jpe-ansible/*: ref-pin
+        jpe-cribl/*: ref-pin
+        jpe-splunk/*: ref-pin
+        vct-cribl/*: ref-pin
+        jpe-claude/*: ref-pin
 
 # IGNORED: These workflows use reusable workflows from JacobPEvans/.github-ai that require
   # secrets for authentication (API keys, tokens). secrets: inherit is intentional

@@ -50,6 +50,10 @@ let
     inherit pkgs;
     inherit (fixtures) hmConfigSmallRole hmConfigDupRole;
   };
+  antigravityCliChecks = import (src + "/lib/checks/antigravity-cli.nix") {
+    inherit pkgs;
+    inherit (fixtures) hmConfig mkHmConfig;
+  };
 in
 {
   ${system} =
@@ -110,5 +114,6 @@ in
     // mlxCatalogRoleChecks
     // {
       inherit (mlxOmlxRuntimeChecks) mlx-omlx-runtime;
+      inherit (antigravityCliChecks) antigravity-cli-model-policy-launcher;
     };
 }

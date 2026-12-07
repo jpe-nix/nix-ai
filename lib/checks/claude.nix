@@ -54,6 +54,7 @@ in
         "model"
         "outputStyle"
         "plugins"
+        "remoteControl"
         "remoteControlAtStartup"
         "rules"
         "settings"
@@ -205,6 +206,16 @@ in
       {
         name = "remoteControlAtStartup";
         actual = cfg.remoteControlAtStartup;
+        expected = true;
+      }
+      {
+        name = "remoteControl.service is enabled on Darwin only";
+        actual = cfg.remoteControl.service.enable;
+        expected = cfg.enable && pkgs.stdenv.hostPlatform.isDarwin;
+      }
+      {
+        name = "remoteControl.service.workingDirectory follows userConfig.paths.git";
+        actual = cfg.remoteControl.service.workingDirectory == hmConfig.config.userConfig.paths.git;
         expected = true;
       }
       {

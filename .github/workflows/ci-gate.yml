@@ -16,9 +16,13 @@ on:
   push:
     branches: [develop]
 
+# A new commit on a pull request cancels its older run. A develop push run is
+# never cancelled: it is the only run that saves the Nix store cache, and
+# merges land faster than it finishes. GitHub keeps one push run going and only
+# the newest one waiting, so a burst of merges still costs two runs.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -123,7 +127,7 @@ jobs:
           persist-credentials: false
 
       - name: Install Nix
-        uses: DeterminateSystems/determinate-nix-action@4b040423529d49b1a19ba918742e0aa9aa95031a # v3.24.3
+        uses: DeterminateSystems/determinate-nix-action@d807decd753207f0fad037e6bef17ded35c92b04 # v3.24.5
         with:
           extra-conf: |
             max-jobs = auto

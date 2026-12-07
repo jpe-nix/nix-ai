@@ -30,10 +30,9 @@ in
         "oauth_creds.json"
         "antigravity-oauth-token"
       ];
-      # Per-machine configuration. --no-links skips a store symlink, such as the
-      # Claude settings.json. It does not protect a regular file, so without
-      # these patterns whichever host rebuilt most recently would overwrite the
-      # peer's copy.
+      # Rendered as regular files by home-manager (activation merges, not
+      # store symlinks), so --no-links does not protect them: whichever host
+      # rebuilt most recently would otherwise overwrite the peer's copy.
       renderedConfig = [
         "/settings.json"
         "/settings.local.json"

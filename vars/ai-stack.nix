@@ -23,6 +23,14 @@
 #     docs/architecture/per-agent-flakes.md) when the schema changes,
 #     so the JSON shape stays self-explanatory.
 {
+  # Model and effort allowed by the Antigravity launcher policy. Keep this
+  # data in the runtime registry so the wrapper and its regression check share
+  # the same approved values.
+  agentDefaults.agy = {
+    model = "gemini-4-hydrogen-medium";
+    effort = "medium";
+  };
+
   # Endpoint values resolve from module options: `mlx_local` follows
   # services.aiStack.localRouterUrl, and `router` is injected from the
   # consumer's services.aiStack.llmRouterEndpoint. This data file carries no
@@ -91,13 +99,13 @@
     # informational only — package.nix has its own renovate-managed
     # version constant.
     # renovate: datasource=pypi depName=cecli-dev
-    cecli = "1.14.4";
+    cecli = "1.15.0";
 
     # Qwen Code — Alibaba's terminal coding agent. Brew-installed via
     # nix-darwin's homebrew.brews; this pin documents the expected
     # version so consumers can sanity-check what brew has.
     # renovate: datasource=github-releases depName=QwenLM/qwen-code
-    qwen-code = "0.29.1";
+    qwen-code = "0.29.3";
 
     # LangGraph platform CLI — brew-installed via nix-darwin homebrew.brews;
     # this pin documents the expected version so consumers can sanity-check

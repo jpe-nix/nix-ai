@@ -1,5 +1,19 @@
 # Changelog
 
+## [8.68.0](https://github.com/jpe-nix/nix-ai/compare/v8.67.1...v8.68.0) (2026-12-06)
+
+
+### Features
+
+* keep Claude Remote Control running on Darwin ([#3352](https://github.com/jpe-nix/nix-ai/issues/3352)) ([aa88b0a](https://github.com/jpe-nix/nix-ai/commit/aa88b0a7ea8aba3c1c69000b8c0d00b50cc0e510))
+
+
+### Bug Fixes
+
+* **antigravity-cli:** default agy to Hydrogen medium and refuse Claude models ([#3323](https://github.com/jpe-nix/nix-ai/issues/3323)) ([921e1f4](https://github.com/jpe-nix/nix-ai/commit/921e1f497ed0e7ac2ed3a425e5be3c3fabc1a621))
+* **claude:** merge into a writable settings.json again ([#3357](https://github.com/jpe-nix/nix-ai/issues/3357)) ([bd65148](https://github.com/jpe-nix/nix-ai/commit/bd651480ea42e95b4dfe1366b1c15da812e0d6ff))
+* **orca:** update the macOS dmg hash ([#3355](https://github.com/jpe-nix/nix-ai/issues/3355)) ([b839362](https://github.com/jpe-nix/nix-ai/commit/b839362aebe6b962434474d6a80d801fc9070c64))
+
 ## [8.67.1](https://github.com/jpe-nix/nix-ai/compare/v8.67.0...v8.67.1) (2026-12-06)
 
 
