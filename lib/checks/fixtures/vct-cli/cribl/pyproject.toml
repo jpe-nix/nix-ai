@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cribl-cli-fixture"
+version = "0.0.0"
+description = "Fixture operator CLI for the vct-cli checks"
+dependencies = []
+
+[project.scripts]
+cribl = "cribl_cli.__main__:main"

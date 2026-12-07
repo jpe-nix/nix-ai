@@ -19,8 +19,8 @@ let
   # not evidence that the manual-only plan skill ran.
   planSkillGate = ''f="$(${pkgs.jq}/bin/jq -r .transcript_path)"; ${pkgs.jq}/bin/jq -e -s 'any(.[]; .type == "user" and (((.message.content // "") | if type == "string" then . elif type == "array" then map(select(.type == "text") | .text // "") | join("\n") else "" end) | test("<command-name>/agentops:plan<|skip agentops:plan|/agentops:plan skip")))' "$f" >/dev/null || { echo "Plan gate: ask the operator to type /agentops:plan, or to type 'skip agentops:plan' to waive it for this plan." >&2; exit 2; }'';
 
-  guard = pkgs.writeShellApplication {
-    name = "worktree-add-guard";
+  guardPolicy = pkgs.writeShellApplication {
+    name = "worktree-add-guard-policy";
     # gnused/gnugrep: the script's `sed -E 's/…/\n/g'` needs a GNU sed (BSD
     # sed inserts a literal `n`, not a newline) and its `\b` word boundaries
     # need GNU grep. Codex's own PATH when it invokes this hook is
@@ -35,6 +35,14 @@ let
     text = builtins.readFile ./worktree-add-guard.sh;
   };
 
+  # The registered hook: the policy under an 8-second limit, below the
+  # harnesses' 10-second hook timeout; a hung or failing policy denies.
+  guard = import ./fail-closed.nix {
+    inherit pkgs;
+    name = "worktree-add-guard";
+    policy = "${guardPolicy}/bin/worktree-add-guard-policy";
+  };
+
   codexQuota = pkgs.writeShellApplication {
     name = "codex-quota";
     runtimeInputs = [
@@ -46,12 +54,6 @@ let
     text = builtins.readFile ./codex-quota.sh;
   };
 
-  # One Claude PreToolUse slot carries every policy: each script exits early
-  # for tools it does not own, and the first deny wins.
-  claudePreToolUse = lib.concatStringsSep "\n" (
-    [ ''input="$(cat)"'' ]
-    ++ lib.optional cfg.worktreeAddGuard.enable ''printf '%s' "$input" | ${guard}/bin/worktree-add-guard "$@"''
-  );
 in
 {
   options.programs.agentHooks.worktreeAddGuard.enable = lib.mkOption {
@@ -81,17 +83,22 @@ in
     # and judge call it to decide whether Codex answers.
     { home.packages = [ codexQuota ]; }
 
-    # `programs.claude.hooks.preToolUse` only materializes a script file when
-    # its value satisfies `builtins.isPath` (see nix-claude-code's
-    # modules/hooks.nix); a package output interpolated to a string does not,
-    # so the slot takes inline `lines` text instead — a wrapper that pipes the
-    # tool call through each built policy. Shares this slot with
-    # nix-claude-code's own `blockKeychainSecretReads`/
-    # `blockExternalSubagentsInPrivateWorkspace` toggles: enabling either of
-    # those alongside this fails the build (two writers to one option) rather
-    # than silently dropping a guard — neither is set in this repo today.
+    # Same Bash matcher and timeout as the Codex registration below. The
+    # wrapper's own 8-second limit fires first and denies, so a hung guard
+    # blocks one Bash call for at most 8 seconds instead of letting it through.
     (lib.mkIf (config.programs.claude.enable && cfg.worktreeAddGuard.enable) {
-      programs.claude.hooks.preToolUse = lib.mkDefault claudePreToolUse;
+      programs.claude.hooks.events.PreToolUse = [
+        {
+          matcher = "Bash";
+          hooks = [
+            {
+              type = "command";
+              command = "${guard}/bin/worktree-add-guard";
+              timeout = 10;
+            }
+          ];
+        }
+      ];
     })
 
     (lib.mkIf (config.programs.claude.enable && cfg.planSkillGate.enable) {

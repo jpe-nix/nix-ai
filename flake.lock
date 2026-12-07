@@ -1454,16 +1454,18 @@
         ],
         "obsidian-skills": "obsidian-skills",
         "openai-codex": "openai-codex",
+        "pins": [
+          "pins"
+        ],
         "superpowers-marketplace": "superpowers-marketplace",
-        "vct-cribl-pack-validator-skills": "vct-cribl-pack-validator-skills",
         "visual-explainer-marketplace": "visual-explainer-marketplace"
       },
       "locked": {
-        "lastModified": 1796583337,
-        "narHash": "sha256-FBgsCF/qmuw0FSDb7DbikFcpYli43BS2ULFdBcEq0Hs=",
+        "lastModified": 1796656619,
+        "narHash": "sha256-ilMNMp7Ca3qRXfwKrG5wwsk6MX24A563I2IUmZTcQiM=",
         "owner": "jpe-nix",
         "repo": "nix-claude-code",
-        "rev": "403961754b7a07b30b8d3b19307eb1d012b84bc2",
+        "rev": "f18002f4b4b3593558dfdf66f9c94ea513bf9a28",
         "type": "github"
       },
       "original": {
@@ -1866,9 +1868,7 @@
         "sheprd-skills": "sheprd-skills",
         "sre-skills": "sre-skills",
         "token-meter-src": "token-meter-src",
-        "trailofbits-skills": "trailofbits-skills",
-        "vct-cribl-cli": "vct-cribl-cli",
-        "vct-splunk-cli": "vct-splunk-cli"
+        "trailofbits-skills": "trailofbits-skills"
       }
     },
     "rust-overlay": {
@@ -2130,56 +2130,6 @@
       "original": {
         "owner": "numtide",
         "repo": "treefmt-nix",
-        "type": "github"
-      }
-    },
-    "vct-cribl-cli": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1794971159,
-        "narHash": "sha256-SwzXwaxYR3uU/MYL4QoYGk9dN0iSl5JI+ejY5nT+qgs=",
-        "owner": "VisiCore",
-        "repo": "vct-cribl-cli",
-        "rev": "a0c12afb0d8bba59754d5b578ddccb3630a625b6",
-        "type": "github"
-      },
-      "original": {
-        "owner": "VisiCore",
-        "ref": "main",
-        "repo": "vct-cribl-cli",
-        "type": "github"
-      }
-    },
-    "vct-cribl-pack-validator-skills": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1792016467,
-        "narHash": "sha256-MK7p50AjsQOf+g9e1zOuaP9Qf7icTnvM9nczqEHXxiE=",
-        "owner": "VisiCore",
-        "repo": "vct-cribl-pack-validator",
-        "rev": "f6b905fdace951e559a9bd3f494de77c521b41ad",
-        "type": "github"
-      },
-      "original": {
-        "owner": "VisiCore",
-        "repo": "vct-cribl-pack-validator",
-        "type": "github"
-      }
-    },
-    "vct-splunk-cli": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1792840060,
-        "narHash": "sha256-cX9YjlrwQXmRSgvD4OeHpKnbbXUt3EnhXsLHZYdznpQ=",
-        "owner": "VisiCore",
-        "repo": "vct-splunk-cli",
-        "rev": "a2f4a5ccf279f82cfaa089b0f98f2c1e3deee592",
-        "type": "github"
-      },
-      "original": {
-        "owner": "VisiCore",
-        "ref": "main",
-        "repo": "vct-splunk-cli",
         "type": "github"
       }
     },
