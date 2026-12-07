@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.68.5](https://github.com/jpe-nix/nix-ai/compare/v8.68.4...v8.68.5) (2026-12-07)
+
+
+### Bug Fixes
+
+* **agent-hooks:** bound the worktree guard and deny when it hangs ([#3377](https://github.com/jpe-nix/nix-ai/issues/3377)) ([562b328](https://github.com/jpe-nix/nix-ai/commit/562b328fc3e59d54b629e05469c87b55fdc77a55))
+
 ## [8.68.4](https://github.com/jpe-nix/nix-ai/compare/v8.68.3...v8.68.4) (2026-12-07)
 
 
