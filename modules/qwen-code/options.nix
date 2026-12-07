@@ -37,8 +37,9 @@ in
       description = ''
         Install source. nixpkgs is the default because it is the only one of
         the three with a cache hit on every consumer. llm-agents.nix carries a
-        much newer qwen-code (0.23.0 against 26.05's 0.16.0) and is selectable
-        for a host that wants it, but it is NOT the default: nix-darwin has no
+        much newer qwen-code (0.23.0 against the pinned release's 0.16.0) and is
+        selectable for a host that wants it, but it is NOT the default:
+        nix-darwin has no
         numtide substituter, so choosing it there builds qwen-code from source,
         and that build exhausts the JS heap on a CI runner (`tsc --build`,
         "Ineffective mark-compacts near heap limit"). qwen-code does not need

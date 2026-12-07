@@ -34,7 +34,7 @@ the stack could not leave one machine.
 | Claude Code | `programs.claude.install`: native installer on darwin, `llm-agents.nix` on Linux |
 | Codex, `agy`, Copilot CLI, OpenCode | `llm-agents.nix` |
 | herdr on Home Manager | `nix-herdr` |
-| qwen-code, Cursor | nixpkgs 26.05 |
+| qwen-code, Cursor | pinned release |
 | Claude Desktop, Codex app, ChatGPT, Antigravity, Antigravity IDE | homebrew |
 
 Claude Code is the one split in that table. nix-claude-code's
@@ -51,7 +51,8 @@ Two rules that will bite otherwise:
 
 - **It deliberately does not `follows` nixpkgs**, unlike every other input.
   It pins its own `nixpkgs-unstable` and the numtide cache is keyed to that
-  pin; forcing 26.05 breaks builds *and* loses every cache hit.
+  pin; forcing the stable nixpkgs pin breaks builds *and* loses every cache
+  hit.
 - **`lib/homebrew.nix` is GUI apps only.** No CLI casks.
 
 ### Known cost: macOS TCC

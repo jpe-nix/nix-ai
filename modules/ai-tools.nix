@@ -56,7 +56,7 @@
 # ADDING NEW NIXPKGS PACKAGES
 # ============================================================================
 #
-# Packages are sourced from stable nixpkgs (25.11). To add a new one:
+# Packages are sourced from the stable nixpkgs pin. To add a new one:
 #   1. Verify availability: nix search nixpkgs <package>
 #   2. Add to packages list below
 
