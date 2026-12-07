@@ -50,6 +50,11 @@ jobs:
       nix_validate: true
       profile: nix
       nix_validate_runner_label: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (vars.CI_RUNNER_LABEL || 'ubuntu-24.04') || 'ubuntu-latest' }}
+      # A push run checks every flake output cold (14-16 min on Linux) and is
+      # the only run that saves the Nix store cache. The org default cap of 15
+      # minutes kills it just before the save, so no PR ever restores a cache.
+      # PR runs keep the shared workflow's own PR cap.
+      nix_validate_timeout_minutes: 30
       # PRs run the Linux-scoped checks; only main runs the cross-system suite.
       all_systems: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
       nix_skip_deps_only: true
