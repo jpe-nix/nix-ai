@@ -1,13 +1,9 @@
-# VisiCore operator CLIs, built from their upstream `main` checkouts.
+# Operator CLIs, built from their supplied source trees.
 #
-# Every field (name, version, entry point, runtime deps, build backend) is read
-# out of each repo's own pyproject.toml. A flake.lock bump that moves `main`
-# forward therefore carries upstream metadata changes with it, instead of
-# building against a copy pinned here that silently goes stale.
+# Package metadata (name, version, entry point, runtime dependencies, and build
+# backend) comes from each supplied source tree's own pyproject.toml.
 {
   pkgs,
-  vct-cribl-cli,
-  vct-splunk-cli,
 }:
 
 let
@@ -49,6 +45,5 @@ let
     };
 in
 {
-  vct-cribl-cli = mkCli vct-cribl-cli;
-  vct-splunk-cli = mkCli vct-splunk-cli;
+  inherit mkCli;
 }

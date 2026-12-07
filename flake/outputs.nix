@@ -14,8 +14,6 @@ inputs@{
   nix-claude-code-launcher-src,
   nix-codex-launcher-src,
   fabric-src,
-  vct-cribl-cli,
-  vct-splunk-cli,
   herdr-remote-src,
   herdr-hail-src,
   token-meter-src,
@@ -94,8 +92,6 @@ in
       llm-agents
       nix-herdr
       herdr-hail-src
-      vct-cribl-cli
-      vct-splunk-cli
       token-meter-src
       homelab-contracts
       nix-agent-sandbox-src
@@ -147,8 +143,6 @@ in
       nixpkgs
       forAllSystems
       fabric-src
-      vct-cribl-cli
-      vct-splunk-cli
       ;
     inherit (self) nixosConfigurations;
     inherit herdr-remote-src herdr-hail-src;

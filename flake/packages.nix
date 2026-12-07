@@ -2,8 +2,6 @@
   nixpkgs,
   forAllSystems,
   fabric-src,
-  vct-cribl-cli,
-  vct-splunk-cli,
   nixosConfigurations,
   herdr-remote-src,
   herdr-hail-src,
@@ -17,13 +15,6 @@ forAllSystems (
       version = (import ../lib/versions.nix).zcode;
     };
     cecliPkg = pkgs.callPackage ../modules/cecli/package.nix { };
-    vctCliPkgs = import ../modules/vct-cli/packages.nix {
-      inherit
-        pkgs
-        vct-cribl-cli
-        vct-splunk-cli
-        ;
-    };
   in
   {
     fabric-ai = pkgs.callPackage ../modules/fabric/package.nix { inherit fabric-src; };
@@ -52,7 +43,6 @@ forAllSystems (
       huggingface-mcp-server
       ;
     mcp-remote = pkgs.callPackage ../modules/mcp/mcp-remote.nix { };
-    inherit (vctCliPkgs) vct-cribl-cli vct-splunk-cli;
   }
   // nixpkgs.lib.optionalAttrs (system == "aarch64-darwin") {
     orca = pkgs.callPackage ../modules/orca/package.nix { };

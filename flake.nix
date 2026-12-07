@@ -292,14 +292,6 @@
       flake = false;
     };
 
-    vct-cribl-cli = {
-      url = "github:VisiCore/vct-cribl-cli/main";
-      flake = false;
-    };
-    vct-splunk-cli = {
-      url = "github:VisiCore/vct-splunk-cli/main";
-      flake = false;
-    };
     gh-stack = {
       url = "github:github/gh-stack";
       flake = false;
