@@ -76,7 +76,7 @@ let
     }
     // lib.filterAttrs (k: v: k != "ttl" && v != null) sel.tweaks
     // lib.optionalAttrs (sel.memoryGuardGb != null) {
-      memoryGuardGb = sel.memoryGuardGb;
+      inherit (sel) memoryGuardGb;
     }
     // lib.optionalAttrs (sel.class == "swap" && sel.tweaks.ttl != null) {
       autoUnloadIdleSeconds = sel.tweaks.ttl;
