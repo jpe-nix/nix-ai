@@ -105,7 +105,7 @@ let
     safetensors = [ ];
     huggingface-hub = [ "click" ];
     hf-xet = [ ];
-    # transformers 5.25 requires kernels>=0.19.1; nixpkgs 26.05 ships 0.11.
+    # transformers 5.25 requires kernels>=0.19.1; the pinned release ships 0.11.
     kernels = [ ];
   };
   # Runtime dependencies a locked release needs beyond the list of the older
@@ -216,7 +216,7 @@ py.override {
     }
     # datasets and diffusers reach this set only as test inputs (mlx-lm ->
     # lm-eval -> datasets/evaluate, and lm-eval -> peft -> diffusers). nixpkgs
-    # 26.05 ships datasets 4.5.0 and diffusers 0.38.0, which cap
+    # The pinned release ships datasets 4.5.0 and diffusers 0.38.0, which cap
     # huggingface-hub below 2 (datasets 5 and diffusers 0.43 allow <3). The
     # checks that use them still run. Drop each name when nixpkgs ships a
     # release that allows hub 2.

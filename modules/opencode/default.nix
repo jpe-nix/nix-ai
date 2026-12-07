@@ -296,8 +296,8 @@ in
     ./ui-settings.nix
   ];
 
-  # Shadow home-manager 26.05's upstream programs.opencode module — this
-  # module owns the option namespace (same pattern as antigravity-cli).
+  # Shadow the pinned Home Manager release's upstream `programs.opencode`
+  # module — nix-ai owns the option namespace (same pattern as antigravity-cli).
   disabledModules = [ "programs/opencode.nix" ];
 
   config = lib.mkMerge [
@@ -325,8 +325,8 @@ in
       # host got config with nothing to run it.
       #
       # Sourced from llm-agents rather than nixpkgs because it tracks upstream
-      # far more closely (1.18.29 against 26.05's 1.15.10). Unlike codex there
-      # is no Homebrew cask involved: one owner on every platform.
+      # far more closely (1.18.29 against the pinned release's 1.15.10). Unlike
+      # codex, there is no Homebrew cask involved: one owner on every platform.
       programs.opencode.package = lib.mkDefault llmAgents.opencode;
 
       home = {

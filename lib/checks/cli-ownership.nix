@@ -24,9 +24,9 @@ let
   helpers = import ./helpers.nix { inherit pkgs; };
 
   # The release channel's builds. Referenced only to assert the modules are NOT
-  # using them. nixpkgs 26.05 freezes codex at 0.146.0 and opencode at 1.15.10,
-  # both months behind upstream, and a fall-back to them is silent: evaluation
-  # stays green and the profile just ships an old agent CLI.
+  # using them. The pinned release freezes codex at 0.146.0 and opencode at
+  # 1.15.10, both months behind upstream. A fall-back to those builds is
+  # silent: evaluation stays green and the profile just ships an old agent CLI.
   #
   # qwen-code is deliberately NOT asserted here. It stays on nixpkgs because
   # llm-agents has no cache hit in nix-darwin, where it would build from
