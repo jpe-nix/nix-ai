@@ -66,6 +66,8 @@ let
 
   # Bounded host tweaks (non-null only) merge over the validated class profile.
   # ttl is proxy/idle lifecycle, not a serve flag — pulled out separately.
+  # memoryGuardGb rides the same flags surface; only the oMLX command branch
+  # reads it, matching the accepted-but-backend-specific keys above.
   flagsFor =
     name: sel:
     profileFor name sel
@@ -73,6 +75,9 @@ let
       maxTokens = (entryFor name).maxOutputTokens;
     }
     // lib.filterAttrs (k: v: k != "ttl" && v != null) sel.tweaks
+    // lib.optionalAttrs (sel.memoryGuardGb != null) {
+      memoryGuardGb = sel.memoryGuardGb;
+    }
     // lib.optionalAttrs (sel.class == "swap" && sel.tweaks.ttl != null) {
       autoUnloadIdleSeconds = sel.tweaks.ttl;
     };

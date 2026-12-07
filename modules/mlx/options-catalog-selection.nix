@@ -21,6 +21,17 @@ lib.mkOption {
           default = [ ];
           description = "Logical AI-stack roles served by this catalog entry. The catalog resolves the physical model ID.";
         };
+        memoryGuardGb = lib.mkOption {
+          type = lib.types.nullOr lib.types.ints.positive;
+          default = null;
+          description = ''
+            Per-model oMLX memory-guard ceiling in GB, compiled to --memory-guard-gb on this
+            entry's own oMLX server command. oMLX's guard is a process-level cap (the
+            ProcessMemoryEnforcer unloads above it), so per-model means per server process —
+            every oMLX-served resident runs its own. Null keeps the host-wide guard only;
+            entries served by other backends have no guard to set and ignore this.
+          '';
+        };
         tweaks = {
           cacheMemoryMb = lib.mkOption {
             type = lib.types.nullOr (lib.types.ints.between 1024 32768);

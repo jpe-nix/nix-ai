@@ -50,6 +50,20 @@ let
       entry.model;
   qwen35 = localCatalog.qwen35-9b;
   settings = c.omlxModelSettings;
+  # The same command with the per-model guard stripped from the overrides:
+  # what a catalog entry without memoryGuardGb compiles to.
+  qwen4CmdWithoutGuard =
+    (import ../../modules/mlx/model-server-cmd.nix {
+      inherit (pkgs) lib;
+      cfg = c // {
+        modelFlagOverrides = c.modelFlagOverrides // {
+          ${qwen4} = builtins.removeAttrs c.modelFlagOverrides.${qwen4} [ "memoryGuardGb" ];
+        };
+      };
+      mlxModelServerPkg = pkgs.writeShellScriptBin "mlx-model-server" "";
+      mlxModelServerPkgs.omlx = pkgs.writeShellScriptBin "stub-omlx-server" "";
+    }).mkModelCmd
+      qwen4;
 in
 {
   mlx-catalog =
@@ -78,6 +92,14 @@ in
     assert
       c.omlxMemoryGuardGb == c.clusterMode.standaloneWiredLimitMb / 1024 - 4 && c.omlxMemoryGuardGb == 60
       || throw "catalog: the oMLX memory guard must sit 4 GiB under the host wired cap";
+    assert
+      c.modelFlagOverrides.${qwen4}.memoryGuardGb == 36
+      && builtins.match ".*--memory-guard-gb 36.*" qwen4Cmd != null
+      || throw "catalog: a per-model memoryGuardGb must reach that model's oMLX server command: ${qwen4Cmd}";
+    assert
+      builtins.match ".*--memory-guard-gb.*" qwen4CmdWithoutGuard == null
+      && builtins.match ".*--memory-guard-gb.*" mimoCmd == null
+      || throw "catalog: entries without memoryGuardGb must keep the exact previous command";
     assert
       builtins.match ".*stub-omlx-server.*--port 11434.*--host 127.0.0.1.*--max-concurrent-requests 4.*" qwen4Cmd
       != null
@@ -141,5 +163,5 @@ in
       ) != null
       && builtins.match "[0-9a-f]{40}" qwen35.revision != null
       || throw "catalog: the Qwen3.5 baseline command must use its exact cached snapshot revision";
-    helpers.mkMarker "check-mlx-catalog" "MLX catalog: oMLX, model settings, role names, cache and revision projections verified";
+    helpers.mkMarker "check-mlx-catalog" "MLX catalog: oMLX, per-model memory guard, model settings, role names, cache and revision projections verified";
 }
