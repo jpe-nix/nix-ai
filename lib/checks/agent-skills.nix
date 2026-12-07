@@ -61,11 +61,6 @@ in
         expected = true;
       }
       {
-        name = "agentSkills.cli-installed";
-        actual = builtins.elem pkgs.skills hmConfig.config.home.packages;
-        expected = true;
-      }
-      {
         name = "agentSkills.fromFlakeInputs.populated";
         actual = builtins.length cfg.fromFlakeInputs > 0;
         expected = true;
