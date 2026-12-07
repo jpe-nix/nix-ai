@@ -1040,6 +1040,7 @@
     "home-manager": {
       "inputs": {
         "nixpkgs": [
+          "nix-claude-code",
           "pins",
           "nixpkgs"
         ]
@@ -1079,6 +1080,7 @@
     "home-manager-unstable": {
       "inputs": {
         "nixpkgs": [
+          "nix-claude-code",
           "pins",
           "nixpkgs-unstable"
         ]
@@ -1093,6 +1095,49 @@
       },
       "original": {
         "owner": "nix-community",
+        "repo": "home-manager",
+        "type": "github"
+      }
+    },
+    "home-manager-unstable_2": {
+      "inputs": {
+        "nixpkgs": [
+          "pins",
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796531898,
+        "narHash": "sha256-qbubcicmDsxsUVthUv5WFdfAdWdFfyQmlPjSkFQ4MZs=",
+        "owner": "nix-community",
+        "repo": "home-manager",
+        "rev": "f06f91ad43ac40f9919a32d671feff3777260870",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "home-manager",
+        "type": "github"
+      }
+    },
+    "home-manager_2": {
+      "inputs": {
+        "nixpkgs": [
+          "pins",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1792818383,
+        "narHash": "sha256-199i7ubVSXTMl+0AAlL7cVCXSjcI+jWByMcimYjeMX0=",
+        "owner": "nix-community",
+        "repo": "home-manager",
+        "rev": "24f2190587513b9c2f73db112a17844ae912d965",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "ref": "release-26.05",
         "repo": "home-manager",
         "type": "github"
       }
@@ -1454,16 +1499,16 @@
         ],
         "obsidian-skills": "obsidian-skills",
         "openai-codex": "openai-codex",
+        "pins": "pins",
         "superpowers-marketplace": "superpowers-marketplace",
-        "vct-cribl-pack-validator-skills": "vct-cribl-pack-validator-skills",
         "visual-explainer-marketplace": "visual-explainer-marketplace"
       },
       "locked": {
-        "lastModified": 1796583337,
-        "narHash": "sha256-FBgsCF/qmuw0FSDb7DbikFcpYli43BS2ULFdBcEq0Hs=",
+        "lastModified": 1796656619,
+        "narHash": "sha256-ilMNMp7Ca3qRXfwKrG5wwsk6MX24A563I2IUmZTcQiM=",
         "owner": "jpe-nix",
         "repo": "nix-claude-code",
-        "rev": "403961754b7a07b30b8d3b19307eb1d012b84bc2",
+        "rev": "f18002f4b4b3593558dfdf66f9c94ea513bf9a28",
         "type": "github"
       },
       "original": {
@@ -1529,6 +1574,29 @@
       }
     },
     "nix-darwin": {
+      "inputs": {
+        "nixpkgs": [
+          "nix-claude-code",
+          "pins",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1792800221,
+        "narHash": "sha256-53jIZEWNh96irEXhsMZFoNhLJgGSU3nYl1i4wFQHAsU=",
+        "owner": "nix-darwin",
+        "repo": "nix-darwin",
+        "rev": "d31953cf55f9027a56e9be938daf5db8c5655663",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-darwin",
+        "ref": "nix-darwin-26.05",
+        "repo": "nix-darwin",
+        "type": "github"
+      }
+    },
+    "nix-darwin_2": {
       "inputs": {
         "nixpkgs": [
           "pins",
@@ -1661,6 +1729,22 @@
         "type": "github"
       }
     },
+    "nixos_2": {
+      "locked": {
+        "lastModified": 1796369363,
+        "narHash": "sha256-ZFSdGT2a6iMRkmZY7tVc6Tuxuh2+udijk/COzwU+9Uo=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "64ac961a07ffd23b52f06ae9f6e6fc84dad7906e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-26.05",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1795249095,
@@ -1708,7 +1792,39 @@
         "type": "github"
       }
     },
+    "nixpkgs-unstable_2": {
+      "locked": {
+        "lastModified": 1796122893,
+        "narHash": "sha256-yWdn0ZJynCd2MH6Phnh4CBRNBgvkEQt07eGAvPh0yQ8=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "0239e8531fa85b5e6c75eb4bac462c20a9aae230",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs_2": {
+      "locked": {
+        "lastModified": 1794217284,
+        "narHash": "sha256-Ya0ojDh1BF5zgyZRlehygC0ZvvEg2WaGZWn1xiNozmM=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "f4244ef33645badc8157562b5e80748929b396c2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-26.05-darwin",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_3": {
       "locked": {
         "lastModified": 1794217284,
         "narHash": "sha256-Ya0ojDh1BF5zgyZRlehygC0ZvvEg2WaGZWn1xiNozmM=",
@@ -1796,6 +1912,30 @@
         "type": "github"
       }
     },
+    "pins_2": {
+      "inputs": {
+        "home-manager": "home-manager_2",
+        "home-manager-unstable": "home-manager-unstable_2",
+        "nix-darwin": "nix-darwin_2",
+        "nixos": "nixos_2",
+        "nixpkgs": "nixpkgs_3",
+        "nixpkgs-unstable": "nixpkgs-unstable_2"
+      },
+      "locked": {
+        "lastModified": 1796602428,
+        "narHash": "sha256-GQ9V5UJkLh3H2MEo44Z44IDhK1laDHe1r6WQoojobRc=",
+        "owner": "jpe-nix",
+        "repo": "jpe-nix-inputs-pins",
+        "rev": "206948b813fd353eef6c5107ef9a414644a55c7f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jpe-nix",
+        "ref": "v0",
+        "repo": "jpe-nix-inputs-pins",
+        "type": "github"
+      }
+    },
     "ponytail": {
       "flake": false,
       "locked": {
@@ -1861,7 +2001,7 @@
           "nixpkgs-unstable"
         ],
         "orca-skills": "orca-skills",
-        "pins": "pins",
+        "pins": "pins_2",
         "ponytail": "ponytail",
         "sheprd-skills": "sheprd-skills",
         "sre-skills": "sre-skills",
@@ -2128,22 +2268,6 @@
       "original": {
         "owner": "numtide",
         "repo": "treefmt-nix",
-        "type": "github"
-      }
-    },
-    "vct-cribl-pack-validator-skills": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1792016467,
-        "narHash": "sha256-MK7p50AjsQOf+g9e1zOuaP9Qf7icTnvM9nczqEHXxiE=",
-        "owner": "VisiCore",
-        "repo": "vct-cribl-pack-validator",
-        "rev": "f6b905fdace951e559a9bd3f494de77c521b41ad",
-        "type": "github"
-      },
-      "original": {
-        "owner": "VisiCore",
-        "repo": "vct-cribl-pack-validator",
         "type": "github"
       }
     },
