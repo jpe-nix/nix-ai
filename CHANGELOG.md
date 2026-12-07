@@ -1,5 +1,13 @@
 # Changelog
 
+## [8.68.2](https://github.com/jpe-nix/nix-ai/compare/v8.68.1...v8.68.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* **ci:** let develop push Nix Validate finish and save the cache ([#3365](https://github.com/jpe-nix/nix-ai/issues/3365)) ([dbb869f](https://github.com/jpe-nix/nix-ai/commit/dbb869fe47f15f2091f591652c1782c3a111e088))
+* **mcp:** keep the YouTrack token out of the mcp-remote argv ([#3367](https://github.com/jpe-nix/nix-ai/issues/3367)) ([77bfed6](https://github.com/jpe-nix/nix-ai/commit/77bfed604068471380efccf94c15cea672630704))
+
 ## [8.68.1](https://github.com/jpe-nix/nix-ai/compare/v8.68.0...v8.68.1) (2026-12-07)
 
 
