@@ -76,7 +76,9 @@ in
     { home.packages = [ codexQuota ]; }
 
     # Same Bash matcher and timeout as the Codex registration below, so a hung
-    # guard costs one Bash call 10 seconds, not the 600-second default.
+    # guard costs one Bash call 10 seconds, not the 600-second default. A
+    # timed-out guard renders no decision: Claude Code sends the call through
+    # its normal permission flow (fail-open), per its hooks reference.
     (lib.mkIf (config.programs.claude.enable && cfg.worktreeAddGuard.enable) {
       programs.claude.hooks.events.PreToolUse = [
         {
