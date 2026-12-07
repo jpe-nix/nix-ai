@@ -36,6 +36,7 @@ rec {
     "maxTokens"
     "maxRequestTokens"
     "promptCacheSize"
+    "memoryGuardGb"
   ];
   mkModelArgs =
     modelId: port:
@@ -182,9 +183,19 @@ rec {
         "--draft-block-size"
         (toString mtp.draftBlockSize)
       ];
+      # oMLX's model_settings.json has no per-model memory key (unknown keys
+      # are dropped on load); the guard exists only as the per-process
+      # --memory-guard-gb. Every oMLX resident is its own process, so the
+      # per-model unit is this flag on that model's command. The shared
+      # omlx-model-server wrapper may bake the host-wide guard ahead of "$@";
+      # argparse keeps the last occurrence, so a per-model value wins there.
       omlxFlags = [
         "--max-concurrent-requests"
         (toString (effectiveConcurrency modelId))
+      ]
+      ++ lib.optionals ((c.memoryGuardGb or null) != null) [
+        "--memory-guard-gb"
+        (toString c.memoryGuardGb)
       ];
       # One slot per concurrent request, each with the model's whole window.
       llamaCppFlags = [

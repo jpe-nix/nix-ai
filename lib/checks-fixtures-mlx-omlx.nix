@@ -18,6 +18,7 @@
           qwen4-35b-a3b-mlx = {
             class = "resident";
             roles = [ "judge" ];
+            memoryGuardGb = 36;
           };
           mimo-9b.class = "swap";
           unlimited-ocr = {
