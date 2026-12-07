@@ -12,8 +12,6 @@
   agentNofile,
   llm-agents,
   nix-herdr,
-  vct-cribl-cli,
-  vct-splunk-cli,
   token-meter-src,
   homelab-contracts,
   nix-agent-sandbox-src,
@@ -98,8 +96,6 @@ in
         skillSourceRoots
         llm-agents
         herdr-hail-src
-        vct-cribl-cli
-        vct-splunk-cli
         token-meter-src
         homelab-contracts
         ;

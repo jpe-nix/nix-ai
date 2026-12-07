@@ -39,7 +39,6 @@ let
   };
   inherit (marketplaceOverrides)
     browserUseMarketplace
-    criblPackValidatorMarketplace
     jacobpevansMarketplace
     fabricMarketplace
     ;
@@ -109,9 +108,6 @@ let
     };
     "browser-use-skills" = (base."browser-use-skills" or { }) // {
       flakeInput = browserUseMarketplace;
-    };
-    "vct-cribl-pack-validator-skills" = (base."vct-cribl-pack-validator-skills" or { }) // {
-      flakeInput = criblPackValidatorMarketplace;
     };
     # jacobpevans-cc-plugins isn't in nix-claude-code's catalog yet;
     # register it directly with the synthetic wrapper derivation.

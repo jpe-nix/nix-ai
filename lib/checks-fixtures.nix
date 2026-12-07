@@ -131,7 +131,13 @@ rec {
 
   hmConfigVctCli = mkHmConfig [
     {
-      programs.vctCli.enable = true;
+      programs.vctCli = {
+        enable = true;
+        sources = {
+          cribl = ./checks/fixtures/vct-cli/cribl;
+          splunk = ./checks/fixtures/vct-cli/splunk;
+        };
+      };
     }
   ];
 
