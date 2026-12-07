@@ -87,10 +87,11 @@ in
 
     # Legacy option paths (kept for compatibility during migration).
     #
-    # The codex aliases that previously lived here were removed: home-manager
-    # 26.05 introduced a native `programs.codex.skills` leaf option (codex-only,
-    # deploys to ~/.codex/skills), so child aliases under that path collided with
-    # it ("type ... does not support nested options"). nix-ai's cross-tool feature
+    # The codex aliases that previously lived here were removed: the pinned
+    # Home Manager release introduced a native `programs.codex.skills` leaf
+    # option (codex-only, deploys to ~/.codex/skills), so child aliases under
+    # that path collided with it ("type ... does not support nested options").
+    # nix-ai's cross-tool feature
     # is `programs.agentSkills.*`; nothing in this
     # repo set the legacy codex paths, so dropping them loses no configuration.
     (lib.mkRenamedOptionModule

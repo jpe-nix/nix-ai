@@ -21,8 +21,8 @@ in
 {
   imports = [ ./default.nix ];
 
-  # Namespace note: home-manager 25.11+ ships `programs.mcp` (Claude Desktop
-  # MCP integration). We use `programs.mcpRuntime` to avoid the collision —
+  # Namespace note: Home Manager ships `programs.mcp` (Claude Desktop MCP
+  # integration). We use `programs.mcpRuntime` to avoid the collision —
   # this module is about secret-backed MCP runtime wrappers, not the
   # upstream Claude Desktop bridge.
   options.programs.mcpRuntime = {

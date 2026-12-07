@@ -32,7 +32,7 @@ Reference implementations:
 
 - `modules/cecli/` — Python derivation built from PyPI sdist via
   `python3Packages.buildPythonApplication`. Two inline derivations
-  cover the transitive deps still missing from nixpkgs-25.11:
+  cover the transitive deps still missing from the pinned release:
   `py-cymbal` (wheel, not in nixpkgs at all) and `mcp` 1.24.0 (sdist
   override of nixpkgs's older 1.15 — cecli imports a symbol added in
   1.24). Five version pins relaxed via `postPatch` against

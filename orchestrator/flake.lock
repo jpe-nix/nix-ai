@@ -7,11 +7,11 @@
       },
       "locked": {
         "dir": "channels",
-        "lastModified": 1793376537,
-        "narHash": "sha256-QQxccT+Zqfmb2gMPk60T93oUk4nIeekx9nod3vu2gWA=",
+        "lastModified": 1794610692,
+        "narHash": "sha256-Q1CN27IJPs87tr3fPw1N9h/gaUGhC8qHaBT9Kwgp/Uk=",
         "owner": "dryvist",
         "repo": "nix-devenv",
-        "rev": "396e8a806c7cfa7b23dd18c093152d90562e66b1",
+        "rev": "dcc893e2cec5072e3d7eb0884f3279abb53f17b3",
         "type": "github"
       },
       "original": {
@@ -94,11 +94,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1793731702,
-        "narHash": "sha256-WlVNaWXVTYaGBNey2Z+20sY1lT7BvzJEECb+VlDDdk0=",
+        "lastModified": 1795229503,
+        "narHash": "sha256-FTGzSZYleBgDbPCyeYAnhL5tltIMqxGDxvyEfkw+uXU=",
         "owner": "cachix",
         "repo": "devenv",
-        "rev": "9655d320b8f9df74dbecf681f52a7334574606c3",
+        "rev": "ba35fb7169f0a768075e91efab82dce0db31b536",
         "type": "github"
       },
       "original": {
@@ -139,11 +139,11 @@
     "dryvist-github": {
       "flake": false,
       "locked": {
-        "lastModified": 1794061506,
-        "narHash": "sha256-+5hz55lvj53Y9ZKVDSj7Nr5AbOouecAI/I6QDZstPcw=",
+        "lastModified": 1795205448,
+        "narHash": "sha256-PklmPR4EgZvr82nnUBfI3JtPz2N5I0k9ZEn5/7E17T4=",
         "owner": "JacobPEvans",
         "repo": ".github",
-        "rev": "67a972414293b647470101691be243bd84d96286",
+        "rev": "2f2a5f2b84bfc58e1c309de8f4be89d0be266a87",
         "type": "github"
       },
       "original": {
@@ -382,15 +382,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1794021513,
-        "narHash": "sha256-p5+VgpRuEICtsZxt+BExOB4G3E8MMOAkeLOFVkXs8yA=",
-        "owner": "dryvist",
+        "lastModified": 1796580624,
+        "narHash": "sha256-p3wXA9710nOtsP2PV7KQ7VTY6UAqCo/6hBPjDhVf9DY=",
+        "owner": "jpe-ansible",
         "repo": "homelab-contracts",
-        "rev": "88d2c7980531e5da1a7d56d9332f4c58d123801a",
+        "rev": "fcc485a782b9402a63c912e957e80b3b04ecd6e6",
         "type": "github"
       },
       "original": {
-        "owner": "dryvist",
+        "owner": "jpe-ansible",
         "ref": "v5",
         "repo": "homelab-contracts",
         "type": "github"
@@ -463,11 +463,11 @@
         "treefmt-nix": "treefmt-nix_2"
       },
       "locked": {
-        "lastModified": 1794610692,
-        "narHash": "sha256-Q1CN27IJPs87tr3fPw1N9h/gaUGhC8qHaBT9Kwgp/Uk=",
+        "lastModified": 1796602587,
+        "narHash": "sha256-91Lx7+KOmK/JVF5mDA7JPLE92Fd1ANE41oMkaYRb+oU=",
         "owner": "jpe-nix",
         "repo": "nix-devenv",
-        "rev": "dcc893e2cec5072e3d7eb0884f3279abb53f17b3",
+        "rev": "41d8cd00e566affbc9bd8ceda95ceb40f8d66d40",
         "type": "github"
       },
       "original": {
@@ -581,11 +581,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1792683697,
-        "narHash": "sha256-P4nss8/EUu51hOQDdkso+pCQBdt0DT/lrfXWaZEDnEA=",
+        "lastModified": 1793976852,
+        "narHash": "sha256-bWDN3JZcE9ovYoaD0/6WYbMtXYpUu0vd5onpK0pc/SE=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "752cbac9446602fbb78bdd1c3597455a3dd38432",
+        "rev": "57f1c8965649ce5bcac5118a0d2e41f1fbdc56e5",
         "type": "github"
       },
       "original": {
@@ -597,11 +597,11 @@
     },
     "nixpkgs-unstable": {
       "locked": {
-        "lastModified": 1792506237,
-        "narHash": "sha256-Q/8KLB6jNfpaUN1HAedE/u/Et9feE/zYSsutBLKrCFk=",
+        "lastModified": 1794495034,
+        "narHash": "sha256-E0hYoioqUtM2XmPPvYYpJgdADF5AW9oOoPSEiM9dTHQ=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "5adc50831c259f87faeb09ddf930d43597197473",
+        "rev": "2074cc672349f14240fb7ea90d509e0b643e9dd4",
         "type": "github"
       },
       "original": {
@@ -737,16 +737,16 @@
     "tofu-github": {
       "flake": false,
       "locked": {
-        "lastModified": 1791741311,
-        "narHash": "sha256-peh/LR48a0GHATpwl/Ly2WPO8XXiMEx+M8UiVaM+P78=",
-        "owner": "dryvist",
+        "lastModified": 1796392301,
+        "narHash": "sha256-9LivYEW7wibcZVtEjSRX34vxgNfcrVg9peMyJKTv1Yw=",
+        "owner": "JacobPEvans",
         "repo": "tofu-github",
-        "rev": "8ab8f6912d2e2f7bf24a95856934c7a32698a021",
+        "rev": "f019618a6489943eda1f6f42695e119d73627747",
         "type": "github"
       },
       "original": {
-        "owner": "dryvist",
-        "ref": "v1.29.0",
+        "owner": "JacobPEvans",
+        "ref": "v1",
         "repo": "tofu-github",
         "type": "github"
       }
@@ -782,11 +782,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1791885023,
-        "narHash": "sha256-C3alQ2MEt0zVrUSho5NUDo3jmhbff72++bfwoqT9Omo=",
+        "lastModified": 1795173499,
+        "narHash": "sha256-J8IYl3oEdctyvBgWr+/L01MY5Xm0TU4WXwZDccN5jjk=",
         "owner": "numtide",
         "repo": "treefmt-nix",
-        "rev": "0d6d739a833ba9a9c93034862e4a7b061a062a1c",
+        "rev": "a0a97e31a897a3537eea5c49df4f8adaa83b3b37",
         "type": "github"
       },
       "original": {

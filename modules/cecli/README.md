@@ -34,12 +34,12 @@ PyPI as a real derivation in `package.nix`. This keeps everything
 under Nix's deterministic graph — no `uv tool install` activation
 hooks, no `~/.local/bin` shims, just a normal `home.packages` entry.
 
-Two transitive deps require local packaging because nixpkgs-25.11
+Two transitive deps require local packaging because the pinned release
 either doesn't ship them or ships an incompatible version: `py-cymbal`
 (wheel; not in nixpkgs at all) and `mcp` 1.24.0 (sdist override —
 nixpkgs ships 1.15 but cecli imports a symbol added in 1.24).
 Earlier revisions of this file inlined five additional derivations
-(four tree-sitter language wheels + `diff-match-patch`); nixpkgs-25.11
+(four tree-sitter language wheels + `diff-match-patch`); the pinned release
 now ships all of those at compatible versions, so they came out.
 
 uv2nix was evaluated as an alternative and rejected: it would shift
