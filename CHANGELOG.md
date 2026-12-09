@@ -1,5 +1,13 @@
 # Changelog
 
+## [8.70.0](https://github.com/jpe-nix/nix-ai/compare/v8.69.0...v8.70.0) (2026-12-09)
+
+
+### Features
+
+* **agent-skills:** install the skills CLI from nixpkgs ([#3376](https://github.com/jpe-nix/nix-ai/issues/3376)) ([e5fb3ee](https://github.com/jpe-nix/nix-ai/commit/e5fb3eed69585b0a56ff67e981f3ba07d11a8e74))
+* **zai:** use GLM-5.4 for the fast slot ([#3387](https://github.com/jpe-nix/nix-ai/issues/3387)) ([932de6a](https://github.com/jpe-nix/nix-ai/commit/932de6aa77b61c096cdccd9f0c9fcfca0ce4e947))
+
 ## [8.69.0](https://github.com/jpe-nix/nix-ai/compare/v8.68.5...v8.69.0) (2026-12-07)
 
 
