@@ -50,6 +50,11 @@ async function configure() {
     }
     if (!completed) throw new Error("Default model is absent from the bundled provider configuration");
     await repository.saveConfiguredDefault(completed);
+    const confirmed = await repository.read();
+    if (confirmed?.modelId !== modelId || confirmed?.providerId !== completed.providerId) {
+      throw new Error("Configured default model readback did not match the requested selection");
+    }
+    console.log(confirmed.modelId);
   } finally {
     repository.dispose();
     runtime.dispose();
