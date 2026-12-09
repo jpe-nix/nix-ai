@@ -446,6 +446,22 @@
         "type": "github"
       }
     },
+    "cribl-app-plugins": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796679069,
+        "narHash": "sha256-f2thYZw8DlulJd3oQU8Qpr05fiu18TRJX9uPrdrw5po=",
+        "owner": "Cribl-Community",
+        "repo": "claude-cribl-app-plugins",
+        "rev": "fc3516e353f92aae93b34f456d11e2a83bd8eb2e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Cribl-Community",
+        "repo": "claude-cribl-app-plugins",
+        "type": "github"
+      }
+    },
     "dashmotion": {
       "flake": false,
       "locked": {
@@ -1825,6 +1841,7 @@
         "claude-channel-slack": "claude-channel-slack",
         "claude-code-plugins": "claude-code-plugins_2",
         "context-engineering-kit": "context-engineering-kit",
+        "cribl-app-plugins": "cribl-app-plugins",
         "dashmotion": "dashmotion",
         "daymade-claude-code-skills": "daymade-claude-code-skills",
         "drawio-skill": "drawio-skill",

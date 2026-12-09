@@ -155,6 +155,7 @@ in
       #   docs      — documentation sites, long-form writing
       #   diagrams  — architecture, network and topology diagrams
       #   web       — HTML/CSS/client JS for sites and deliverables (opt-in)
+      #   cribl     — app-creation workflows for Cribl repositories (opt-in)
       #   research  — code and paper search, reading, summarising
       #   workspace — office formats, design, art, personal organisation
       categories = lib.mkDefault (import ./categories.nix);
@@ -170,14 +171,15 @@ in
       groups = lib.mkDefault config.programs.agentSkills.categories;
 
       # B6 "topic-scoped skill groups": `iac`, `security`, `observability`,
-      # `splunk`, and `web` are opt-in per repository (repo-link/agent-skill-groups.sh links
+      # `splunk`, `web`, and `cribl` are opt-in per repository (repo-link/agent-skill-groups.sh links
       # them in when the repo's AGENTS.md declares the group), not part of the
       # global always-installed set. Every other category still deploys
       # everywhere — unchanged default. A host that already sets activeGroups
       # keeps its own list (mkDefault).
       activeGroups = lib.mkDefault (
         builtins.filter (
-          g: g != "iac" && g != "security" && g != "observability" && g != "splunk" && g != "web"
+          g:
+          g != "iac" && g != "security" && g != "observability" && g != "splunk" && g != "web" && g != "cribl"
         ) (builtins.attrNames config.programs.agentSkills.categories)
       );
     };

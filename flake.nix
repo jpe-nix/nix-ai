@@ -94,6 +94,12 @@
       flake = false;
     };
 
+    # The repository linker exposes these skills only in Cribl repositories.
+    cribl-app-plugins = {
+      url = "github:Cribl-Community/claude-cribl-app-plugins";
+      flake = false;
+    };
+
     # Declarative Claude Code module and marketplace source.
     nix-claude-code = {
       # The module source follows its floating major tag.

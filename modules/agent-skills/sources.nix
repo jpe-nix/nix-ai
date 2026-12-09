@@ -93,6 +93,18 @@
     skills = "all";
     claude = [ ];
   };
+  cribl-app-plugins = {
+    input = "cribl-app-plugins";
+    subdir = "plugins/app-creation";
+    skills = [
+      "app-questions"
+      "app-brief"
+      "app-implement"
+      "app-validate"
+      "review-pr"
+    ];
+    claude = [ ];
+  };
   dashmotion = {
     input = "dashmotion";
     skills = "all";

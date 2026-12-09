@@ -100,6 +100,16 @@
         [ ! -e .claude/skills/b ] && [ ! -L .claude/skills/b ]
         [ "$(readlink .claude/skills/a)" = "$store/a" ]
         [ "$(readlink .agents/skills/b)" = "$store/b" ]
+
+        # A matching Cribl origin selects the group without an AGENTS.md; a
+        # repository with any other origin and no AGENTS.md gets nothing. Last,
+        # because it replaces GROUPS.json.
+        printf '{"cribl":{"a":"%s/a"}}' "$store" > "$HOME/GROUPS.json"
+        for repo in cribl-repo other-repo; do git init -q "$TMPDIR/$repo"; done
+        git -C "$TMPDIR/cribl-repo" remote add origin git@github.com:Cribl-Community/example.git
+        git -C "$TMPDIR/other-repo" remote add origin https://github.com/someone/other.git
+        (cd "$TMPDIR/cribl-repo" && agent-skill-groups link && [ "$(readlink .agents/skills/a)" = "$store/a" ])
+        (cd "$TMPDIR/other-repo" && agent-skill-groups link && [ ! -e .agents/skills/a ])
         touch "$out"
       '';
 }
