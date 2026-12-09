@@ -28,7 +28,7 @@ zcode.overrideAttrs (old: {
     cp -r packages/web/dist/. "$out/share/zcode-web/"
     makeWrapper ${lib.getExe nodejs_24} "$out/bin/zcode-configure-key" \
       --add-flags "$out/lib/zcode/apps/zcode-cli/packages/cli/dist/configure-key.cjs" \
-      --set ZCODE_DEFAULT_MODEL ${(import ../../vars/ai-stack.nix).zai.zcode.model} \
+      --set-default ZCODE_DEFAULT_MODEL ${(import ../../vars/ai-stack.nix).zai.zcode.model} \
       --set ZCODE_BUILTIN_PROVIDER_CONFIG_FILE "$out/lib/zcode/apps/zcode-cli/packages/cli/dist/provider/zcode-builtin.json" \
       --set ZCODE_ENV production
     makeWrapper ${lib.getExe nodejs_24} "$out/bin/zcode-web" \
