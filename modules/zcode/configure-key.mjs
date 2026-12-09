@@ -13,6 +13,11 @@ import {
 const apiKey = process.env.ZAI_API_KEY?.trim();
 if (!apiKey) throw new Error("ZAI_API_KEY is required");
 async function configure() {
+  const runtimeModelId = process.env.ZAI_MODEL;
+  if (runtimeModelId !== undefined && (!runtimeModelId.trim() || /[\r\n\u2028\u2029]/u.test(runtimeModelId))) {
+    throw new Error("ZAI_MODEL must be a nonempty single-line model ID");
+  }
+  const modelId = runtimeModelId ?? process.env.ZCODE_DEFAULT_MODEL;
   const configured = await configureCodingPlanApiKey({ apiKey, providerId: "zai", env: process.env });
   const runtime = createNodeProviderConfigRuntime({
     zcodeBuiltinFilePath: process.env.ZCODE_BUILTIN_PROVIDER_CONFIG_FILE,
@@ -24,7 +29,6 @@ async function configure() {
   try {
     const selection = await repository.read();
     if (!selection) throw new Error("Native key initialization produced no model selection");
-    const modelId = process.env.ZCODE_DEFAULT_MODEL;
     const resolveProviders = async () => {
       const snapshot = await runtime.configService.read();
       return new ProviderConfigResolver().resolve({
