@@ -72,8 +72,8 @@
       baseUrl = "https://api.z.ai/api/anthropic";
       # Claude Code strips the [1m] suffix client-side.
       primaryModel = "glm-5.4[1m]";
-      # No GLM-5.4 flash exists, so the fast slot keeps the previous model.
-      fastModel = "glm-5.3-flash[1m]";
+      # The fast slot uses the primary model.
+      fastModel = "glm-5.4[1m]";
       autoCompactWindow = "500000";
     };
     # ZCode's bundled catalog has no GLM-5.4 entry; modules/zcode/configure-key.mjs
