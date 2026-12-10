@@ -17,7 +17,7 @@ async function configure() {
   if (runtimeModelId !== undefined && (!runtimeModelId.trim() || /[\r\n\u2028\u2029]/u.test(runtimeModelId))) {
     throw new Error("ZAI_MODEL must be a nonempty single-line model ID");
   }
-  const modelId = runtimeModelId ?? process.env.ZCODE_DEFAULT_MODEL;
+  const modelId = runtimeModelId?.trim() ?? process.env.ZCODE_DEFAULT_MODEL;
   const configured = await configureCodingPlanApiKey({ apiKey, providerId: "zai", env: process.env });
   const runtime = createNodeProviderConfigRuntime({
     zcodeBuiltinFilePath: process.env.ZCODE_BUILTIN_PROVIDER_CONFIG_FILE,

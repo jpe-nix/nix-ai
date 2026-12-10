@@ -49,6 +49,7 @@ with tempfile.TemporaryDirectory() as home:
             {"ZAI_MODEL": "glm-5.3-flash", "ZCODE_DEFAULT_MODEL": sys.argv[3]},
             "glm-5.3-flash",
         ),
+        "runtime_padded": ({"ZAI_MODEL": "  glm-5.3-flash  "}, "glm-5.3-flash"),
     }.items():
         configure_env = {**env, "ZAI_API_KEY": "offline-package-smoke-key", **model_env}
         configured = subprocess.run(
@@ -91,6 +92,8 @@ with tempfile.TemporaryDirectory() as home:
         "carriage_return": "malformed-runtime-model\rsecond-line",
         "line_separator": "malformed-runtime-model\u2028second-line",
         "paragraph_separator": "malformed-runtime-model\u2029second-line",
+        "trailing_newline": "malformed-runtime-model\n",
+        "leading_line_separator": "\u2028malformed-runtime-model",
     }.items():
         denied = subprocess.run(
             [package / "bin/zcode-configure-key"],
