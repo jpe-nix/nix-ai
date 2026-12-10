@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.72.0](https://github.com/jpe-nix/nix-ai/compare/v8.71.0...v8.72.0) (2026-12-10)
+
+
+### Features
+
+* **agent-skills:** declare Cribl app skill selection ([#3397](https://github.com/jpe-nix/nix-ai/issues/3397)) ([e9b9639](https://github.com/jpe-nix/nix-ai/commit/e9b96393635cbb57e3502955bf0ac7252f4c311c))
+
 ## [8.71.0](https://github.com/jpe-nix/nix-ai/compare/v8.70.1...v8.71.0) (2026-12-09)
 
 
