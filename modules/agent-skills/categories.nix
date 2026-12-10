@@ -273,6 +273,14 @@ rec {
   # name) — B6 "topic-scoped skill groups": infra-standards, infra-orchestration,
   # homelab-ops and openbao, opt-in per repo instead of always installed.
   iac = homelab;
+  # Cribl app-creation skills load when AGENTS.md declares the cribl group.
+  cribl = [
+    "app-questions"
+    "app-brief"
+    "app-implement"
+    "app-validate"
+    "review-pr"
+  ];
   # Topic-vocabulary group for monitoring and observability. Opt-in per repo
   # instead of bundled into every session.
   observability = [
