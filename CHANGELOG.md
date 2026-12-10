@@ -1,5 +1,19 @@
 # Changelog
 
+## [8.71.0](https://github.com/jpe-nix/nix-ai/compare/v8.70.1...v8.71.0) (2026-12-09)
+
+
+### Features
+
+* **agent-skills:** include zcode-subagent in core skills ([#3391](https://github.com/jpe-nix/nix-ai/issues/3391)) ([40eccc3](https://github.com/jpe-nix/nix-ai/commit/40eccc321ac0dbbf9e30d7c940603208ae2f4f3c))
+
+## [8.70.1](https://github.com/jpe-nix/nix-ai/compare/v8.70.0...v8.70.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* preserve Z Code model overrides and confirm selection ([#3390](https://github.com/jpe-nix/nix-ai/issues/3390)) ([816a7b2](https://github.com/jpe-nix/nix-ai/commit/816a7b2bc104d7ade1b025a266bdcf65701e8665))
+
 ## [8.70.0](https://github.com/jpe-nix/nix-ai/compare/v8.69.0...v8.70.0) (2026-12-09)
 
 

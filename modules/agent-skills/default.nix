@@ -172,7 +172,8 @@ in
 
       # B6 "topic-scoped skill groups": `iac`, `security`, `observability`,
       # `splunk`, `web`, and `cribl` are opt-in per repository (repo-link/agent-skill-groups.sh links
-      # them in when the repo's AGENTS.md declares the group), not part of the
+      # them in when the repo's AGENTS.md declares the group, or — for `cribl`
+      # alone — when the origin remote matches a Cribl repository), not part of the
       # global always-installed set. Every other category still deploys
       # everywhere — unchanged default. A host that already sets activeGroups
       # keeps its own list (mkDefault).

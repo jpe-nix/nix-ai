@@ -22,6 +22,7 @@ with tempfile.TemporaryDirectory() as home:
         "ZCODE_CREDENTIAL_SECRET": "offline-package-smoke-credential-secret",
     }
     env.pop("ZCODE_SERVER_AUTH_TOKEN", None)
+    env.pop("ZCODE_DEFAULT_MODEL", None)
     refused_tokens = {}
     for name, token in {
         "unset": None,
@@ -38,29 +39,42 @@ with tempfile.TemporaryDirectory() as home:
         assert denied.returncode == 64 and b"ZCODE_SERVER_AUTH_TOKEN" in denied.stderr, name
         refused_tokens[name] = denied.returncode
     subprocess.run([package / "bin/zcode", "--version"], env=env, check=True)
-    subprocess.run(
-        [package / "bin/zcode-configure-key"],
-        env={**env, "ZAI_API_KEY": "offline-package-smoke-key"},
-        check=True,
-    )
-    configs = list(Path(home).rglob("provider_config.json"))
-    assert len(configs) == 1, "Native key initializer wrote no unique configuration"
-    personal_config = json.loads(configs[0].read_text())["config"]
-    selection = personal_config["defaultModelSelection"]
-    assert selection["modelId"] == sys.argv[3], selection
-    assert selection["options"]["reasoningLevel"], selection
-    # A default the bundled catalog lacks must be registered as a personal
-    # model id on the coding plan provider, not rejected.
-    builtin_path = package / "lib/zcode/apps/zcode-cli/packages/cli/dist/provider/zcode-builtin.json"
-    builtin_rules = json.loads(builtin_path.read_text())["config"]["providerConfigRules"]["providerRules"]
-    builtin_rule = next(r for r in builtin_rules if r["providerId"] == selection["providerId"])
-    if sys.argv[3] not in builtin_rule["config"].get("builtinModelIds", []):
-        personal_rule = next(
-            r
-            for r in personal_config["providerConfigRules"]["providerRules"]
-            if r["providerId"] == selection["providerId"]
+    configured_models = {}
+    for name, requested_model in {"default": None, "flash_override": "glm-5.3-flash"}.items():
+        configure_env = {**env, "ZAI_API_KEY": "offline-package-smoke-key"}
+        if requested_model is not None:
+            configure_env["ZCODE_DEFAULT_MODEL"] = requested_model
+        configured = subprocess.run(
+            [package / "bin/zcode-configure-key"],
+            env=configure_env,
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=30,
         )
-        assert sys.argv[3] in personal_rule["config"]["personalModelIds"], personal_rule
+        configs = list(Path(home).rglob("provider_config.json"))
+        assert len(configs) == 1, "Native key initializer wrote no unique configuration"
+        personal_config = json.loads(configs[0].read_text())["config"]
+        selection = personal_config["defaultModelSelection"]
+        expected_model = requested_model or sys.argv[3]
+        assert selection["modelId"] == expected_model, name
+        assert selection["options"]["reasoningLevel"], name
+        assert configured.stdout == expected_model + "\n", name
+        assert "offline-package-smoke-key" not in configured.stderr, name
+        assert "offline-package-smoke-credential-secret" not in configured.stderr, name
+        configured_models[name] = configured.stdout.strip()
+        # A default the bundled catalog lacks must be registered as a personal
+        # model id on the coding plan provider, not rejected.
+        builtin_path = package / "lib/zcode/apps/zcode-cli/packages/cli/dist/provider/zcode-builtin.json"
+        builtin_rules = json.loads(builtin_path.read_text())["config"]["providerConfigRules"]["providerRules"]
+        builtin_rule = next(r for r in builtin_rules if r["providerId"] == selection["providerId"])
+        if expected_model not in builtin_rule["config"].get("builtinModelIds", []):
+            personal_rule = next(
+                r
+                for r in personal_config["providerConfigRules"]["providerRules"]
+                if r["providerId"] == selection["providerId"]
+            )
+            assert expected_model in personal_rule["config"]["personalModelIds"], personal_rule
     env.update(ZCODE_SERVER_AUTH_TOKEN="offline-smoke-token", PORT="3039")
     with (artifacts / "server.log").open("w") as log:
         server = subprocess.Popen([package / "bin/zcode-web"], env=env, stdout=log, stderr=log)
@@ -92,6 +106,7 @@ with tempfile.TemporaryDirectory() as home:
                 "authorized_status": 200,
                 "native_ui": True,
                 "native_key_initialized": True,
+                "confirmed_models": configured_models,
                 "model_selection": selection,
                 "server_info": info,
             }, indent=2) + "\n")
