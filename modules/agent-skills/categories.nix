@@ -77,6 +77,7 @@ rec {
     "orchestration"
     "ponytail"
     "premium-agent-orchestration"
+    "zcode-subagent"
     "resume"
     "session-status"
     "skills-registry"
