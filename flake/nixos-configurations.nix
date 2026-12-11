@@ -77,6 +77,15 @@ let
         };
       };
 
+      # Host metrics for the estate's Prometheus guest scrape. The Debian
+      # node_exporter install role cannot run on these guests, so the exporter
+      # is part of the shared base; openFirewall admits the scrape port.
+      services.prometheus.exporters.node = {
+        enable = true;
+        port = 9100;
+        openFirewall = true;
+      };
+
       # nixos-rebuild --target-host copies a closure and activates it as root.
       users.users.root.openssh.authorizedKeys.keys = lib.mkDefault [ ];
 
