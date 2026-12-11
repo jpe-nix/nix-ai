@@ -1,11 +1,12 @@
 # shellcheck shell=bash
-# Links the skill groups a repository declares into its own skill trees.
+# Links declared skill groups and auto-selects `cribl` for recognized origins.
 #
 #   agent-skill-groups link [repo-root]    create/prune links (quiet, exit 0)
 #   agent-skill-groups status [repo-root]  print declared groups and links
 #
 # Declaration: AGENTS.md frontmatter `skill-groups: [core, homelab]` (flow or
-# block list). Source: $HOME/.agents/skills/GROUPS.json, group -> name -> dir.
+# block list). Cribl origins also select `cribl` without requiring AGENTS.md.
+# Source: $HOME/.agents/skills/GROUPS.json, group -> name -> dir.
 # Targets: .agents/skills/<name> (Codex, Cursor, OpenCode, Antigravity, qwen)
 # and .claude/skills/<name> (Claude Code). Only symlinks into the Nix store are
 # ever created or removed; a repository's own skills are never touched.
@@ -19,7 +20,17 @@ root="${2:-$(git rev-parse --show-toplevel 2>/dev/null || true)}"
 groups_file="${AGENT_SKILL_GROUPS_FILE:-$HOME/.agents/skills/GROUPS.json}"
 trees=(.agents/skills .claude/skills)
 
-[ -n "$root" ] && [ -f "$root/AGENTS.md" ] || exit 0
+[ -n "$root" ] || exit 0
+origin="$(git -C "$root" remote get-url origin 2>/dev/null || true)"
+origin="${origin#https://github.com/}"
+origin="${origin#ssh://git@github.com/}"
+origin="${origin#git@github.com:}"
+origin="$(printf '%s' "${origin%.git}" | tr '[:upper:]' '[:lower:]')"
+auto_cribl=false
+case "$origin" in
+  cribl-community/* | jpe-cribl/* | */cribl | */cc-edge-* | */cc-stream-*) auto_cribl=true ;;
+esac
+[ -f "$root/AGENTS.md" ] || [ "$auto_cribl" = true ] || exit 0
 [ -f "$groups_file" ] || {
   echo "agent-skill-groups: no $groups_file" >&2
   exit 0
@@ -28,6 +39,7 @@ cd "$root" || exit 0
 
 # Frontmatter list value of one key, one name per line.
 frontmatter_list() {
+  [ -f AGENTS.md ] || return 0
   awk -v key="$1" '
   NR==1 && $0!="---" { exit }
   NR>1 && $0=="---" { exit }
@@ -45,6 +57,7 @@ frontmatter_list() {
 ' AGENTS.md | tr -d "\"'"
 }
 declared="$(frontmatter_list skill-groups)"
+[ "$auto_cribl" = true ] && declared="${declared:+$declared }cribl"
 
 # MCP servers: the frontmatter `mcp-servers:` list plus those the declared
 # groups imply (GROUP-MCP.json, group -> [server]). Managed servers are the
@@ -174,7 +187,7 @@ done
 
 # ponytail: a repository that drops its group keeps the stale managed entry
 # until it declares `mcp-servers: []`; tracking ownership would need a state file.
-if { grep -q '^mcp-servers:' AGENTS.md || [ -n "$group_mcp" ]; } &&
+if { grep -qs '^mcp-servers:' AGENTS.md || [ -n "$group_mcp" ]; } &&
   ! git ls-files --error-unmatch -- .mcp.json >/dev/null 2>&1; then
   managed="$(find "$mcp_avail" -maxdepth 1 -name '*.json' -exec basename {} .json \; 2>/dev/null | jq -Rn '[inputs]')"
   kept='{}'
