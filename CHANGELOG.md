@@ -1,5 +1,13 @@
 # Changelog
 
+## [8.72.2](https://github.com/jpe-nix/nix-ai/compare/v8.72.1...v8.72.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* **mlx:** skip accelerate MPS dispatch tests on Darwin ([#3402](https://github.com/jpe-nix/nix-ai/issues/3402)) ([492140e](https://github.com/jpe-nix/nix-ai/commit/492140eb75d2724bd849abcc4c59fb0a8583e588))
+* **security:** record the unpatched orjson 3.13.0 advisories ([#3403](https://github.com/jpe-nix/nix-ai/issues/3403)) ([0137e61](https://github.com/jpe-nix/nix-ai/commit/0137e6129971cce8e4737db05d463c093cec834b))
+
 ## [8.72.1](https://github.com/jpe-nix/nix-ai/compare/v8.72.0...v8.72.1) (2026-12-11)
 
 
