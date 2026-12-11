@@ -69,8 +69,10 @@ jobs:
       #   PYSEC-2026-139, CVE-2025-3000, GHSA-rrmf-rvhw-rf47 — torch 2.10.0 chain.
       #   GHSA-p4gq-832x-fm9v, PYSEC-2026-597 — nltk 3.9.4 local file load.
       #   PYSEC-2026-3740 — nltk 3.10.3 pathsec model-path sandbox bypass (unpatched).
+      #   PYSEC-2026-4403..4406 — orjson 3.13.0 via langsmith (unpatched).
       python_security_ignore_vulns: >-
         PYSEC-2026-139 CVE-2025-3000 GHSA-rrmf-rvhw-rf47 GHSA-p4gq-832x-fm9v PYSEC-2026-597 PYSEC-2026-3740
+        PYSEC-2026-4403 PYSEC-2026-4404 PYSEC-2026-4405 PYSEC-2026-4406
       osv_scan: true
       osv_config_file: osv-scanner.toml
       zizmor: true
