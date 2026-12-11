@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.72.1](https://github.com/jpe-nix/nix-ai/compare/v8.72.0...v8.72.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* honor runtime Z Code model selection ([#3396](https://github.com/jpe-nix/nix-ai/issues/3396)) ([66bb729](https://github.com/jpe-nix/nix-ai/commit/66bb72994c80c88394928c09bf1cd24029f29615))
+
 ## [8.72.0](https://github.com/jpe-nix/nix-ai/compare/v8.71.0...v8.72.0) (2026-12-10)
 
 
