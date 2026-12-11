@@ -101,3 +101,46 @@ Local AV (TransitionParser / AveragedPerceptron / related save/load APIs).
 No patched upstream version as of 2026-09-11. Tracked in jpe-nix/nix-ai#812.
 Dependabot alert: https://github.com/jpe-nix/nix-ai/security/dependabot/25
 """
+
+# ============================================================================
+# orjson 3.13.0 — four advisories (unpatched)
+# ============================================================================
+# Lockfile: orchestrator/uv.lock (transitive, via langsmith)
+# 3.13.0 is the latest published release; no fixed version exists.
+# The orchestrator serializes its own trace payloads with it.
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-4403"
+ignoreUntil = 2027-01-11
+reason = """
+orjson 3.13.0 — PYSEC-2026-4403, loads() key-hash collision.
+Transitive via langsmith in orchestrator/uv.lock. Already on the latest
+published version; no upstream fix exists. Tracked in jpe-nix/nix-ai#812.
+"""
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-4404"
+ignoreUntil = 2027-01-11
+reason = """
+orjson 3.13.0 — PYSEC-2026-4404, dumps() compact list/tuple string handling.
+Transitive via langsmith in orchestrator/uv.lock. Already on the latest
+published version; no upstream fix exists. Tracked in jpe-nix/nix-ai#812.
+"""
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-4405"
+ignoreUntil = 2027-01-11
+reason = """
+orjson 3.13.0 — PYSEC-2026-4405, loads() use-after-free on a released memoryview.
+Transitive via langsmith in orchestrator/uv.lock. Already on the latest
+published version; no upstream fix exists. Tracked in jpe-nix/nix-ai#812.
+"""
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-4406"
+ignoreUntil = 2027-01-11
+reason = """
+orjson 3.13.0 — PYSEC-2026-4406, dumps() compact nested-array handling.
+Transitive via langsmith in orchestrator/uv.lock. Already on the latest
+published version; no upstream fix exists. Tracked in jpe-nix/nix-ai#812.
+"""
