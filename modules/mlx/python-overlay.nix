@@ -205,18 +205,27 @@ py.override {
       # mlx-lm's lm-eval test input pulls in accelerate. These tests dispatch to
       # device 0, which maps to MPS on Darwin; no Nix build sandbox exposes MPS.
       accelerate = super.accelerate.overridePythonAttrs (old: {
-        disabledTestPaths =
-          (old.disabledTestPaths or [ ])
-          ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin (
-            map (name: "tests/test_big_modeling.py::BigModelingTester::${name}") [
-              "test_disk_offload"
-              "test_dispatch_model"
-              "test_dispatch_model_and_remove_hook"
-              "test_dispatch_model_copy"
-              "test_dispatch_model_force_hooks"
-              "test_dispatch_model_with_non_persistent_buffers"
-              "test_load_checkpoint_and_dispatch"
-            ]
+        # Skips each test by its exact def line: pytest -k and --deselect both
+        # match prefixes, and three of these names prefix tests that pass.
+        postPatch =
+          (old.postPatch or "")
+          + lib.optionalString pkgs.stdenv.hostPlatform.isDarwin (
+            lib.concatMapStrings
+              (name: ''
+                substituteInPlace tests/test_big_modeling.py --replace-fail \
+                  "    def ${name}(self):" \
+                  "    @unittest.skip(\"MPS dispatch is unavailable in the build sandbox\")
+                    def ${name}(self):"
+              '')
+              [
+                "test_disk_offload"
+                "test_dispatch_model"
+                "test_dispatch_model_and_remove_hook"
+                "test_dispatch_model_copy"
+                "test_dispatch_model_force_hooks"
+                "test_dispatch_model_with_non_persistent_buffers"
+                "test_load_checkpoint_and_dispatch"
+              ]
           );
       });
       mlx-lm = super.mlx-lm.overridePythonAttrs (old: {
