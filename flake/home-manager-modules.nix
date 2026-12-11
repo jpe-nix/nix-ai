@@ -24,12 +24,17 @@ let
   # The flake input each source is read from. Marketplace sources live inside
   # nix-claude-code; the rest are this flake's own inputs (`karpathy-skills`,
   # for one, is not yet promoted to nix-claude-code).
+  # A source with `subdir` keeps its skills below that folder of the input.
   skillSourceRoots = builtins.mapAttrs (
     _: source:
-    if builtins.hasAttr source.input inputs then
-      inputs.${source.input}
-    else
-      nix-claude-code.inputs.${source.input}
+    let
+      root =
+        if builtins.hasAttr source.input inputs then
+          inputs.${source.input}
+        else
+          nix-claude-code.inputs.${source.input};
+    in
+    if source ? subdir then "${root}/${source.subdir}" else root
   ) skillSources;
   marketplaceInputs = skillSourceRoots;
   # Flake inputs passed to modules as module args. browser-use-skills is also

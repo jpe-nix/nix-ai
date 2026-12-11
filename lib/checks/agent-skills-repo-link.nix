@@ -100,6 +100,31 @@
         [ ! -e .claude/skills/b ] && [ ! -L .claude/skills/b ]
         [ "$(readlink .claude/skills/a)" = "$store/a" ]
         [ "$(readlink .agents/skills/b)" = "$store/b" ]
+
+        # Cribl membership comes only from AGENTS.md, even when a remote name
+        # looks related. Last, because this replaces GROUPS.json.
+        printf '{"core":{"b":"%s/b"},"cribl":{"a":"%s/a"}}' "$store" "$store" > "$HOME/GROUPS.json"
+        for repo in declared misleading manual; do git init -q "$TMPDIR/$repo"; done
+        printf -- '---\nskill-groups: [core, cribl]\n---\n' > "$TMPDIR/declared/AGENTS.md"
+        agent-skill-groups link "$TMPDIR/declared"
+        [ "$(readlink "$TMPDIR/declared/.agents/skills/a")" = "$store/a" ]
+        [ "$(readlink "$TMPDIR/declared/.claude/skills/a")" = "$store/a" ]
+
+        git -C "$TMPDIR/misleading" remote add origin https://github.com/jpe-cribl/cc-unrelated.git
+        agent-skill-groups link "$TMPDIR/misleading"
+        [ ! -d "$TMPDIR/misleading/.agents/skills" ]
+        [ ! -d "$TMPDIR/misleading/.claude/skills" ]
+        printf -- '---\nskill-groups: [core]\n---\n' > "$TMPDIR/misleading/AGENTS.md"
+        agent-skill-groups link "$TMPDIR/misleading"
+        [ "$(readlink "$TMPDIR/misleading/.agents/skills/b")" = "$store/b" ]
+        [ ! -L "$TMPDIR/misleading/.agents/skills/a" ]
+        [ ! -L "$TMPDIR/misleading/.claude/skills/a" ]
+
+        git -C "$TMPDIR/manual" remote add origin git@github.com:someone/other.git
+        printf -- '---\nskill-groups:\n  - cribl\n---\n' > "$TMPDIR/manual/AGENTS.md"
+        agent-skill-groups link "$TMPDIR/manual"
+        [ "$(readlink "$TMPDIR/manual/.agents/skills/a")" = "$store/a" ]
+        [ "$(readlink "$TMPDIR/manual/.claude/skills/a")" = "$store/a" ]
         touch "$out"
       '';
 }
