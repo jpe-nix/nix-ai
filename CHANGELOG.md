@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.73.0](https://github.com/jpe-nix/nix-ai/compare/v8.72.2...v8.73.0) (2026-12-11)
+
+
+### Features
+
+* **agent-skills:** load Cribl app-creation skills in Cribl repositories by git remote ([#3386](https://github.com/jpe-nix/nix-ai/issues/3386)) ([76bee34](https://github.com/jpe-nix/nix-ai/commit/76bee34fc62322230c165ddf9b7960a96a8967aa))
+
 ## [8.72.2](https://github.com/jpe-nix/nix-ai/compare/v8.72.1...v8.72.2) (2026-12-11)
 
 
