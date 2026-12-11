@@ -6,9 +6,9 @@ covers Claude Code only.
 
 ## The budget, measured
 
-Every number here comes from fresh headless sessions in this repo on
-2026-09-02, using `--settings` / `--setting-sources` overrides (which outrank
-user settings), read from the first `usage` block of each session log.
+Numbers come from fresh headless sessions in this repo on 2026-09-02, using
+`--settings` / `--setting-sources` overrides (above user settings), from each
+log's first `usage` block.
 
 | Configuration | First request |
 | --- | ---: |
@@ -18,42 +18,40 @@ user settings), read from the first `usage` block of each session log.
 | `--setting-sources user` (drop project + local) | 113,889 |
 | `--setting-sources ''` (no settings at all) | **64,068** |
 
-> **The 64,068 row is withdrawn.** `--setting-sources ''` drops settings layers
-> but does **not** detach MCP servers, so it was measured with MCP attached and
-> is not a floor. **The floor is 32,914**, measured from an empty directory
-> outside `$HOME` with no MCP and no settings.
+> **64,068 is withdrawn.** `--setting-sources ''` drops settings layers, not
+> MCP servers, so the MCP-attached result is not a floor. **The floor is
+> 32,914**, measured without MCP or settings in an empty directory outside
+> `$HOME`.
 >
-> Every conclusion drawn from the 64k figure was wrong, in particular "a
-> subagent cannot go below ~64k". A subagent measuring 80,746 is 41% floor, so
-> **a sub-60k subagent is a lever problem, not a harness limitation**.
+> All conclusions from 64k were wrong, especially "a subagent cannot go below
+> ~64k." A subagent measuring 80,746 is 41% floor, so **a sub-60k subagent is
+> a lever problem, not a harness limitation**.
 
 Read it as two blocks:
 
-- **Floor 32,914 — for a session that loads every built-in tool.** Claude
-  Code's own system prompt plus its built-in tool schemas. It is *not* an
-  absolute floor: an agent definition declaring `tools: Read` measures
-  **22,680**, because `tools:` gates which schemas load, not merely which may
-  execute. See the measurement companion.
-- **Addressable ~56k** — everything above it: the plugin set and the skill and
-  agent listings it generates, MCP configuration, and the instruction chain.
-  Roughly 3,900 of what the old figure called immovable is instruction content,
-  which is the most user-controllable material in the session.
+- **Floor 32,914** for a session loading every built-in tool: Claude Code's
+  system prompt and built-in tool schemas. Not an *absolute* floor: an agent
+  definition with `tools: Read` measures **22,680**, because `tools:` gates
+  which schemas load, not only which may execute. See the measurement companion.
+- **Addressable ~56k** — everything above it: plugins, their skill and agent
+  listings, MCP configuration, and the instruction chain. About 3,900 tokens
+  the old figure called immovable are instruction content, the most
+  user-controllable material in the session.
 
 Full nested decomposition, instrument properties, refuted hypotheses and the
 manual-invoke precondition:
 [`agent-context-measurement.md`](agent-context-measurement.md).
 
-Two things that are *not* the problem, tested rather than assumed:
+Two tested non-problems:
 
-- **MCP tool schemas.** The startup injection is a names-only index (94 names,
-  3,324 bytes). Setting `ENABLE_TOOL_SEARCH` to its documented maximally-eager
-  value costs ~1,200 tokens. Tool search is not a lever here.
-- **Agent listings.** The current enabled set computes to ~1,600 bytes.
+- **MCP tool schemas.** Startup injects only a names index (94 names, 3,324
+  bytes). The documented maximally-eager `ENABLE_TOOL_SEARCH` value costs
+  ~1,200 tokens; tool search is not a lever here.
+- **Agent listings.** The current enabled set is ~1,600 bytes.
 
 ## Which tree each harness reads
 
-The single most important table here: a cut only helps a harness that reads the
-tree being cut.
+A cut helps only the harness that reads the tree.
 
 | Harness | Reads | Entries today |
 | --- | --- | ---: |
@@ -66,31 +64,31 @@ tree being cut.
 | Hermes | Runs off-box; no local skill tree on the workstation | — |
 
 **Claude Code does not read `~/.agents/skills`.** Verified: `microsoft-foundry`
-lives in that tree, is shipped by no enabled plugin, and does not appear in a
-Claude session's skill listing. Every shared-tree name that *does* appear is
-there under its plugin prefix (`github-workflows:merge-pr`), not as the flat
-name the shared tree uses.
+is in that tree, shipped by no enabled plugin, yet absent from Claude's skill
+listing. Shared-tree names that do appear use plugin prefixes
+(`github-workflows:merge-pr`), not the tree's flat names.
 
-The consequence is the thing to remember: **`programs.agentSkills.activeGroups`
-scopes six harnesses and does nothing for Claude.** Claude's levers are its
-plugin set, `~/.claude/skills`, and `<repo>/.claude/skills`.
+Thus, **`programs.agentSkills.activeGroups` scopes six harnesses, not Claude.**
+Claude's levers are its plugin set, `~/.claude/skills`, and
+`<repo>/.claude/skills`.
 
 ### `~/.claude/skills` is the only unconditional Claude tree
 
-Two of Claude's three trees are conditional. A plugin skill is present only where
-that plugin is enabled, and enabling one for a single skill buys its whole bundle.
-`<repo>/.claude/skills` is managed by the direnv linker. `AGENTS.md` frontmatter
-selects groups as before. The linker also selects `cribl` for origins in
-`Cribl-Community/*` or `jpe-cribl/*`, and for repository names `cribl`,
-`cc-edge-*`, or `cc-stream-*`; those repositories do not need an `AGENTS.md`.
-Selected groups use the linker's normal group-derived MCP configuration.
+Two Claude trees are conditional: plugin skills appear only when enabled, and
+enabling a plugin for one skill buys its whole bundle. The direnv linker manages
+`<repo>/.claude/skills`; `AGENTS.md` frontmatter still selects groups. The
+linker also selects `cribl` for origins `Cribl-Community/*` or `jpe-cribl/*`,
+and repo names `cribl`, `cc-edge-*`, or `cc-stream-*`; these repos need no
+`AGENTS.md`. Selected groups use the linker's normal group-derived MCP
+configuration.
 
-So a skill that must reach Claude in *every* repository is linked into
-`~/.claude/skills` — `programs.agentSkills.claudeAlwaysListed`. Keep the list very
-short: each entry is listed in every session and every subagent, and a name an
-enabled plugin already ships would be listed twice. The repo linker excludes both
-sources from `<repo>/.claude/skills` for that reason. The other six harnesses need
-nothing extra; they read the shared root unconditionally.
+Link a skill needed in *every* repository into `~/.claude/skills` —
+`programs.agentSkills.claudeAlwaysListed`. Keep this list short: each entry is
+listed in every session and subagent, and an enabled plugin's name would appear
+twice. The repo linker excludes both sources from `<repo>/.claude/skills` to
+avoid duplicates.
+Other six harnesses need nothing extra; they read the shared root
+unconditionally.
 
 ## The three tiers
 
@@ -103,15 +101,15 @@ Every skill sits in exactly one tier. The default is the cheapest one.
 | **manual-invoke** | **Nothing** until called | `/name`, typed | Everything else. This is the default. |
 
 `manual-invoke` is `disable-model-invocation: true` in the skill's frontmatter.
-Claude Code documents such skills as staying "completely out of context until
-you invoke them with `/name`" — full reachability at zero listing cost.
+Claude Code says these skills stay "completely out of context until you invoke
+them with `/name`" — full reachability at zero listing cost.
 
 ### Harness support for tier 3 is not uniform
 
-`disable-model-invocation` is a Claude Code frontmatter key. It is **not** in
-the canonical spec at agentskills.io — only an open proposal there. Support
-elsewhere, per a peer session's check against each harness's own source and
-docs (not independently re-verified here):
+`disable-model-invocation` is a Claude Code frontmatter key, **not** in the
+agentskills.io canonical spec (only an open proposal). Support elsewhere is
+from a peer session's check of each harness's source and docs, not independently
+re-verified here:
 
 | Harness | Tier 3 support | Evidence |
 | --- | --- | --- |
@@ -122,12 +120,12 @@ docs (not independently re-verified here):
 | OpenCode | not supported | the open request was closed; the shipped fix is coarser than per-skill |
 | Gemini CLI / Antigravity | not supported | zero hits in the shared skill loader |
 
-Codex, Cursor, OpenCode and current qwen-code read `~/.agents/skills` natively.
-Claude Code does not read it at all (see above). Gemini CLI and Antigravity
-need the explicit symlinks this repo emits into their own tree.
+Codex, Cursor, OpenCode and current qwen-code read `~/.agents/skills` natively;
+Claude Code does not (see above). Gemini CLI and Antigravity need this repo's
+explicit symlinks into their own tree.
 
-Where a harness has no tier 3, scope its skills with group membership instead
-— present in the tree, or not. Do not promise a third tier it cannot deliver.
+Where a harness lacks tier 3, scope skills by group membership: present in the
+tree or not. Do not promise an unsupported tier.
 
 ## One declaration, many renderers
 
@@ -142,9 +140,10 @@ skill-groups: [core, homelab]
 that builds a site or user-facing HTML declares `web` for the Chrome web-platform
 guidance.
 
-Everything else is generated from that declaration plus the group→skill map
-nix-ai publishes at `~/.agents/skills/GROUPS.json` and the group→MCP-server map
-at `~/.agents/skills/GROUP-MCP.json` (`programs.agentSkills.groupMcpServers`):
+That declaration and nix-ai's group→skill map at
+`~/.agents/skills/GROUPS.json` plus group→MCP-server map at
+`~/.agents/skills/GROUP-MCP.json` (`programs.agentSkills.groupMcpServers`)
+generate everything else:
 
 | Output | Consumed by |
 | --- | --- |
@@ -152,8 +151,8 @@ at `~/.agents/skills/GROUP-MCP.json` (`programs.agentSkills.groupMcpServers`):
 | `<repo>/.claude/skills/` symlinks | Claude Code |
 | `<repo>/.mcp.json` (untracked) | Claude Code |
 
-Plugin scoping is a separate, committed mechanism (`ai-pack`, see
-[plugin-scoping.md](plugin-scoping.md)); the linker does not write
+Plugin scoping is separate and committed (`ai-pack`; see
+[plugin-scoping.md](plugin-scoping.md)). The linker does not write
 `.claude/settings.json`, `.codex/config.toml` or `opencode.json`.
 
 Renderer: `agent-skill-groups link`, invoked from
@@ -161,24 +160,23 @@ Renderer: `agent-skill-groups link`, invoked from
 `.envrc`. It manages only `/nix/store` symlinks and writes `.git/info/exclude`.
 
 **Never hand-write a per-harness file.** A second loading path beside the
-native one is what produced the 2026-09-02 regression: the shared tree was
-trimmed to 72 for the five harnesses that read it, while the linker
-simultaneously wrote 80 skills into `<repo>/.claude/skills` — the one tree
-Claude does read — taking `tofu-proxmox` from 82k to 133k–183k.
+native one caused the 2026-09-02 regression: the shared tree was trimmed to 72
+for its five readers, while the linker wrote 80 skills into
+`<repo>/.claude/skills` (Claude's tree), taking `tofu-proxmox` from 82k to
+133k–183k.
 
-The rule that follows: **the linker must emit each skill at its declared tier**,
-so a group-listed skill is linked and listed, and a manual-invoke skill is
-linked and marked. Linking everything at tier 1 is what costs.
+**The linker must emit each skill at its declared tier**: link and list
+group-listed skills; link and mark manual-invoke skills. Linking everything at
+tier 1 costs.
 
 ## Rules
 
-1. **Default to manual-invoke.** A skill earns a listing by being useful in
-   repos that have not declared its group.
+1. **Default to manual-invoke.** List a skill only if useful in repos that
+   have not declared its group.
 2. **Cut the tree the harness actually reads**, per the table above. A cut
    aimed at the wrong tree measures as zero.
-3. **Measure both directions before believing a lever.** Both `auto` and
-   `false` were tested for `ENABLE_TOOL_SEARCH`; the difference was ~1k, which
-   is how it was ruled out as a lever.
+3. **Measure both directions before believing a lever.** Testing `auto` and
+   `false` for `ENABLE_TOOL_SEARCH` showed a ~1k difference, ruling it out.
 4. **Nothing may become unreachable.** Moving a skill down a tier is only valid
    if it can still be invoked — by `/name`, or by declaring its group in the
    repo that needs it.
@@ -201,15 +199,15 @@ Per-harness native equivalents, no new code:
 | OpenCode | `opencode debug skill`, `opencode stats` |
 | qwen / agy | tree parity against `~/.agents/skills` |
 
-Targets: **main session < 90k**; **subagent < 60k** — reachable: it needs
-~20,700 cut from ~47,800 of configurable content, and the skill listing alone
-is 12,543.
+Targets: **main session < 90k**; **subagent < 60k**. Reaching the latter needs
+~20,700 cut from ~47,800 configurable tokens; the skill listing alone is
+12,543.
 
 ## Measured: MCP is the largest block, not skills
 
-Measured 2026-09-02 with `claude -p "reply OK"` in `nix-ai`, first-request
-tokens. This supersedes the initial framing of this document, which assumed the
-skill listing was the dominant cost.
+Measured 2026-09-02 in `nix-ai` with `claude -p "reply OK"`, first-request
+tokens. This supersedes the initial framing, which assumed the skill listing
+was the dominant cost.
 
 | Configuration | First request |
 | --- | ---: |
@@ -217,9 +215,8 @@ skill listing was the dominant cost.
 | `--strict-mcp-config` (no MCP) | 71,516 |
 | `--strict-mcp-config --setting-sources ''` | 36,693 |
 
-MCP tool schemas cost **39,795 tokens**. For comparison, in the same session the
-skill listing is 17,026, the agent listing 6,217, and the always-on instruction
-chain roughly 13,500.
+MCP tool schemas cost **39,795 tokens**. In the same session, the skill listing
+was 17,026, agent listing 6,217, and always-on instruction chain ~13,500.
 
 Isolating the local servers (`--strict-mcp-config --mcp-config <file>`):
 
@@ -229,9 +226,9 @@ Isolating the local servers (`--strict-mcp-config --mcp-config <file>`):
 | `codex,fabric,grep,time` | 76,990 | 5,474 |
 | all seven | 109,015 | 37,499 |
 
-Per server, over the four-server baseline: **zammad 22,139**, apple-events
-6,746, vikunja 3,140. A single incident-tracking server that a typical session
-never calls is one fifth of that session's entire context.
+Over the four-server baseline: **zammad 22,139**, apple-events 6,746, vikunja
+3,140. An incident-tracking server a typical session never calls costs one
+fifth of that session's context.
 
 Hence the third tier applies to MCP servers exactly as it does to skills; how
 servers are held out and attached per repository is in
@@ -239,8 +236,8 @@ servers are held out and attached per repository is in
 
 ### `ENABLE_TOOL_SEARCH` does not help — settled
 
-Tested as a real environment variable rather than a `--settings` override, which
-an earlier measurement had used and which does not reach the startup decision:
+The real environment-variable test supersedes an earlier `--settings` override,
+which does not reach the startup decision:
 `auto:10` 108,176 / `auto` 113,580 / unset 111,311 / `false` 111,311. The
 documented "load everything" value equals the default exactly. The knob is inert
-on this stack; the saving has to come from not attaching a server at all.
+on this stack; save by not attaching a server.
