@@ -1,4 +1,4 @@
-# agent-skill-groups — per-repository skill-tree linker driven by AGENTS.md.
+# agent-skill-groups — linker driven by AGENTS.md and recognized Cribl origins.
 {
   writeShellApplication,
   jq,

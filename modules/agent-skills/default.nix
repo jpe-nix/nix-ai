@@ -171,11 +171,11 @@ in
       groups = lib.mkDefault config.programs.agentSkills.categories;
 
       # B6 "topic-scoped skill groups": `iac`, `security`, `observability`,
-      # `splunk`, `web`, and `cribl` are opt-in per repository (repo-link/agent-skill-groups.sh links
-      # them in when the repo's AGENTS.md declares the group), not part of the
-      # global always-installed set. Every other category still deploys
-      # everywhere — unchanged default. A host that already sets activeGroups
-      # keeps its own list (mkDefault).
+      # `splunk`, `web`, and `cribl` are opt-in per repository. The linker adds
+      # declared groups, and selects `cribl` for recognized Cribl origins; these
+      # groups are not part of the global always-installed set. Every other
+      # category still deploys everywhere — unchanged default. A host that sets
+      # activeGroups keeps its own list (mkDefault).
       activeGroups = lib.mkDefault (
         builtins.filter (
           g:
