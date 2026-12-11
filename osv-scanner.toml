@@ -131,7 +131,7 @@ published version; no upstream fix exists. Tracked in jpe-nix/nix-ai#812.
 id = "PYSEC-2026-4405"
 ignoreUntil = 2027-01-11
 reason = """
-orjson 3.13.0 — PYSEC-2026-4405, loads() memoryview buffer bounds.
+orjson 3.13.0 — PYSEC-2026-4405, loads() use-after-free on a released memoryview.
 Transitive via langsmith in orchestrator/uv.lock. Already on the latest
 published version; no upstream fix exists. Tracked in jpe-nix/nix-ai#812.
 """
