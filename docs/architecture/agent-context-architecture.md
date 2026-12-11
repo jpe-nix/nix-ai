@@ -79,9 +79,11 @@ plugin set, `~/.claude/skills`, and `<repo>/.claude/skills`.
 
 Two of Claude's three trees are conditional. A plugin skill is present only where
 that plugin is enabled, and enabling one for a single skill buys its whole bundle.
-`<repo>/.claude/skills` is written by the direnv linker, which exits unless the
-repository has an `AGENTS.md` and links only the groups it declares; many declare
-none.
+`<repo>/.claude/skills` is managed by the direnv linker. `AGENTS.md` frontmatter
+selects groups as before. The linker also selects `cribl` for origins in
+`Cribl-Community/*` or `jpe-cribl/*`, and for repository names `cribl`,
+`cc-edge-*`, or `cc-stream-*`; those repositories do not need an `AGENTS.md`.
+Selected groups use the linker's normal group-derived MCP configuration.
 
 So a skill that must reach Claude in *every* repository is linked into
 `~/.claude/skills` — `programs.agentSkills.claudeAlwaysListed`. Keep the list very

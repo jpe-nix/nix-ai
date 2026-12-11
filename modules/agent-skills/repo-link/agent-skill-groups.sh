@@ -1,11 +1,12 @@
 # shellcheck shell=bash
-# Links the skill groups a repository declares into its own skill trees.
+# Links declared skill groups and auto-selects `cribl` for recognized origins.
 #
 #   agent-skill-groups link [repo-root]    create/prune links (quiet, exit 0)
 #   agent-skill-groups status [repo-root]  print declared groups and links
 #
 # Declaration: AGENTS.md frontmatter `skill-groups: [core, homelab]` (flow or
-# block list). Source: $HOME/.agents/skills/GROUPS.json, group -> name -> dir.
+# block list). Cribl origins also select `cribl` without requiring AGENTS.md.
+# Source: $HOME/.agents/skills/GROUPS.json, group -> name -> dir.
 # Targets: .agents/skills/<name> (Codex, Cursor, OpenCode, Antigravity, qwen)
 # and .claude/skills/<name> (Claude Code). Only symlinks into the Nix store are
 # ever created or removed; a repository's own skills are never touched.
@@ -27,7 +28,7 @@ origin="${origin#git@github.com:}"
 origin="$(printf '%s' "${origin%.git}" | tr '[:upper:]' '[:lower:]')"
 auto_cribl=false
 case "$origin" in
-  cribl-community/* | jpe-cribl/* | */cc-* | */*cribl*) auto_cribl=true ;;
+  cribl-community/* | jpe-cribl/* | */cribl | */cc-edge-* | */cc-stream-*) auto_cribl=true ;;
 esac
 [ -f "$root/AGENTS.md" ] || [ "$auto_cribl" = true ] || exit 0
 [ -f "$groups_file" ] || {

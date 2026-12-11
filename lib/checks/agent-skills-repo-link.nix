@@ -101,15 +101,36 @@
         [ "$(readlink .claude/skills/a)" = "$store/a" ]
         [ "$(readlink .agents/skills/b)" = "$store/b" ]
 
-        # A matching Cribl origin selects the group without an AGENTS.md; a
-        # repository with any other origin and no AGENTS.md gets nothing. Last,
-        # because it replaces GROUPS.json.
-        printf '{"cribl":{"a":"%s/a"}}' "$store" > "$HOME/GROUPS.json"
-        for repo in cribl-repo other-repo; do git init -q "$TMPDIR/$repo"; done
-        git -C "$TMPDIR/cribl-repo" remote add origin git@github.com:Cribl-Community/example.git
-        git -C "$TMPDIR/other-repo" remote add origin https://github.com/someone/other.git
-        (cd "$TMPDIR/cribl-repo" && agent-skill-groups link && [ "$(readlink .agents/skills/a)" = "$store/a" ])
-        (cd "$TMPDIR/other-repo" && agent-skill-groups link && [ ! -e .agents/skills/a ])
+        # Recognized Cribl orgs and repo families auto-select cribl. Explicit
+        # declarations still work and combine with remote-based selection.
+        # Last, because this replaces GROUPS.json.
+        printf '{"core":{"b":"%s/b"},"cribl":{"a":"%s/a"}}' "$store" "$store" > "$HOME/GROUPS.json"
+        for repo in cribl-ssh jpe-https cc-edge cc-stream cribl-name false-cribl false-cc manual declared; do
+          git init -q "$TMPDIR/$repo"
+        done
+        git -C "$TMPDIR/cribl-ssh" remote add origin git@github.com:Cribl-Community/example.git
+        git -C "$TMPDIR/jpe-https" remote add origin https://github.com/jpe-cribl/example.git
+        git -C "$TMPDIR/cc-edge" remote add origin https://github.com/acme/cc-edge-example.git
+        git -C "$TMPDIR/cc-stream" remote add origin git@github.com:acme/cc-stream-example.git
+        git -C "$TMPDIR/cribl-name" remote add origin https://github.com/acme/cribl.git
+        git -C "$TMPDIR/false-cribl" remote add origin https://github.com/acme/cribl-exporter.git
+        git -C "$TMPDIR/false-cc" remote add origin https://github.com/acme/cc-tools.git
+        git -C "$TMPDIR/manual" remote add origin https://github.com/acme/unrelated.git
+        printf -- '---\nskill-groups: [cribl]\n---\n' > "$TMPDIR/manual/AGENTS.md"
+        git -C "$TMPDIR/declared" remote add origin git@github.com:Cribl-Community/declared.git
+        printf -- '---\nskill-groups: [core]\n---\n' > "$TMPDIR/declared/AGENTS.md"
+
+        for repo in cribl-ssh jpe-https cc-edge cc-stream cribl-name; do
+          (cd "$TMPDIR/$repo" && agent-skill-groups link && [ "$(readlink .agents/skills/a)" = "$store/a" ])
+        done
+        [ "$(readlink "$TMPDIR/cribl-ssh/.claude/skills/a")" = "$store/a" ]
+        for repo in false-cribl false-cc; do
+          (cd "$TMPDIR/$repo" && agent-skill-groups link && [ ! -e .agents/skills/a ])
+        done
+        (cd "$TMPDIR/manual" && agent-skill-groups link && [ "$(readlink .agents/skills/a)" = "$store/a" ])
+        (cd "$TMPDIR/declared" && agent-skill-groups link &&
+          [ "$(readlink .agents/skills/a)" = "$store/a" ] &&
+          [ "$(readlink .agents/skills/b)" = "$store/b" ])
         touch "$out"
       '';
 }
