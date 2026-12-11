@@ -55,6 +55,12 @@ socket somewhere under the state directory. Nothing errors in that state — the
 bridge forwards a path that does not exist, so the fleet goes quiet rather than
 failing.
 
+Every guest also runs the Prometheus node exporter on TCP 9100. The shared
+base module in `flake/nixos-configurations.nix` enables
+`services.prometheus.exporters.node` with `openFirewall`, so the guest firewall
+admits the scrape. It lives in the base because the Debian install role that
+covers other guests cannot run on NixOS.
+
 ## How a pane becomes a classified agent
 
 Detection is rule-based, not process-name-based. herdr matches manifest rules
