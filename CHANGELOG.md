@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.74.0](https://github.com/jpe-nix/nix-ai/compare/v8.73.0...v8.74.0) (2026-12-11)
+
+
+### Features
+
+* **nixos:** run node_exporter on the Proxmox LXC guests ([#3407](https://github.com/jpe-nix/nix-ai/issues/3407)) ([c3c0ec5](https://github.com/jpe-nix/nix-ai/commit/c3c0ec5ce441fcf63f78d1a38f3976fdfe18387f))
+
 ## [8.73.0](https://github.com/jpe-nix/nix-ai/compare/v8.72.2...v8.73.0) (2026-12-11)
 
 
