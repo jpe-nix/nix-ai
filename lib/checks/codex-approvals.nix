@@ -5,6 +5,18 @@
 }:
 let
   sandboxDefaults = import ../../modules/codex/sandbox-defaults.nix;
+  requiredSandboxDomains = [
+    "galaxy.ansible.com"
+    "ansible-galaxy-ng.s3.dualstack.us-east-1.amazonaws.com"
+    "registry.opentofu.org"
+    "registry.terraform.io"
+    "releases.hashicorp.com"
+    "release-assets.githubusercontent.com"
+    "ghcr.io"
+    "pkg-containers.githubusercontent.com"
+    "cache.nixos.org"
+    "uploads.github.com"
+  ];
   overridden = mkHmConfig [
     {
       programs.codex = {
@@ -17,6 +29,11 @@ let
 in
 {
   codex-approvals =
+    assert
+      builtins.all (
+        domain: builtins.elem domain sandboxDefaults.networkProxyDomains
+      ) requiredSandboxDomains
+      || throw "Codex sandbox network defaults must include registry and release hosts";
     assert overridden.config.programs.codex.approvalPolicy == "never";
     assert overridden.config.programs.codex.approvalsReviewer == "user";
     assert overridden.config.programs.codex.writableRoots == [ "/tmp/codex-workspace" ];
