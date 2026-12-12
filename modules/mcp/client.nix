@@ -6,7 +6,7 @@
 # option definitions (excludedMcpServers + mcpServerNames) so each client only
 # supplies its normalizer.
 { lib }:
-{
+rec {
   callerKeyEnvFor =
     { callerId, callerRegistry }:
     let
@@ -89,6 +89,8 @@
       facadeCanaryClients ? { },
       facadeServer ? null,
       onDemand ? false,
+      callerId ? null,
+      callerRegistry ? null,
     }:
     let
       selected = facadeCanary || (client != null && (facadeCanaryClients.${client} or false));
@@ -96,7 +98,11 @@
         if selected then
           if onDemand then { } else { agent-facade = facadeServer; }
         else
-          lib.filterAttrs (name: _: !lib.elem name excluded) enabledServers;
+          # A client with no registered caller id has no gateway key, so it gets no A2A servers.
+          lib.filterAttrs (
+            name: server:
+            !lib.elem name excluded && (callerId != null || (server.clientGatewayKeyEnv or null) == null)
+          ) enabledServers;
       withClientName =
         server:
         if client == null || server.clientNameEnv == null then
@@ -108,8 +114,46 @@
               ${server.clientNameEnv} = client;
             };
           };
+      withCallerGatewayKey =
+        server:
+        if server.clientGatewayKeyEnv == null then
+          server
+        else
+          let
+            urlEnv =
+              if server.clientUrlEnv == null then
+                throw "MCP server `${server.command}` requires clientUrlEnv when clientGatewayKeyEnv is set"
+              else
+                server.clientUrlEnv;
+            keyEnv = callerKeyEnvFor {
+              inherit callerId callerRegistry;
+            };
+            script = ''
+              unset mcp_a2a_peer_url mcp_a2a_caller_token
+              mcp_a2a_peer_url="$${urlEnv}"
+              mcp_a2a_caller_token="$${keyEnv}"
+              unset ${lib.escapeShellArg urlEnv} ${lib.escapeShellArg keyEnv}
+              export A2A_PEERS="$mcp_a2a_peer_url"
+              export ${server.clientGatewayKeyEnv}="$mcp_a2a_caller_token"
+              exec "$@"
+            '';
+          in
+          (lib.removeAttrs server [
+            "clientUrlEnv"
+            "clientGatewayKeyEnv"
+          ])
+          // {
+            command = "sh";
+            args = [
+              "-c"
+              script
+              "a2a-mcp"
+              server.command
+            ]
+            ++ server.args;
+          };
     in
-    lib.mapAttrs (_: server: normalize (withClientName server)) clientServers;
+    lib.mapAttrs (_: server: normalize (withCallerGatewayKey (withClientName server))) clientServers;
 
   mkClientOptions = tool: {
     callerId = lib.mkOption {
