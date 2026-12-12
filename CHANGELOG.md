@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.77.1](https://github.com/jpe-nix/nix-ai/compare/v8.77.0...v8.77.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **mcp:** pass the A2A peer URL and caller key to the bridge, and give agy its caller id ([#3427](https://github.com/jpe-nix/nix-ai/issues/3427)) ([5c9e992](https://github.com/jpe-nix/nix-ai/commit/5c9e9929d2a93c22a9796df7e287794b9d4c76d7))
+
 ## [8.77.0](https://github.com/jpe-nix/nix-ai/compare/v8.76.0...v8.77.0) (2026-12-12)
 
 
