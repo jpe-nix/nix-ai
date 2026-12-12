@@ -7,7 +7,7 @@ let
     lib
     makeWrapper
     nodejs_24
-    pnpm_10
+    pnpm_12
     pnpmConfigHook
     stdenv
     ;
@@ -21,19 +21,19 @@ in
       owner = "mgcrea";
       repo = "mcp-a2a";
       rev = "46f6f190745369a2fbf7defef9c2f39524a3c423";
-      hash = lib.fakeHash;
+      hash = "sha256-LkG423arHhHRl+JSPVF+Z1WDr4ewSea7oGyMUzbTx9w=";
     };
 
     pnpmDeps = fetchPnpmDeps {
       inherit (finalAttrs) pname version src;
-      pnpm = pnpm_10;
+      pnpm = pnpm_12;
       fetcherVersion = 4;
-      hash = lib.fakeHash;
+      hash = "sha256-dV/Xi22lHD9njYeNsqvsuk7OYrSgQHTY7B0HjBVrfE0=";
     };
 
     nativeBuildInputs = [
       nodejs_24
-      pnpm_10
+      pnpm_12
       pnpmConfigHook
       makeWrapper
     ];
