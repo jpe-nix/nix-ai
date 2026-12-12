@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.75.0](https://github.com/jpe-nix/nix-ai/compare/v8.74.1...v8.75.0) (2026-12-12)
+
+
+### Features
+
+* **codex:** allow registry and release hosts in the sandbox ([#3418](https://github.com/jpe-nix/nix-ai/issues/3418)) ([a0ef761](https://github.com/jpe-nix/nix-ai/commit/a0ef7610f3032c4ebe86f4fcdbb0bc698d35527c))
+
 ## [8.74.1](https://github.com/jpe-nix/nix-ai/compare/v8.74.0...v8.74.1) (2026-12-12)
 
 
