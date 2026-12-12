@@ -42,7 +42,10 @@ let
       hmConfigWithHook.config.programs.aiMcp.gatewayKeyLaunchPrefixFor != null
       || throw "The gateway-key fixture did not set the launch-prefix hook";
     assert
-      builtins.attrNames wrappersWithHook == [ "claude" ]
+      builtins.attrNames wrappersWithHook == [
+        "agy"
+        "claude"
+      ]
       || throw "The key hook wrapped an unexpected launcher: ${builtins.toJSON (builtins.attrNames wrappersWithHook)}";
     assert
       wrappersNull == { }
