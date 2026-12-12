@@ -42,6 +42,18 @@ lib.types.submodule {
       type = lib.types.nullOr lib.types.str;
       default = null;
     };
+    # These fields keep only source variable names in the shared catalog. The
+    # client renderer maps the selected caller's key into the bridge child.
+    clientUrlEnv = lib.mkOption {
+      type = lib.types.nullOr (lib.types.strMatching "[A-Za-z_][A-Za-z0-9_]*");
+      default = null;
+      description = "Runtime URL environment variable forwarded to this stdio server by each shared client.";
+    };
+    clientGatewayKeyEnv = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = "Child environment variable populated from the calling client's registered gateway key.";
+    };
     cwd = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
