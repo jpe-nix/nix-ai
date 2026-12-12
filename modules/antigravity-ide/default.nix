@@ -33,7 +33,7 @@ let
     excluded = cfg.excludedMcpServers;
     normalize = server: formatters.utils.normalizeMcpServer (mcpClient.bridgeEnvHeaders pkgs server);
     client = "antigravity-ide";
-    callerId = cfg.callerId;
+    inherit (cfg) callerId;
     callerRegistry = config.programs.aiMcp.callerRegistry;
   };
 

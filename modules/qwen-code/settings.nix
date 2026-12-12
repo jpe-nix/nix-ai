@@ -125,8 +125,6 @@ let
     excluded = cfg.excludedMcpServers;
     normalize = server: normalizeMcpServer (mcpClient.bridgeEnvHeaders pkgs server);
     client = "qwen-code";
-    callerId = cfg.callerId;
-    callerRegistry = config.programs.aiMcp.callerRegistry;
   };
 
   baseSettings = {

@@ -98,7 +98,11 @@ rec {
         if selected then
           if onDemand then { } else { agent-facade = facadeServer; }
         else
-          lib.filterAttrs (name: _: !lib.elem name excluded) enabledServers;
+          # A client with no registered caller id has no gateway key, so it gets no A2A servers.
+          lib.filterAttrs (
+            name: server:
+            !lib.elem name excluded && (callerId != null || (server.clientGatewayKeyEnv or null) == null)
+          ) enabledServers;
       withClientName =
         server:
         if client == null || server.clientNameEnv == null then
@@ -134,14 +138,19 @@ rec {
               exec "$@"
             '';
           in
-          (lib.removeAttrs server [ "clientUrlEnv" "clientGatewayKeyEnv" ])
+          (lib.removeAttrs server [
+            "clientUrlEnv"
+            "clientGatewayKeyEnv"
+          ])
           // {
             command = "sh";
-            args = [ "-c" script "a2a-mcp" server.command ] ++ server.args;
-            # Codex starts stdio servers with a small allowlist; name only the
-            # runtime URL and this caller's own key. Other clients inherit the
-            # launching process environment and ignore this Codex-only field.
-            env_vars = if client == "codex" then lib.unique [ urlEnv keyEnv ] else [ ];
+            args = [
+              "-c"
+              script
+              "a2a-mcp"
+              server.command
+            ]
+            ++ server.args;
           };
     in
     lib.mapAttrs (_: server: normalize (withCallerGatewayKey (withClientName server))) clientServers;

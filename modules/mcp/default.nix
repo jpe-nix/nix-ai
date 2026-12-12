@@ -16,18 +16,15 @@ let
     inherit pkgs;
     inherit (config.programs.aiMcp) gatewayBaseUrl;
   };
-  a2aServers = lib.mapAttrs (
-    _: agent: {
-      command = "${mcpNodePkgs.mcp-a2a}/bin/a2a-mcp";
-      env.A2A_ALLOW_WRITES = "1";
-      disabled = !agent.enable;
-      clientUrlEnv = agent.urlEnv;
-      clientGatewayKeyEnv = "A2A_TOKEN";
-    }
-  ) config.programs.aiMcp.a2aAgents;
+  a2aServers = lib.mapAttrs (_: agent: {
+    command = "${mcpNodePkgs.mcp-a2a}/bin/a2a-mcp";
+    env.A2A_ALLOW_WRITES = "1";
+    disabled = !agent.enable;
+    clientUrlEnv = agent.urlEnv;
+    clientGatewayKeyEnv = "A2A_TOKEN";
+  }) config.programs.aiMcp.a2aAgents;
   a2aServerCollisions = builtins.filter (
-    name:
-    mcpCatalog ? ${name} || config.programs.aiMcp.extraOnDemandMcpServers ? ${name}
+    name: mcpCatalog ? ${name} || config.programs.aiMcp.extraOnDemandMcpServers ? ${name}
   ) (lib.attrNames a2aServers);
 
   # A stdio server with a launchPrefix launches as
@@ -100,18 +97,20 @@ in
     };
 
     a2aAgents = lib.mkOption {
-      type = lib.types.attrsOf (lib.types.submodule (
-        { name, ... }:
-        {
-          options = {
-            enable = lib.mkEnableOption "the ${name} A2A-backed MCP server";
-            urlEnv = lib.mkOption {
-              type = lib.types.strMatching "[A-Za-z_][A-Za-z0-9_]*";
-              description = "Runtime environment variable containing this A2A peer's base URL.";
+      type = lib.types.attrsOf (
+        lib.types.submodule (
+          { name, ... }:
+          {
+            options = {
+              enable = lib.mkEnableOption "the ${name} A2A-backed MCP server";
+              urlEnv = lib.mkOption {
+                type = lib.types.strMatching "[A-Za-z_][A-Za-z0-9_]*";
+                description = "Runtime environment variable containing this A2A peer's base URL.";
+              };
             };
-          };
-        }
-      ));
+          }
+        )
+      );
       default = { };
       description = ''
         Optional A2A agents exposed as local stdio MCP servers. Each entry is
