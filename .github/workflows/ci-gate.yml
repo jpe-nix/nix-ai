@@ -31,8 +31,8 @@ permissions:
 jobs:
   gate:
     needs: [changes, darwin-checks, lane-alias-names, lane-alias-parity]
-    # Always runs so a failed or cancelled job fails `gate / Merge Gate` instead of skipping it.
-    if: ${{ !cancelled() }}
+    # Always runs, even on cancellation, so a failed or cancelled job fails `gate / Merge Gate`.
+    if: ${{ always() }}
     permissions:
       contents: read
       pull-requests: read
