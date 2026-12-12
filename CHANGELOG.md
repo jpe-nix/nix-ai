@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.76.0](https://github.com/jpe-nix/nix-ai/compare/v8.75.0...v8.76.0) (2026-12-12)
+
+
+### Features
+
+* **mcp:** add A2A bridge server ([#3413](https://github.com/jpe-nix/nix-ai/issues/3413)) ([11ce785](https://github.com/jpe-nix/nix-ai/commit/11ce7859d58e39c52d0b59677a6c68597ce46fec))
+
 ## [8.75.0](https://github.com/jpe-nix/nix-ai/compare/v8.74.1...v8.75.0) (2026-12-12)
 
 
