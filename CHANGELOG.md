@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.74.1](https://github.com/jpe-nix/nix-ai/compare/v8.74.0...v8.74.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **ci:** run the merge gate on every result ([#3414](https://github.com/jpe-nix/nix-ai/issues/3414)) ([272b17e](https://github.com/jpe-nix/nix-ai/commit/272b17ef2edc6475a056dcdc4ef71d190be10eaa))
+
 ## [8.74.0](https://github.com/jpe-nix/nix-ai/compare/v8.73.0...v8.74.0) (2026-12-11)
 
 
