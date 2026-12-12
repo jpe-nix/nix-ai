@@ -31,9 +31,8 @@ permissions:
 jobs:
   gate:
     needs: [changes, darwin-checks, lane-alias-names, lane-alias-parity]
-    # A skipped Darwin check is fine; a failed or cancelled job leaves
-    # `gate / Merge Gate` unreported, which blocks the merge.
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+    # Always runs so a failed or cancelled job fails `gate / Merge Gate` instead of skipping it.
+    if: ${{ !cancelled() }}
     permissions:
       contents: read
       pull-requests: read
@@ -90,6 +89,8 @@ jobs:
         python:
           - 'mlx-server/**'
           - 'orchestrator/**'
+      caller_jobs: ${{ toJSON(needs) }}
+      caller_allowed_skips: darwin-checks
 
   # Darwin builds only when a Nix input changes on a develop PR. Promotions
   # (PRs into main) and push runs always run it.
