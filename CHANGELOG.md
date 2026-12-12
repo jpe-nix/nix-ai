@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.77.0](https://github.com/jpe-nix/nix-ai/compare/v8.76.0...v8.77.0) (2026-12-12)
+
+
+### Features
+
+* **specialists:** remove the youtrack-specialist subagent ([#3424](https://github.com/jpe-nix/nix-ai/issues/3424)) ([d84d215](https://github.com/jpe-nix/nix-ai/commit/d84d21566632665969a1200349dd7923b0b3a131))
+
 ## [8.76.0](https://github.com/jpe-nix/nix-ai/compare/v8.75.0...v8.76.0) (2026-12-12)
 
 
