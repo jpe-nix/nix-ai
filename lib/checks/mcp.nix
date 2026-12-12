@@ -265,3 +265,4 @@ in
     rendererNamesOf
     ;
 }
+// import ./mcp-a2a-bridge.nix { inherit pkgs; }

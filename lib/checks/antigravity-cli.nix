@@ -136,9 +136,9 @@ in
         expected = "auto";
       }
       {
-        name = "antigravity-cli.callerId unset (no gateway-key launcher wrap)";
+        name = "antigravity-cli.callerId is its registered gateway caller";
         actual = cfg.callerId;
-        expected = null;
+        expected = "antigravity-cli";
       }
       {
         name = "antigravity-cli.guards.swarmPolicy";
