@@ -111,6 +111,8 @@ let
     excluded = cfg.excludedMcpServers;
     normalize = normalizeMcpServer;
     client = "opencode";
+    callerId = cfg.callerId;
+    callerRegistry = config.programs.aiMcp.callerRegistry;
   };
 
   # Router aliases are names only; the homelab router owns their mappings.

@@ -85,6 +85,8 @@ let
     excluded = config.programs.claude.excludedMcpServers;
     normalize = normalizeClaudeMcpServer;
     client = "claude";
+    callerId = config.programs.claude.callerId;
+    callerRegistry = config.programs.aiMcp.callerRegistry;
   };
   mcpServerNames = lib.attrNames mcpServers;
 
@@ -94,6 +96,8 @@ let
     excluded = config.programs.claude.excludedMcpServers;
     normalize = normalizeClaudeMcpServer;
     client = "claude";
+    callerId = config.programs.claude.callerId;
+    callerRegistry = config.programs.aiMcp.callerRegistry;
   };
 
   # Servers held out of the always-on profile (programs.aiMcp.onDemandServers)
@@ -108,6 +112,8 @@ let
     normalize = normalizeClaudeMcpServer;
     client = "claude";
     onDemand = true;
+    callerId = config.programs.claude.callerId;
+    callerRegistry = config.programs.aiMcp.callerRegistry;
   };
 
   onDemandMcpFiles = lib.mapAttrs' (name: server: {

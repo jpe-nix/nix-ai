@@ -98,6 +98,8 @@ let
     excluded = cfg.excludedMcpServers;
     normalize = normalizeMcpServer;
     client = "codex";
+    callerId = cfg.callerId;
+    callerRegistry = config.programs.aiMcp.callerRegistry;
   };
 
   # Specialist-owned servers render into their specialist role only, never into
@@ -107,6 +109,8 @@ let
     excluded = cfg.excludedMcpServers;
     normalize = normalizeMcpServer;
     client = "codex";
+    callerId = cfg.callerId;
+    callerRegistry = config.programs.aiMcp.callerRegistry;
   };
   specialist = import ./specialist-agents.nix {
     inherit

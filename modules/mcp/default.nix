@@ -11,6 +11,24 @@
 
 let
   mcpServerModule = import ./server-module.nix { inherit lib; };
+  mcpNodePkgs = import ./packages-node.nix { inherit pkgs; };
+  mcpCatalog = import ./catalog.nix {
+    inherit pkgs;
+    inherit (config.programs.aiMcp) gatewayBaseUrl;
+  };
+  a2aServers = lib.mapAttrs (
+    _: agent: {
+      command = "${mcpNodePkgs.mcp-a2a}/bin/a2a-mcp";
+      env.A2A_ALLOW_WRITES = "1";
+      disabled = !agent.enable;
+      clientUrlEnv = agent.urlEnv;
+      clientGatewayKeyEnv = "A2A_TOKEN";
+    }
+  ) config.programs.aiMcp.a2aAgents;
+  a2aServerCollisions = builtins.filter (
+    name:
+    mcpCatalog ? ${name} || config.programs.aiMcp.extraOnDemandMcpServers ? ${name}
+  ) (lib.attrNames a2aServers);
 
   # A stdio server with a launchPrefix launches as
   #   <launchPrefix...> <command> <args>
@@ -78,6 +96,28 @@ in
         Maps a server's `env_vars` to the argv prefix that supplies them. Set
         once by the consumer; applied to every stdio server with `env_vars`
         and no `launchPrefix` of its own.
+      '';
+    };
+
+    a2aAgents = lib.mkOption {
+      type = lib.types.attrsOf (lib.types.submodule (
+        { name, ... }:
+        {
+          options = {
+            enable = lib.mkEnableOption "the ${name} A2A-backed MCP server";
+            urlEnv = lib.mkOption {
+              type = lib.types.strMatching "[A-Za-z_][A-Za-z0-9_]*";
+              description = "Runtime environment variable containing this A2A peer's base URL.";
+            };
+          };
+        }
+      ));
+      default = { };
+      description = ''
+        Optional A2A agents exposed as local stdio MCP servers. Each entry is
+        disabled by default and names only the runtime variable holding its
+        peer URL. The calling client's registered agentgateway key is mapped
+        into A2A_TOKEN when its profile renders.
       '';
     };
 
@@ -203,6 +243,7 @@ in
   };
 
   config.programs.aiMcp = {
+    a2aAgents.youtrack-clerk.urlEnv = "YOUTRACK_CLERK_A2A_URL";
     onDemandServers = [
       "apple-events"
       "zammad"
@@ -217,12 +258,7 @@ in
     ];
     # Plain (priority-100) assignment so per-server host overrides merge — see
     # the `servers` option description above.
-    servers =
-      (import ./catalog.nix {
-        inherit pkgs;
-        inherit (config.programs.aiMcp) gatewayBaseUrl;
-      })
-      // config.programs.aiMcp.extraOnDemandMcpServers;
+    servers = mcpCatalog // config.programs.aiMcp.extraOnDemandMcpServers // a2aServers;
     enabledServers = withLaunchPrefix (
       lib.filterAttrs (
         name: server:
@@ -258,6 +294,10 @@ in
     {
       assertion = lib.unique specialistOwned == specialistOwned;
       message = "programs.aiMcp: an MCP server is owned by more than one specialist in lib/specialists.nix: ${builtins.toJSON specialistOwned}";
+    }
+    {
+      assertion = a2aServerCollisions == [ ];
+      message = "programs.aiMcp.a2aAgents names conflict with existing MCP servers: ${builtins.toJSON a2aServerCollisions}";
     }
   ];
 }

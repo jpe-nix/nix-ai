@@ -109,6 +109,8 @@ let
     excluded = cfg.excludedMcpServers;
     normalize = server: formatters.utils.normalizeMcpServer (mcpClient.bridgeEnvHeaders pkgs server);
     client = "antigravity-cli";
+    callerId = cfg.callerId;
+    callerRegistry = config.programs.aiMcp.callerRegistry;
   };
 
   facadeCanarySelected =
