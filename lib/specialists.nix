@@ -22,14 +22,6 @@ in
 [
   (
     {
-      name = "youtrack-specialist";
-      description = "YouTrack specialist: finds, creates, updates and comments on YouTrack issues by calling the clerk through the ask-clerk skill (model agent-youtrack-clerk), verifying writes by the clerk's readback.";
-      prompt = "applications/youtrack-specialist.md";
-    }
-    // clerkCaller
-  )
-  (
-    {
       name = "vikunja-specialist";
       description = "Vikunja specialist: finds, files, labels, relates, comments on and completes Vikunja tasks by calling the clerk through the ask-clerk skill (model agent-vikunja-clerk), verifying writes by the clerk's readback.";
       prompt = "applications/vikunja-specialist.md";
