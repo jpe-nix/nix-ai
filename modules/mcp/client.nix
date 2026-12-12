@@ -130,8 +130,8 @@ rec {
             };
             script = ''
               unset mcp_a2a_peer_url mcp_a2a_caller_token
-              mcp_a2a_peer_url="$${urlEnv}"
-              mcp_a2a_caller_token="$${keyEnv}"
+              mcp_a2a_peer_url="''${${urlEnv}}"
+              mcp_a2a_caller_token="''${${keyEnv}}"
               unset ${lib.escapeShellArg urlEnv} ${lib.escapeShellArg keyEnv}
               export A2A_PEERS="$mcp_a2a_peer_url"
               export ${server.clientGatewayKeyEnv}="$mcp_a2a_caller_token"
