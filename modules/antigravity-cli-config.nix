@@ -87,6 +87,11 @@ let
     "read_file(${gitDir})"
   ];
 
+  # An enabled A2A agent's bridge tools run without a prompt, as Claude Code allows mcp__<name>__*.
+  a2aPermissions = lib.mapAttrsToList (name: _: "mcp(${name}/*)") (
+    lib.filterAttrs (_: agent: agent.enable) config.programs.aiMcp.a2aAgents
+  );
+
   commandRules =
     commands: map (command: "command(${command})") (formatters.utils.flattenCommands commands);
 
@@ -214,6 +219,7 @@ let
     ++ fastSubagentPermissions
     ++ instructionPermissions
     ++ workspacePermissions
+    ++ a2aPermissions
   );
   askRules = lib.unique (commandRules permissions.ask);
   denyRules = lib.unique (commandRules permissions.deny);
