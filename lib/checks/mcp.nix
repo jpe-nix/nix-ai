@@ -266,3 +266,4 @@ in
     ;
 }
 // import ./mcp-a2a-bridge.nix { inherit pkgs; }
+// import ./mcp-a2a-card-path.nix { inherit pkgs; }
