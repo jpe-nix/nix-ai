@@ -1,0 +1,103 @@
+diff --git a/src/client/peer.ts b/src/client/peer.ts
+--- a/src/client/peer.ts
++++ b/src/client/peer.ts
+@@ -55,3 +55,6 @@ export class PeerClient {
+   private readonly clients = new Map<string, A2APeerClient>();
++  /** Cards fetched during this process take precedence over persisted state. */
++  private readonly refreshedCards = new Map<string, AgentCard>();
++  private startupRefresh: Promise<void> = Promise.resolve();
+   /** The same authenticating, retrying fetch the SDK transports get. */
+   private readonly rpcFetch: typeof fetch;
+@@ -99,12 +99,19 @@ export class PeerClient {
+   /** Fetch a peer's card, cache it, and return it. Always refetches. */
+   async discover(url: string): Promise<AgentCard> {
+     const base = normalizeBase(url);
+-    try {
+-      const card = await this.resolver.resolve(`${base}/`);
+-      this.cache.put(base, card);
+-      this.clients.delete(base);
+-      return card;
+-    } catch (err) {
+-      throw new PeerUnreachableError(base, err);
+-    }
++    let card: AgentCard;
++    try {
++      card = await this.resolver.resolve(`${base}/`);
++    } catch (err) {
++      throw new PeerUnreachableError(base, err);
++    }
++    this.refreshedCards.set(base, card);
++    try {
++      this.cache.put(base, card);
++    } catch (err) {
++      const reason = err instanceof Error ? err.message : String(err);
++      this.opts.logger?.warn?.(`could not persist Agent Card for ${base}: ${reason}`);
++    }
++    this.clients.delete(base);
++    return card;
+   }
+@@ -114,4 +121,45 @@ export class PeerClient {
+-  /** The card from cache, or a fresh fetch when nothing is cached yet. */
++  /** Refresh every known peer at startup, using a valid cached card only on fetch failure. */
++  refreshKnownPeers(): Promise<void> {
++    const urls = new Set(
++      [this.opts.daemonUrl, ...this.opts.configuredPeers, ...this.cache.all().map(({ url }) => url)].map(
++        normalizeBase,
++      ),
++    );
++
++    this.startupRefresh = Promise.all(
++      [...urls].map(async (url) => {
++        try {
++          await this.discover(url);
++          this.opts.logger?.warn?.(`refreshed Agent Card from ${url}`);
++        } catch {
++          const cached = this.cache.get(url);
++          if (cached) {
++            try {
++              const card = this.resolver.normalizeAgentCard(cached.card);
++              this.refreshedCards.set(url, card);
++              this.opts.logger?.warn?.(`using cached Agent Card for ${url} after refresh failed`);
++              return;
++            } catch {
++              /* An unreadable cached card cannot route requests. */
++            }
++          }
++          this.opts.logger?.warn?.(`Agent Card refresh failed for ${url}; no valid cached card`);
++        }
++      }),
++    ).then(() => undefined);
++    return this.startupRefresh;
++  }
++
++  /** Wait for startup refresh before reporting peer state. */
++  async readyPeers(): Promise<PeerSummary[]> {
++    await this.startupRefresh;
++    return this.peers();
++  }
++
++  /** The card from cache, or a fresh fetch when nothing is cached yet. */
+   async card(url: string): Promise<AgentCard> {
+     const base = normalizeBase(url);
++    await this.startupRefresh;
++    const refreshed = this.refreshedCards.get(base);
++    if (refreshed) return refreshed;
+     const cached = this.cache.get(base);
+diff --git a/src/cli.ts b/src/cli.ts
+--- a/src/cli.ts
++++ b/src/cli.ts
+@@ -37,5 +37,6 @@ const main = async (): Promise<void> => {
+   );
+   const config = loadConfig();
+-  const { server, channel } = createServer({ config, logger: stderrLogger });
++  const { server, peers, channel } = createServer({ config, logger: stderrLogger });
++  void peers.refreshKnownPeers();
+   const transport = new StdioServerTransport();
+   await server.connect(transport);
+   stderrLogger.warn(
+diff --git a/src/tools/agents.ts b/src/tools/agents.ts
+--- a/src/tools/agents.ts
++++ b/src/tools/agents.ts
+@@ -27,1 +27,1 @@ export const registerAgentTools = (server: McpServer, ctx: ToolContext): void => {
+-        agents: ctx.peers.peers().map((peer) => ({
++        agents: (await ctx.peers.readyPeers()).map((peer) => ({
