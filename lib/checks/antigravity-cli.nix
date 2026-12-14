@@ -20,6 +20,12 @@ let
     }
   ];
   mcpCfg = hmConfigMcp.config.programs.antigravity-cli;
+  hmConfigA2a = mkHmConfig [
+    {
+      programs.aiMcp.a2aAgents.youtrack-clerk.enable = true;
+    }
+  ];
+  a2aAllow = hmConfigA2a.config.programs.antigravity-cli.generatedSettings.permissions.allow;
   mcpServers = mcpCfg.generatedMcpConfig.mcpServers or { };
   remoteServers = builtins.filter (
     server: builtins.isAttrs server && (server ? serverUrl || server ? httpUrl)
@@ -208,6 +214,15 @@ in
       || throw "Antigravity deny rules missing ${builtins.toJSON expectedDeny}; first rendered: ${builtins.toJSON (lib.take 12 deny)}";
     assert builtins.all (rule: lib.hasPrefix "command(" rule) deny;
     helpers.mkMarker "check-antigravity-cli-native-permissions" "Antigravity settings use native permission rules for allowed reads, helper commands, and shared hard denies";
+
+  antigravity-cli-a2a-permissions =
+    assert
+      builtins.elem "mcp(youtrack-clerk/*)" a2aAllow
+      || throw "Antigravity allow rules miss the enabled A2A agent youtrack-clerk";
+    assert
+      !(builtins.elem "mcp(youtrack-clerk/*)" settings.permissions.allow)
+      || throw "Antigravity allows youtrack-clerk while the agent is disabled";
+    helpers.mkMarker "check-antigravity-cli-a2a-permissions" "Antigravity allows the tools of each enabled A2A agent and no other";
 
   antigravity-cli-mcp-config =
     assert
