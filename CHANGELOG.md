@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.78.0](https://github.com/jpe-nix/nix-ai/compare/v8.77.2...v8.78.0) (2026-12-14)
+
+
+### Features
+
+* **antigravity:** allow the tools of each enabled A2A agent ([#3433](https://github.com/jpe-nix/nix-ai/issues/3433)) ([d3e7139](https://github.com/jpe-nix/nix-ai/commit/d3e713948a4254b83dc3ba122b10af8056eb9b32))
+
 ## [8.77.2](https://github.com/jpe-nix/nix-ai/compare/v8.77.1...v8.77.2) (2026-12-14)
 
 
