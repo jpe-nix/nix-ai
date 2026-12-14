@@ -37,6 +37,9 @@ in
     assert
       !(lib.hasInfix "\${" script)
       || throw "A2A bridge script args[1] must not contain braced shell variable references";
+    assert
+      lib.hasInfix ("\"$" + "PEER_A2A_URL") script
+      || throw "A2A bridge script args[1] must read the URL from its configured environment variable";
     pkgs.runCommand "check-mcp-a2a-bridge-env" { } ''
       got=$(PEER_A2A_URL=https://peer.example.invalid GATEWAY_KEY_CLAUDE_CODE=caller-key \
         ${pkgs.dash}/bin/dash -c ${lib.escapeShellArg script} \
