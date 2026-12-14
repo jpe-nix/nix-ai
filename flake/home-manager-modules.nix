@@ -68,7 +68,7 @@ in
       ../modules/default.nix
       nix-herdr.homeManagerModules.default
       ../modules/herdr
-      (import "${nix-agent-sandbox-src}/nix/zcode-job-module.nix")
+      (import "${nix-agent-sandbox-src}/nix/untrusted-job-module.nix")
       (
         {
           config,
@@ -78,8 +78,8 @@ in
         }:
         {
           # The dispatcher client is safe on Darwin; keep its connection config opt-in.
-          home.packages = lib.optionals (pkgs.stdenv.isDarwin && config.programs.zcode-job.disabled) [
-            config.programs.zcode-job.package
+          home.packages = lib.optionals (pkgs.stdenv.isDarwin && config.programs.untrusted-job.disabled) [
+            config.programs.untrusted-job.package
           ];
         }
       )
