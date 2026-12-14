@@ -216,9 +216,11 @@ in
     helpers.mkMarker "check-antigravity-cli-native-permissions" "Antigravity settings use native permission rules for allowed reads, helper commands, and shared hard denies";
 
   antigravity-cli-a2a-permissions =
-    assert builtins.elem "mcp(youtrack-clerk/*)" a2aAllow
+    assert
+      builtins.elem "mcp(youtrack-clerk/*)" a2aAllow
       || throw "Antigravity allow rules miss the enabled A2A agent youtrack-clerk";
-    assert !(builtins.elem "mcp(youtrack-clerk/*)" settings.permissions.allow)
+    assert
+      !(builtins.elem "mcp(youtrack-clerk/*)" settings.permissions.allow)
       || throw "Antigravity allows youtrack-clerk while the agent is disabled";
     helpers.mkMarker "check-antigravity-cli-a2a-permissions" "Antigravity allows the tools of each enabled A2A agent and no other";
 
