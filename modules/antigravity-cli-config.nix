@@ -87,6 +87,11 @@ let
     "read_file(${gitDir})"
   ];
 
+  # An enabled A2A agent's bridge tools run without a prompt, as Claude Code allows mcp__<name>__*.
+  a2aPermissions = lib.mapAttrsToList (name: _: "mcp(${name}/*)") (
+    lib.filterAttrs (_: agent: agent.enable) config.programs.aiMcp.a2aAgents
+  );
+
   commandRules =
     commands: map (command: "command(${command})") (formatters.utils.flattenCommands commands);
 
@@ -109,6 +114,8 @@ let
     excluded = cfg.excludedMcpServers;
     normalize = server: formatters.utils.normalizeMcpServer (mcpClient.bridgeEnvHeaders pkgs server);
     client = "antigravity-cli";
+    inherit (cfg) callerId;
+    callerRegistry = config.programs.aiMcp.callerRegistry;
   };
 
   facadeCanarySelected =
@@ -212,6 +219,7 @@ let
     ++ fastSubagentPermissions
     ++ instructionPermissions
     ++ workspacePermissions
+    ++ a2aPermissions
   );
   askRules = lib.unique (commandRules permissions.ask);
   denyRules = lib.unique (commandRules permissions.deny);
@@ -259,6 +267,7 @@ in
   config = {
     programs.antigravity-cli = {
       enable = lib.mkDefault true;
+      callerId = "antigravity-cli";
       package = lib.mkDefault llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.antigravity-cli;
       validateSettings.enable = true;
       # No session starts a swarm unless the user asked, or launches a costlier agent.

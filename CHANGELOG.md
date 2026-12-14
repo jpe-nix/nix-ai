@@ -1,5 +1,40 @@
 # Changelog
 
+## [8.78.0](https://github.com/jpe-nix/nix-ai/compare/v8.77.2...v8.78.0) (2026-12-14)
+
+
+### Features
+
+* **antigravity:** allow the tools of each enabled A2A agent ([#3433](https://github.com/jpe-nix/nix-ai/issues/3433)) ([d3e7139](https://github.com/jpe-nix/nix-ai/commit/d3e713948a4254b83dc3ba122b10af8056eb9b32))
+
+## [8.77.2](https://github.com/jpe-nix/nix-ai/compare/v8.77.1...v8.77.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* **mcp:** resolve the A2A agent card under the peer's full path ([#3430](https://github.com/jpe-nix/nix-ai/issues/3430)) ([4e2bac8](https://github.com/jpe-nix/nix-ai/commit/4e2bac82bc78569471751757ddeeea7099f59a92))
+
+## [8.77.1](https://github.com/jpe-nix/nix-ai/compare/v8.77.0...v8.77.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **mcp:** pass the A2A peer URL and caller key to the bridge, and give agy its caller id ([#3427](https://github.com/jpe-nix/nix-ai/issues/3427)) ([5c9e992](https://github.com/jpe-nix/nix-ai/commit/5c9e9929d2a93c22a9796df7e287794b9d4c76d7))
+
+## [8.77.0](https://github.com/jpe-nix/nix-ai/compare/v8.76.0...v8.77.0) (2026-12-12)
+
+
+### Features
+
+* **specialists:** remove the youtrack-specialist subagent ([#3424](https://github.com/jpe-nix/nix-ai/issues/3424)) ([d84d215](https://github.com/jpe-nix/nix-ai/commit/d84d21566632665969a1200349dd7923b0b3a131))
+
+## [8.76.0](https://github.com/jpe-nix/nix-ai/compare/v8.75.0...v8.76.0) (2026-12-12)
+
+
+### Features
+
+* **mcp:** add A2A bridge server ([#3413](https://github.com/jpe-nix/nix-ai/issues/3413)) ([11ce785](https://github.com/jpe-nix/nix-ai/commit/11ce7859d58e39c52d0b59677a6c68597ce46fec))
+
 ## [8.75.0](https://github.com/jpe-nix/nix-ai/compare/v8.74.1...v8.75.0) (2026-12-12)
 
 
