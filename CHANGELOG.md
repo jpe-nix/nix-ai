@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.80.0](https://github.com/jpe-nix/nix-ai/compare/v8.79.1...v8.80.0) (2026-12-14)
+
+
+### Features
+
+* **agent-sandbox:** use the untrusted-job runner module ([#3442](https://github.com/jpe-nix/nix-ai/issues/3442)) ([dddc0c8](https://github.com/jpe-nix/nix-ai/commit/dddc0c84f76035d3c33891822725efe16a77210b))
+
 ## [8.79.1](https://github.com/jpe-nix/nix-ai/compare/v8.79.0...v8.79.1) (2026-12-14)
 
 
