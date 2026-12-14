@@ -24,6 +24,8 @@ in
       hash = "sha256-LkG423arHhHRl+JSPVF+Z1WDr4ewSea7oGyMUzbTx9w=";
     };
 
+    patches = [ ./patches/mcp-a2a-card-base-slash.patch ];
+
     pnpmDeps = fetchPnpmDeps {
       inherit (finalAttrs) pname version src;
       pnpm = pnpm_12;

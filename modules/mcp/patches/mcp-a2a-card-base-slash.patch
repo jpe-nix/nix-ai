@@ -1,0 +1,12 @@
+The SDK resolves the card path relative to the base, so the base keeps a trailing slash to stay inside the peer's path.
+--- a/src/client/peer.ts
++++ b/src/client/peer.ts
+@@ -103,7 +103,7 @@
+   async discover(url: string): Promise<AgentCard> {
+     const base = normalizeBase(url);
+     try {
+-      const card = await this.resolver.resolve(base);
++      const card = await this.resolver.resolve(`${base}/`);
+       this.cache.put(base, card);
+       this.clients.delete(base);
+       return card;
