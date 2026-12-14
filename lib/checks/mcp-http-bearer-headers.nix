@@ -49,7 +49,7 @@ in
         "--"
         "sh"
         "-c"
-        "printf '{\"Authorization\":\"Bearer %s\"}\\\\n' \"$TEST_TOKEN\""
+        "printf '{\"Authorization\":\"Bearer %s\"}\\n' \"$TEST_TOKEN\""
       ]
       || throw "Claude did not render the on-demand bearer env var as a prefixed per-connection header helper: ${builtins.toJSON claudeHttpTest}";
     helpers.mkMarker "check-mcp-on-demand-codex-auth" "Claude and Codex render selected on-demand bearer-authenticated MCP servers";
@@ -70,7 +70,7 @@ in
         "--"
         "sh"
         "-c"
-        "printf '{\"Authorization\":\"Bearer %s\"}\\\\n' \"$SPLUNK_MCP_TOKEN\""
+        "printf '{\"Authorization\":\"Bearer %s\"}\\n' \"$SPLUNK_MCP_TOKEN\""
       ]
       && !((claudeSplunkLaunchPrefix.mcpServers.splunk.headers or { }) ? Authorization)
       || throw "Claude's Splunk route did not render its bearer helper through the configured launch prefix: ${builtins.toJSON claudeSplunkLaunchPrefix}";
