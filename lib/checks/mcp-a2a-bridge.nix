@@ -26,13 +26,20 @@ let
       callerId = "claude-code";
       callerRegistry = registry;
     }).peer;
+  script = builtins.elemAt rendered.args 1;
 in
 {
   mcp-a2a-bridge-env =
     assert rendered.command == "sh" || throw "A2A bridge server must render through the sh wrapper";
+    assert
+      lib.strings.trim script == script
+      || throw "A2A bridge script args[1] must have no leading or trailing whitespace";
+    assert
+      !(lib.hasInfix "\${" script)
+      || throw "A2A bridge script args[1] must not contain braced shell variable references";
     pkgs.runCommand "check-mcp-a2a-bridge-env" { } ''
       got=$(PEER_A2A_URL=https://peer.example.invalid GATEWAY_KEY_CLAUDE_CODE=caller-key \
-        ${pkgs.dash}/bin/dash -c ${lib.escapeShellArg (lib.elemAt rendered.args 1)} \
+        ${pkgs.dash}/bin/dash -c ${lib.escapeShellArg script} \
         ${lib.escapeShellArgs (lib.drop 2 rendered.args)})
       want='https://peer.example.invalid|caller-key|unset|unset'
       if [ "$got" != "$want" ]; then
