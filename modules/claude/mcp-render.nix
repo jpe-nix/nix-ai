@@ -11,6 +11,7 @@
 }:
 let
   mcpClient = import ../mcp/client.nix { inherit lib; };
+  claudeHeadersHelper = import ./mcp-headers-helper.nix { inherit lib; };
   facadeCanarySelected =
     config.programs.aiMcp.facadeCanary || config.programs.aiMcp.facadeCanaryClients.claude;
   callerFacadeServer =
@@ -35,11 +36,11 @@ let
   normalizeClaudeMcpServer =
     original:
     let
-      bearerTokenEnvVar = original.bearer_token_env_var;
+      bearerTokenEnvVar = original.bearer_token_env_var or null;
       bearerTokenLaunchPrefix =
         if bearerTokenEnvVar == null then
           [ ]
-        else if original.launchPrefix != [ ] then
+        else if (original.launchPrefix or [ ]) != [ ] then
           original.launchPrefix
         else if config.programs.aiMcp.launchPrefixFor != null then
           config.programs.aiMcp.launchPrefixFor [ bearerTokenEnvVar ]
@@ -51,7 +52,10 @@ let
       # every connection, avoiding OAuth discovery and stale session headers.
       envHeaders =
         lib.optional
-          (bearerTokenEnvVar != null && (bearerTokenUsesLaunchPrefix || !(original.headers ? Authorization)))
+          (
+            bearerTokenEnvVar != null
+            && (bearerTokenUsesLaunchPrefix || !((original.headers or { }) ? Authorization))
+          )
           {
             name = "Authorization";
             prefix = "Bearer ";
@@ -60,35 +64,16 @@ let
         ++ lib.mapAttrsToList (name: var: {
           inherit name var;
           prefix = "";
-        }) original.env_http_headers;
-      headerFormat = "{${
-        lib.concatMapStringsSep "," (
-          header: "${builtins.toJSON header.name}:${builtins.toJSON "${header.prefix}%s"}"
-        ) envHeaders
-      }}\\n";
-      headersHelperScript = "printf ${lib.escapeShellArg headerFormat} ${
-        lib.concatMapStringsSep " " (header: "\"$" + header.var + "\"") envHeaders
-      }";
-      unprefixedHeadersHelper = "printf ${lib.escapeShellArg "{${lib.concatMapStringsSep "," (header: "${builtins.toJSON header.name}:${builtins.toJSON "${header.prefix}%s"}") envHeaders}}\\n"} ${
-        lib.concatMapStringsSep " " (header: "\"\${${header.var}}\"") envHeaders
-      }";
+        }) (original.env_http_headers or { });
       server =
         if envHeaders != [ ] then
           original
           // {
-            headersHelper =
-              if bearerTokenUsesLaunchPrefix then
-                lib.escapeShellArgs (
-                  bearerTokenLaunchPrefix
-                  ++ [
-                    "sh"
-                    "-c"
-                    headersHelperScript
-                  ]
-                )
-              else
-                unprefixedHeadersHelper;
-            headers = builtins.removeAttrs original.headers (map (header: header.name) envHeaders);
+            headersHelper = claudeHeadersHelper {
+              headers = envHeaders;
+              launchPrefix = bearerTokenLaunchPrefix;
+            };
+            headers = builtins.removeAttrs (original.headers or { }) (map (header: header.name) envHeaders);
           }
         else
           original;
