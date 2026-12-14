@@ -92,7 +92,7 @@ in
     agentNofile
     ;
 })
-// (import ./checks/zcode-job.nix {
+// (import ./checks/untrusted-job.nix {
   inherit pkgs;
   hmConfigDarwin = mkHmConfigDarwin [ ];
 })
