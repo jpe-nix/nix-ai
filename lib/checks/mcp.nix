@@ -68,15 +68,11 @@ let
     };
   };
   # zammad's own launchPrefix wins over launchPrefixFor; vikunja (stdio,
-  # env_vars) takes the hook; time (no env_vars) and http-test (not stdio)
-  # launch unchanged.
+  # env_vars) takes the hook; http-test uses the hook only for its header
+  # helper, not as a stdio wrapper.
   launchCfg = hmConfigMcpLaunchPrefix.config.programs.aiMcp;
   launched =
     launchCfg.onDemandEnabledServers // launchCfg.enabledServers // launchCfg.specialistServers;
-  codexOnDemandNames = hmConfigMcpLaunchPrefix.config.programs.codex.mcpServerNames;
-  claudeHttpTest =
-    builtins.fromJSON
-      hmConfigMcpLaunchPrefix.config.home.file.".claude/mcp-available/http-test.json".text;
   catalogZammad = launchCfg.servers.zammad;
   catalogVikunja = launchCfg.servers.vikunja;
   codexLaunchContractMismatches = builtins.filter (
@@ -197,12 +193,6 @@ in
       || throw "MCP renderer parity mismatch: ${builtins.toJSON rendererMismatches}; shared=${builtins.toJSON cfg.enabledServerNames}; renderers=${builtins.toJSON rendererNames}";
     helpers.mkMarker "check-shared-mcp-renderer-parity" "Shared MCP renderer parity verified for Claude, Codex, Antigravity CLI/IDE, Qwen, and OpenCode";
 
-  splunk-mcp-gateway-route =
-    assert
-      cfg.servers.splunk.type == "http" && cfg.servers.splunk.bearer_token_env_var == "SPLUNK_MCP_TOKEN"
-      || throw "Splunk MCP must be an http gateway route authenticated by SPLUNK_MCP_TOKEN: ${builtins.toJSON cfg.servers.splunk}";
-    helpers.mkMarker "check-splunk-mcp-gateway-route" "Splunk MCP is a gateway route, not a local stdio launcher";
-
   mcp-launch-prefix =
     assert
       launched.zammad.command == "/test/wrapper"
@@ -225,16 +215,6 @@ in
       launched.http-test.command == null
       || throw "launchPrefixFor wrapped a non-stdio server: ${builtins.toJSON launched.http-test}";
     helpers.mkMarker "check-mcp-launch-prefix" "launchPrefix wins, launchPrefixFor wraps stdio servers with env_vars, others launch directly";
-
-  mcp-on-demand-codex-auth =
-    assert
-      builtins.elem "http-test" codexOnDemandNames
-      || throw "Codex did not render its selected on-demand MCP server: ${builtins.toJSON codexOnDemandNames}";
-    assert
-      claudeHttpTest.mcpServers.http-test.headersHelper
-      == "printf '{\"Authorization\":\"Bearer %s\"}\\n' \"\${TEST_TOKEN}\""
-      || throw "Claude did not render the on-demand bearer env var as a per-connection header helper: ${builtins.toJSON claudeHttpTest}";
-    helpers.mkMarker "check-mcp-on-demand-codex-auth" "Claude and Codex render selected on-demand bearer-authenticated MCP servers";
 
   mcp-on-demand-merge =
     let

@@ -90,9 +90,10 @@ in
       type = lib.types.nullOr (lib.types.functionTo (lib.types.listOf lib.types.str));
       default = null;
       description = ''
-        Maps a server's `env_vars` to the argv prefix that supplies them. Set
-        once by the consumer; applied to every stdio server with `env_vars`
-        and no `launchPrefix` of its own.
+        Maps environment variable names to the argv prefix that supplies them.
+        Set once by the consumer; applied to stdio servers with `env_vars` and
+        to Claude Code's dynamic bearer headers when a gateway route declares
+        `bearer_token_env_var`. A server's own `launchPrefix` takes precedence.
       '';
     };
 
