@@ -104,6 +104,7 @@ in
         inherit (fixtures) mkHmConfig;
       };
     }
+    // (import (src + "/lib/checks/mcp-a2a-card-path.nix") { inherit pkgs; })
     // (import (src + "/lib/checks/opencode-sandbox.nix") { inherit pkgs; })
     // (import (src + "/lib/checks/qwen-code-sandbox.nix") {
       inherit pkgs;

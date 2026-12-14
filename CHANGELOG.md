@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.77.2](https://github.com/jpe-nix/nix-ai/compare/v8.77.1...v8.77.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* **mcp:** resolve the A2A agent card under the peer's full path ([#3430](https://github.com/jpe-nix/nix-ai/issues/3430)) ([4e2bac8](https://github.com/jpe-nix/nix-ai/commit/4e2bac82bc78569471751757ddeeea7099f59a92))
+
 ## [8.77.1](https://github.com/jpe-nix/nix-ai/compare/v8.77.0...v8.77.1) (2026-12-12)
 
 
