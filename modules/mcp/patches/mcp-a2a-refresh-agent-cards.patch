@@ -1,5 +1,4 @@
 diff --git a/src/client/peer.ts b/src/client/peer.ts
-index 0000000..0000000 100644
 --- a/src/client/peer.ts
 +++ b/src/client/peer.ts
 @@ -55,3 +55,6 @@ export class PeerClient {
@@ -85,7 +84,6 @@ index 0000000..0000000 100644
 +    if (refreshed) return refreshed;
      const cached = this.cache.get(base);
 diff --git a/src/cli.ts b/src/cli.ts
-index 0000000..0000000 100644
 --- a/src/cli.ts
 +++ b/src/cli.ts
 @@ -37,5 +37,6 @@ const main = async (): Promise<void> => {
@@ -98,7 +96,6 @@ index 0000000..0000000 100644
    await server.connect(transport);
    stderrLogger.warn(
 diff --git a/src/tools/agents.ts b/src/tools/agents.ts
-index 0000000..0000000 100644
 --- a/src/tools/agents.ts
 +++ b/src/tools/agents.ts
 @@ -27,1 +27,1 @@ export const registerAgentTools = (server: McpServer, ctx: ToolContext): void => {
