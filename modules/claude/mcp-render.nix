@@ -11,6 +11,7 @@
 }:
 let
   mcpClient = import ../mcp/client.nix { inherit lib; };
+  claudeHeadersHelper = import ./mcp-headers-helper.nix { inherit lib; };
   facadeCanarySelected =
     config.programs.aiMcp.facadeCanary || config.programs.aiMcp.facadeCanaryClients.claude;
   callerFacadeServer =
@@ -35,27 +36,44 @@ let
   normalizeClaudeMcpServer =
     original:
     let
+      bearerTokenEnvVar = original.bearer_token_env_var or null;
+      bearerTokenLaunchPrefix =
+        if bearerTokenEnvVar == null then
+          [ ]
+        else if (original.launchPrefix or [ ]) != [ ] then
+          original.launchPrefix
+        else if config.programs.aiMcp.launchPrefixFor != null then
+          config.programs.aiMcp.launchPrefixFor [ bearerTokenEnvVar ]
+        else
+          [ ];
+      bearerTokenUsesLaunchPrefix = bearerTokenLaunchPrefix != [ ];
       # Claude reads credential variables in remote headers as empty in some
       # cases. A headersHelper reads this consumer's current environment on
       # every connection, avoiding OAuth discovery and stale session headers.
       envHeaders =
-        lib.optional (original.bearer_token_env_var != null && !(original.headers ? Authorization)) {
-          name = "Authorization";
-          prefix = "Bearer ";
-          var = original.bearer_token_env_var;
-        }
+        lib.optional
+          (
+            bearerTokenEnvVar != null
+            && (bearerTokenUsesLaunchPrefix || !((original.headers or { }) ? Authorization))
+          )
+          {
+            name = "Authorization";
+            prefix = "Bearer ";
+            var = bearerTokenEnvVar;
+          }
         ++ lib.mapAttrsToList (name: var: {
           inherit name var;
           prefix = "";
-        }) original.env_http_headers;
+        }) (original.env_http_headers or { });
       server =
         if envHeaders != [ ] then
           original
           // {
-            headersHelper = "printf ${lib.escapeShellArg "{${lib.concatMapStringsSep "," (header: "${builtins.toJSON header.name}:${builtins.toJSON "${header.prefix}%s"}") envHeaders}}\\n"} ${
-              lib.concatMapStringsSep " " (header: "\"\${${header.var}}\"") envHeaders
-            }";
-            headers = builtins.removeAttrs original.headers (map (header: header.name) envHeaders);
+            headersHelper = claudeHeadersHelper {
+              headers = envHeaders;
+              launchPrefix = bearerTokenLaunchPrefix;
+            };
+            headers = builtins.removeAttrs (original.headers or { }) (map (header: header.name) envHeaders);
           }
         else
           original;

@@ -269,6 +269,9 @@ in
     mkHmConfig
     ;
 })
+// (import ./checks/mcp-http-bearer-headers.nix {
+  inherit pkgs hmConfigMcpLaunchPrefix mkHmConfig;
+})
 // (import ./checks/specialists.nix {
   inherit
     pkgs
