@@ -122,8 +122,8 @@ in
   # Splunk MCP via the gateway. The gateway passes the caller's Authorization
   # header straight through to the Splunk backend (auth: passthrough), so the
   # bearer token here is a Splunk-minted mcp_token (GET /services/mcp_token),
-  # not an OpenBao credential — replaces the local splunk-mcp-connect
-  # stdio launcher, which never got a working secret-zero wired up.
+  # not an agentgateway caller key. Claude Code can fetch it at connection time
+  # through the host's launchPrefixFor.
   splunk = gatewayRoute "/splunk" {
     headers.Authorization = "Bearer \${SPLUNK_MCP_TOKEN}";
     bearer_token_env_var = "SPLUNK_MCP_TOKEN";

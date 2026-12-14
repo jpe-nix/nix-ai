@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.79.0](https://github.com/jpe-nix/nix-ai/compare/v8.78.0...v8.79.0) (2026-12-14)
+
+
+### Features
+
+* **mcp:** fetch Splunk bearer token at connection time ([#3436](https://github.com/jpe-nix/nix-ai/issues/3436)) ([27cc93b](https://github.com/jpe-nix/nix-ai/commit/27cc93b90add619c9631195bc8ae975391cb0036))
+
 ## [8.78.0](https://github.com/jpe-nix/nix-ai/compare/v8.77.2...v8.78.0) (2026-12-14)
 
 
