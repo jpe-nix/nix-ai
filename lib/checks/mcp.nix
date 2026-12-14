@@ -77,6 +77,33 @@ let
   claudeHttpTest =
     builtins.fromJSON
       hmConfigMcpLaunchPrefix.config.home.file.".claude/mcp-available/http-test.json".text;
+  hmConfigSplunk = mkHmConfig [
+    { programs.aiMcp.gatewayBaseUrl = "https://example.invalid/gateway"; }
+  ];
+  claudeSplunk =
+    builtins.fromJSON
+      hmConfigSplunk.config.home.file.".claude/mcp-available/splunk.json".text;
+  hmConfigSplunkLaunchPrefix = mkHmConfig [
+    {
+      programs.aiMcp = {
+        gatewayBaseUrl = "https://example.invalid/gateway";
+        launchPrefixFor =
+          vars:
+          if vars == [ "SPLUNK_MCP_TOKEN" ] then
+            [
+              "/test/openbao-run"
+              "--secret"
+              "SPLUNK_MCP_TOKEN=ai/mcp/splunk#SPLUNK_MCP_TOKEN"
+              "--"
+            ]
+          else
+            [ "/test/injector" ] ++ vars ++ [ "--" ];
+      };
+    }
+  ];
+  claudeSplunkLaunchPrefix =
+    builtins.fromJSON
+      hmConfigSplunkLaunchPrefix.config.home.file.".claude/mcp-available/splunk.json".text;
   catalogZammad = launchCfg.servers.zammad;
   catalogVikunja = launchCfg.servers.vikunja;
   codexLaunchContractMismatches = builtins.filter (
@@ -201,6 +228,21 @@ in
     assert
       cfg.servers.splunk.type == "http" && cfg.servers.splunk.bearer_token_env_var == "SPLUNK_MCP_TOKEN"
       || throw "Splunk MCP must be an http gateway route authenticated by SPLUNK_MCP_TOKEN: ${builtins.toJSON cfg.servers.splunk}";
+    assert
+      claudeSplunk.mcpServers.splunk.headers.Authorization == "Bearer \${SPLUNK_MCP_TOKEN}"
+      || throw "Claude's no-prefix Splunk route must retain its environment-backed Authorization header: ${builtins.toJSON claudeSplunk}";
+    assert
+      claudeSplunkLaunchPrefix.mcpServers.splunk.headersHelper == pkgs.lib.escapeShellArgs [
+        "/test/openbao-run"
+        "--secret"
+        "SPLUNK_MCP_TOKEN=ai/mcp/splunk#SPLUNK_MCP_TOKEN"
+        "--"
+        "sh"
+        "-c"
+        "printf '{\"Authorization\":\"Bearer %s\"}\\n' \"$SPLUNK_MCP_TOKEN\""
+      ]
+      && !(claudeSplunkLaunchPrefix.mcpServers.splunk.headers ? Authorization)
+      || throw "Claude's Splunk route did not render its bearer helper through the configured launch prefix: ${builtins.toJSON claudeSplunkLaunchPrefix}";
     helpers.mkMarker "check-splunk-mcp-gateway-route" "Splunk MCP is a gateway route, not a local stdio launcher";
 
   mcp-launch-prefix =

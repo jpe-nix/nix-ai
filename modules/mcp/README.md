@@ -62,7 +62,11 @@ repo has no default for the private gateway URL. Set
 `programs.aiMcp.gatewayBaseUrl` (e.g. with `lib.mkForce` in a private host
 module) to enable them for every renderer. `splunk` also needs
 `SPLUNK_MCP_TOKEN` (a Splunk-minted `mcp_token`); the gateway forwards the
-caller's `Authorization` header unchanged.
+caller's `Authorization` header unchanged. Claude Code uses a connection-time
+`headersHelper`. When the host configures `programs.aiMcp.launchPrefixFor`, that
+helper runs through the same prefix used by credentialed stdio servers so the
+token is fetched for each connection. Without a prefix, the route keeps its
+environment-backed Authorization header.
 
 ### Clerk write routes
 
@@ -152,7 +156,8 @@ API keys from their runtime environment.
 - Splunk is a gateway route (see [Shared agentgateway
   routes](#shared-agentgateway-routes)): the client sends `SPLUNK_MCP_TOKEN`
   (a Splunk-minted `mcp_token`) as a bearer header, and the gateway passes it
-  straight through to the Splunk backend. No OpenBao credential is involved.
+  straight through to the Splunk backend. Claude Code can fetch it at
+  connection time through the host's configured launch prefix.
 - Env-var-backed servers (HF_TOKEN, GitHub PAT, UniFi, …) read from the process
   environment, injected directly or through a `launchPrefix`.
 
