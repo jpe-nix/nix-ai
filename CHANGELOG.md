@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.79.1](https://github.com/jpe-nix/nix-ai/compare/v8.79.0...v8.79.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **mcp-a2a:** refresh agent cards at startup ([#3437](https://github.com/jpe-nix/nix-ai/issues/3437)) ([116c376](https://github.com/jpe-nix/nix-ai/commit/116c376996eb5c3916e5b880d57f4950134a5d27))
+
 ## [8.79.0](https://github.com/jpe-nix/nix-ai/compare/v8.78.0...v8.79.0) (2026-12-14)
 
 
