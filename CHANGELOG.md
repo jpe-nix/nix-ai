@@ -1,5 +1,17 @@
 # Changelog
 
+## [8.81.0](https://github.com/jpe-nix/nix-ai/compare/v8.80.0...v8.81.0) (2026-12-16)
+
+
+### Features
+
+* **agent:** opencode-qwen run j-561eb1e03fbf0d0d ([b760f34](https://github.com/jpe-nix/nix-ai/commit/b760f3488cd6aa2bb73dd801e908682c6c674550))
+
+
+### Bug Fixes
+
+* **flake:** fetch token-meter from its new owner ([#3421](https://github.com/jpe-nix/nix-ai/issues/3421)) ([b760f34](https://github.com/jpe-nix/nix-ai/commit/b760f3488cd6aa2bb73dd801e908682c6c674550))
+
 ## [8.80.0](https://github.com/jpe-nix/nix-ai/compare/v8.79.1...v8.80.0) (2026-12-14)
 
 
