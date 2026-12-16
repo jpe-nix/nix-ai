@@ -24,7 +24,6 @@
 #   - axton-obsidian-visual-skills (axtonliu/..., 2651★)
 #   - visual-explainer-marketplace (nicobailon/..., 7816★)
 #   - browser-use-skills (browser-use/browser-use, 91681★ upstream, synthetic)
-#   - vct-cribl-pack-validator-skills (private source, 0★, synthetic)
 
 _:
 
@@ -146,13 +145,6 @@ _:
     # plugin's skills leave every harness, not just Claude Code. Do not
     # maintain a forked copy.
     "browser-use@browser-use-skills" = false;
-
-    # ========================================================================
-    # vct-cribl-pack-validator-skills — private source (synthetic)
-    # ========================================================================
-    # DISABLED globally — re-enable in Cribl pack repos (cribl, cc-edge-*,
-    # cc-stream-*) via per-repo .claude/settings.json overrides.
-    "cribl-pack-validator@vct-cribl-pack-validator-skills" = false;
 
   };
 }

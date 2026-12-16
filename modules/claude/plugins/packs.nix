@@ -66,11 +66,6 @@
     "ansible-workflows@lunar-claude" = true;
   };
 
-  # Cribl pack validation (cc-edge-*, cc-stream-*, cribl).
-  cribl = {
-    "cribl-pack-validator@vct-cribl-pack-validator-skills" = true;
-  };
-
   # Obsidian vault repos.
   obsidian = {
     "obsidian@obsidian-skills" = true;

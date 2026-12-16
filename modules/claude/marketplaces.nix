@@ -24,8 +24,8 @@ let
   fabricVersion = versions.fabric;
   browserUseVersion = versions.browserUse;
 
-  # Catalog defines names + source URLs; overrides build the four synthetic
-  # derivations (browser-use, cribl, jacobpevans, fabric).
+  # Catalog defines names + source URLs; overrides build the three synthetic
+  # derivations (browser-use, jacobpevans, fabric).
   inherit (nix-claude-code.lib) marketplaceCatalog;
   marketplaceOverrides = nix-claude-code.lib.marketplaceOverrides {
     inherit
@@ -121,7 +121,7 @@ let
     # Inherit the catalog source (nix-claude-code marks fabric-patterns
     # source.type = "local" → a Claude `directory` source, so Claude reads the
     # generated plugin marketplace in place instead of re-cloning raw upstream and
-    # clobbering it). Only override flakeInput, matching browser-use/cribl above.
+    # clobbering it). Only override flakeInput, matching browser-use above.
     "fabric-patterns" = (base."fabric-patterns" or { }) // {
       flakeInput = fabricMarketplace;
     };
