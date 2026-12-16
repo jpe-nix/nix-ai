@@ -25,7 +25,7 @@ match user requests to dropped skills because it cannot see what those skills do
   +
 ~/git/<repo>/main/.claude/settings.json   ← per-repo (committed, deep-merged on session start)
   enabledPlugins:                            Project-specific overrides: ansible, terraform,
-    "ansible-workflows@…": true              proxmox, cribl-pack-validator, etc.
+    "ansible-workflows@…": true              proxmox, etc.
     "proxmox-infrastructure@…": true
 ```
 
@@ -50,7 +50,6 @@ and re-enabled per-repo. Mapping:
 | `terraform-aws`, `terraform-aws-bedrock`, `terraform-aws-static-website`, `terraform-runs-on`, `tf-splunk-aws` | `terraform-module-builder@claude-code-plugins-plus`, `infrastructure-as-code-generator@claude-code-plugins-plus` |
 | `ansible-proxmox`, `ansible-proxmox-apps` | `ansible-workflows@lunar-claude`, `proxmox-infrastructure@lunar-claude` |
 | `ansible-splunk` | `ansible-workflows@lunar-claude` |
-| `cribl`, `cc-edge-*`, `cc-stream-*` | `cribl-pack-validator@vct-cribl-pack-validator-skills` |
 | Personal note-vault repos | `obsidian@obsidian-skills`, `obsidian-visual-skills@axton-obsidian-visual-skills`, `visual-explainer@visual-explainer-marketplace` |
 | Browser-automation repos | `browser-use@browser-use-skills` |
 
@@ -89,7 +88,6 @@ Packs are defined once in [`modules/claude/plugins/packs.nix`](../../modules/cla
 | `terraform` | terraform-module-builder, infrastructure-as-code-generator | `terraform-*`, `tf-*` |
 | `proxmox` | `terraform` + proxmox-infrastructure | `terraform-proxmox`, `ansible-proxmox*` |
 | `ansible` | ansible-workflows | `ansible-*` |
-| `cribl` | cribl-pack-validator | `cribl`, `cc-edge-*`, `cc-stream-*` |
 | `obsidian` | obsidian, obsidian-visual-skills, visual-explainer | Personal note-vault repos |
 | `browser` | browser-use | Browser-automation repos |
 | `diagrams` | engineer-design-diagram | Repos that need architecture diagrams |

@@ -2011,13 +2011,13 @@
       "locked": {
         "lastModified": 1794350135,
         "narHash": "sha256-nl/KyE1nMaohaNROfy4477iR/fO2xDnLC0QVv27iw8I=",
-        "owner": "dryvist",
+        "owner": "JacobPEvans-ai",
         "repo": "token-meter",
         "rev": "1d5cacd69d88d852bfb2b2f40938ca3c41cb0295",
         "type": "github"
       },
       "original": {
-        "owner": "dryvist",
+        "owner": "JacobPEvans-ai",
         "ref": "v1",
         "repo": "token-meter",
         "type": "github"
