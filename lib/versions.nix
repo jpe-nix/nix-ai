@@ -34,7 +34,7 @@ in
   # renovate: datasource=npm depName=chatgpt-cli
   chatgptCli = "3.3.0";
   # renovate: datasource=npm depName=claude-flow
-  claudeFlow = "3.82.0";
+  claudeFlow = "3.85.5";
   # renovate: datasource=npm depName=@googleworkspace/cli
   gwsCli = "0.22.5";
   # renovate: datasource=npm depName=@openwhispr/cli
@@ -44,7 +44,7 @@ in
   # Agent-config synchronizer. The npm package is dyoshikawa/rulesync; at least
   # six unrelated projects share the name, so pin and verify against that repo.
   # renovate: datasource=npm depName=rulesync
-  rulesync = "45.0.0";
+  rulesync = "46.0.0";
   # oh-my-openagent Senpi edition (standalone `omo` command). Follow the beta
   # release stream instead of npm's separate `latest` dist-tag.
   # renovate: datasource=npm depName=omo-ai
@@ -52,11 +52,11 @@ in
 
   # MCP servers (npm)
   # renovate: datasource=npm depName=mcp-remote
-  mcpRemote = "0.17.3";
+  mcpRemote = "0.18.1";
   # renovate: datasource=npm depName=@modelcontextprotocol/server-everything
-  mcpEverything = "2.4.0";
+  mcpEverything = "2.4.1";
   # renovate: datasource=npm depName=@modelcontextprotocol/server-filesystem
-  mcpFilesystem = "2.4.1";
+  mcpFilesystem = "2.4.2";
   # renovate: datasource=npm depName=mcp-server-apple-events
   mcpAppleEvents = "1.6.2";
   # renovate: datasource=npm depName=@democratize-technology/vikunja-mcp
@@ -78,7 +78,7 @@ in
 
   # MCP servers (pypi)
   # renovate: datasource=pypi depName=mcp-server-time
-  mcpServerTime = "2026.11.27";
+  mcpServerTime = "2026.12.5";
   # renovate: datasource=pypi depName=fabric-mcp
   fabricMcp = "1.3.9";
   # renovate: datasource=pypi depName=google-workspace-mcp
@@ -124,12 +124,12 @@ in
 
   # AI tools (pypi)
   # renovate: datasource=pypi depName=browser-use
-  browserUse = "1.0.9";
+  browserUse = "1.0.12";
   # The loopback proxy (modules/litellm-local). Runs from uvx rather than
   # nixpkgs so it tracks the upstream release train; nixpkgs lags by months
   # and builds it from source with a large test closure.
   # renovate: datasource=pypi depName=litellm
-  litellm = "1.112.1";
+  litellm = "1.113.1";
 
   # Fabric Go CLI: Renovate tracks the fabric-src input; use its locked tag.
   fabric = builtins.head (
@@ -139,7 +139,7 @@ in
   # FluidAudio CLI (github-releases). Built from source at home-manager
   # activation time, not a sandboxed Nix derivation — see modules/fluidaudio.nix.
   # renovate: datasource=github-releases depName=FluidInference/FluidAudio
-  fluidAudio = "0.18.5";
+  fluidAudio = "0.18.6";
 
   # ZCode CLI (github-releases), built from this tag by modules/zcode/package.nix.
   # fix-renovate-hashes.yml refreshes the source and pnpm dependency hashes in
