@@ -34,7 +34,7 @@ in
   # renovate: datasource=npm depName=chatgpt-cli
   chatgptCli = "3.3.0";
   # renovate: datasource=npm depName=claude-flow
-  claudeFlow = "3.82.0";
+  claudeFlow = "3.85.5";
   # renovate: datasource=npm depName=@googleworkspace/cli
   gwsCli = "0.22.5";
   # renovate: datasource=npm depName=@openwhispr/cli
@@ -52,7 +52,7 @@ in
 
   # MCP servers (npm)
   # renovate: datasource=npm depName=mcp-remote
-  mcpRemote = "0.17.3";
+  mcpRemote = "0.18.1";
   # renovate: datasource=npm depName=@modelcontextprotocol/server-everything
   mcpEverything = "2.4.0";
   # renovate: datasource=npm depName=@modelcontextprotocol/server-filesystem
@@ -78,7 +78,7 @@ in
 
   # MCP servers (pypi)
   # renovate: datasource=pypi depName=mcp-server-time
-  mcpServerTime = "2026.11.27";
+  mcpServerTime = "2026.12.5";
   # renovate: datasource=pypi depName=fabric-mcp
   fabricMcp = "1.3.9";
   # renovate: datasource=pypi depName=google-workspace-mcp
