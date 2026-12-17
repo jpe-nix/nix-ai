@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.81.1](https://github.com/jpe-nix/nix-ai/compare/v8.81.0...v8.81.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **openwhispr:** use the current router options when available ([#3450](https://github.com/jpe-nix/nix-ai/issues/3450)) ([71ae5ea](https://github.com/jpe-nix/nix-ai/commit/71ae5ea4401559cbd8937cf9fa8cbe8cb1083717))
+
 ## [8.81.0](https://github.com/jpe-nix/nix-ai/compare/v8.80.0...v8.81.0) (2026-12-16)
 
 
