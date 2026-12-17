@@ -128,12 +128,12 @@
 
     # The Codex module follows its floating major tag.
     nix-codex = {
-      url = "github:dryvist/nix-codex?ref=v1";
+      url = "github:jpe-nix/nix-codex?ref=v1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     nix-codex-launcher-src = {
-      url = "github:dryvist/nix-codex?ref=v1";
+      url = "github:jpe-nix/nix-codex?ref=v1";
       flake = false;
     };
 
