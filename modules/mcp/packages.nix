@@ -130,7 +130,7 @@ in
   mcp-server-time = wheelApp {
     pname = "mcp-server-time";
     version = versions.mcpServerTime;
-    hash = "sha256-IWaoTxDQ8L43Tx3XNGoCL2jmIpMySHogQKr9mqJhYIA=";
+    hash = "sha256-Mqn1m0ZsK5tkx+fe29OQEff6Us/wjI6dFPoiKJWtpAs=";
     deps = with py; [
       mcp
       pydantic
