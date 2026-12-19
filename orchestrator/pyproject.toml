@@ -41,7 +41,7 @@ required-version = ">=0.9.17"
 # request smuggling, CWE-444). Pulled in transitively via httpx[http2].
 # Fixed in 4.4.1.
 constraint-dependencies = [
-  "litellm==1.114.1",
+  "litellm>=1.114.1",
   "langsmith>=0.8.18",
   "h2>=4.4.1",
   # Keep patched security dependencies inside shorter per-package soaks.
