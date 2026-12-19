@@ -243,6 +243,15 @@ assert
               exit 1
             }
 
+            # A named caller without the self-wiring tools falls back to the local proxy.
+            output="$(env -u ASK_AGENT_TOKEN ASK_AGENT_CALLER="test-caller" \
+              BAO_ADDR="http://127.0.0.1:9" LITELLM_LOCAL_URL="$base" PATH="$PATH" \
+              bash "${src}/modules/scripts/ask-agent.sh" demo "hello world")"
+            [ "$output" = "mock reply" ] || {
+              echo "ask-agent returned '$output' without caller credential tools, expected 'mock reply'" >&2
+              exit 1
+            }
+
             if ASK_AGENT_URL="$base" ${askAgent}/bin/ask-agent demo rate-limit >"$work/429.out" 2>"$work/429.err"; then
               echo "ask-agent unexpectedly accepted a 429 response" >&2
               exit 1

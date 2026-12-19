@@ -4,8 +4,8 @@
 # A NAME ending in -clerk must answer with one clerk envelope (the prompt
 # pack's schema). Any other reply prints an error envelope and exits 2, so a
 # caller never acts on a malformed reply.
-# Set ASK_AGENT_CALLER and BAO_ADDR without ASK_AGENT_TOKEN to load a named
-# caller's shared-router credentials through flow-lock and openbao-run.
+# Self-wiring runs when ASK_AGENT_CALLER and BAO_ADDR are set, ASK_AGENT_TOKEN
+# is not, and flow-lock and openbao-run are installed.
 # Explicit ASK_AGENT_URL and ASK_AGENT_TOKEN values continue to work directly.
 # Without caller wiring or explicit overrides, calls use the local proxy as itself.
 set -euo pipefail
@@ -16,14 +16,9 @@ name="${1:?$usage}"
 shift
 request="${*:?$usage}"
 
-if [[ -n "${ASK_AGENT_CALLER:-}" && -n "${BAO_ADDR:-}" && -z "${ASK_AGENT_TOKEN+x}" && -z "${_ASK_AGENT_SELF_WIRED:-}" ]]; then
-  for dependency in flow-lock openbao-run; do
-    if ! command -v "$dependency" >/dev/null 2>&1; then
-      echo "ask-agent: $dependency is required for caller credentials" >&2
-      exit 1
-    fi
-  done
-
+if [[ -n "${ASK_AGENT_CALLER:-}" && -n "${BAO_ADDR:-}" && -z "${ASK_AGENT_TOKEN+x}" && -z "${_ASK_AGENT_SELF_WIRED:-}" ]] && \
+  command -v flow-lock >/dev/null 2>&1 && \
+  command -v openbao-run >/dev/null 2>&1; then
   token="$(flow-lock approle-token openbao-reconcile)"
   caller_underscored="${ASK_AGENT_CALLER//-/_}"
   exec env \
