@@ -49,6 +49,8 @@ in
   # release stream instead of npm's separate `latest` dist-tag.
   # renovate: datasource=npm depName=omo-ai
   omoSenpi = "5.1.0";
+  # renovate: datasource=github-releases depName=openclaw/acpx
+  acpx = "0.27.1";
 
   # MCP servers (npm)
   # renovate: datasource=npm depName=mcp-remote
