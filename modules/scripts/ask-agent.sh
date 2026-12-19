@@ -4,16 +4,36 @@
 # A NAME ending in -clerk must answer with one clerk envelope (the prompt
 # pack's schema). Any other reply prints an error envelope and exits 2, so a
 # caller never acts on a malformed reply.
-# Through the local proxy a call runs as the proxy's own router caller. To call
-# as another caller, set ASK_AGENT_URL to the shared router (with or without
-# /v1) and ASK_AGENT_TOKEN to that caller's router key, injected at call time
-# by your secret-store run wrapper.
+# Set ASK_AGENT_CALLER and BAO_ADDR without ASK_AGENT_TOKEN to load a named
+# caller's shared-router credentials through flow-lock and openbao-run.
+# Explicit ASK_AGENT_URL and ASK_AGENT_TOKEN values continue to work directly.
+# Without caller wiring or explicit overrides, calls use the local proxy as itself.
 set -euo pipefail
 
 usage="usage: ${0##*/} NAME REQUEST..."
+args=("$@")
 name="${1:?$usage}"
 shift
 request="${*:?$usage}"
+
+if [[ -n "${ASK_AGENT_CALLER:-}" && -n "${BAO_ADDR:-}" && -z "${ASK_AGENT_TOKEN+x}" && -z "${_ASK_AGENT_SELF_WIRED:-}" ]]; then
+  for dependency in flow-lock openbao-run; do
+    if ! command -v "$dependency" >/dev/null 2>&1; then
+      echo "ask-agent: $dependency is required for caller credentials" >&2
+      exit 1
+    fi
+  done
+
+  token="$(flow-lock approle-token openbao-reconcile)"
+  caller_underscored="${ASK_AGENT_CALLER//-/_}"
+  exec env \
+    _ASK_AGENT_SELF_WIRED=1 \
+    BAO_TOKEN="$token" \
+    openbao-run \
+      --secret "ASK_AGENT_TOKEN=apps/${ASK_AGENT_CALLER}#${caller_underscored}_llm_router_key" \
+      --secret "config:ASK_AGENT_URL=platform/ansible/env#LLM_ROUTER_BASE_URL" \
+      -- "$0" "${args[@]}"
+fi
 
 base="${ASK_AGENT_URL:-${LITELLM_LOCAL_URL:?ask-agent: set ASK_AGENT_URL or LITELLM_LOCAL_URL}}"
 base="${base%/}"

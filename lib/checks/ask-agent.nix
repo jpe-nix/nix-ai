@@ -160,9 +160,86 @@ assert
             }
 
             base="http://$(cat "$work/address"):$(cat "$work/port")"
-            output="$(ASK_AGENT_URL="$base" ASK_AGENT_CALLER="test" ${askAgent}/bin/ask-agent demo hello world)"
+            output="$(LITELLM_LOCAL_URL="$base" ASK_AGENT_CALLER="test" \
+              bash "${src}/modules/scripts/ask-agent.sh" demo hello world)"
             [ "$output" = "mock reply" ] || {
               echo "ask-agent returned '$output', expected 'mock reply'" >&2
+              exit 1
+            }
+
+            # An explicit caller token keeps the existing direct URL path and does not mint another token.
+            mkdir -p "$work/token-stub-bin"
+            cat > "$work/token-stub-bin/flow-lock" <<'SH'
+        #!/bin/sh
+        : > "$FLOW_LOCK_CALLED"
+        exit 99
+        SH
+            chmod +x "$work/token-stub-bin/flow-lock"
+            output="$(ASK_AGENT_URL="$base" ASK_AGENT_CALLER="test-caller" \
+              ASK_AGENT_TOKEN="local" BAO_ADDR="http://127.0.0.1:9" \
+              FLOW_LOCK_CALLED="$work/flow-lock.called" \
+              PATH="$work/token-stub-bin:$PATH" \
+              ${askAgent}/bin/ask-agent demo hello world)"
+            [ "$output" = "mock reply" ] || {
+              echo "ask-agent returned '$output' with an explicit token, expected 'mock reply'" >&2
+              exit 1
+            }
+            [ ! -e "$work/flow-lock.called" ] || {
+              echo "ask-agent called flow-lock despite ASK_AGENT_TOKEN being set" >&2
+              exit 1
+            }
+
+            # A named caller mints one token, asks openbao-run for its router key, and runs the same request.
+            mkdir -p "$work/self-wire-bin"
+            cat > "$work/self-wire-bin/flow-lock" <<'SH'
+        #!/bin/sh
+        printf '%s\n' "$@" > "$FLOW_LOCK_ARGS"
+        printf 'test-token'
+        SH
+            cat > "$work/self-wire-bin/openbao-run" <<'SH'
+        #!/bin/sh
+        printf '%s\n' "$@" > "$OPENBAO_RUN_ARGS"
+        while [ "$#" -gt 0 ]; do
+          case "$1" in
+            --secret) shift 2 ;;
+            --) shift; break ;;
+            *) echo "unexpected openbao-run argument" >&2; exit 1 ;;
+          esac
+        done
+        exec env ASK_AGENT_TOKEN=x ASK_AGENT_URL=http://127.0.0.1:9 "$@"
+        SH
+            chmod +x "$work/self-wire-bin/flow-lock" "$work/self-wire-bin/openbao-run"
+            status=0
+            ASK_AGENT_CALLER="test-caller" BAO_ADDR="http://127.0.0.1:9" \
+              FLOW_LOCK_ARGS="$work/flow-lock.args" OPENBAO_RUN_ARGS="$work/openbao-run.args" \
+              PATH="$work/self-wire-bin:$PATH" \
+              ${askAgent}/bin/ask-agent demo "hello world" >"$work/self-wire.out" 2>"$work/self-wire.err" || status=$?
+            [ "$status" != 0 ] || {
+              echo "ask-agent unexpectedly reached the router at 127.0.0.1:9" >&2
+              exit 1
+            }
+            grep -Fx "approle-token" "$work/flow-lock.args" >/dev/null && \
+              grep -Fx "openbao-reconcile" "$work/flow-lock.args" >/dev/null || {
+              echo "ask-agent called flow-lock with unexpected arguments" >&2
+              cat "$work/flow-lock.args" >&2
+              exit 1
+            }
+            grep -Fx "ASK_AGENT_TOKEN=apps/test-caller#test_caller_llm_router_key" \
+              "$work/openbao-run.args" >/dev/null || {
+              echo "ask-agent did not request the named caller router key" >&2
+              cat "$work/openbao-run.args" >&2
+              exit 1
+            }
+            grep -Fx "config:ASK_AGENT_URL=platform/ansible/env#LLM_ROUTER_BASE_URL" \
+              "$work/openbao-run.args" >/dev/null || {
+              echo "ask-agent did not request the shared router URL" >&2
+              cat "$work/openbao-run.args" >&2
+              exit 1
+            }
+            grep -Fx "demo" "$work/openbao-run.args" >/dev/null && \
+              grep -Fx "hello world" "$work/openbao-run.args" >/dev/null || {
+              echo "ask-agent did not re-exec the same command arguments" >&2
+              cat "$work/openbao-run.args" >&2
               exit 1
             }
 
