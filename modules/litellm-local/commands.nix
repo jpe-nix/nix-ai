@@ -98,9 +98,12 @@ let
   # form the pinned uv parses as "disable the cutoff for this package".
   # LiteLLM security upgrades take no release-age hold: the proxy must be
   # able to install a release on the day it ships, so a host-level global
-  # cutoff (e.g. UV_EXCLUDE_NEWER="7 days") must not apply to litellm or the
-  # litellm[proxy] extra's same-day pins (litellm-proxy-extras,
-  # litellm-enterprise). Every other package keeps the host's cutoff.
+  # cutoff (e.g. UV_EXCLUDE_NEWER="7 days") must not apply to litellm or to
+  # the litellm[proxy] extra's exact pins (litellm-proxy,
+  # litellm-proxy-extras, litellm-enterprise), whose release dates are
+  # independent of litellm's: a day-window cutoff would exclude a same-day
+  # pin and break resolution of the exact `==` version. Every other package
+  # keeps the host's cutoff.
   proxyScript = pkgs.writeShellScript "litellm-local-start" ''
     set -euo pipefail
     ${
