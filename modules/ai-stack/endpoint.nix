@@ -214,7 +214,7 @@ in
                   "cecli"
                   "fabric"
                 ]
-                ++ lib.optional (!config.programs.qwen-code.localOnly.enable) "qwen-code"
+                ++ lib.optional (!(config.programs.qwen-code.localOnly.enable or false)) "qwen-code"
               )
           )
         );
