@@ -19,18 +19,15 @@ let
       inherit name;
     });
   };
-  # Confirmed in the upstream OpenCode config schema (https://opencode.ai/config.json)
-  # and the installed 1.19.6 bundled schema: enabled_providers is an allowlist;
-  # model, small_model, autoupdate, share, provider.options.baseURL/apiKey and
-  # experimental.openTelemetry are native keys.
+  # Replace the configured provider map with the on-host router, then pin the
+  # selected models and disable remote-facing features.
   localOnlySettings =
     if cfg.localOnly.enable then
-      settings
+      lib.removeAttrs settings [ "enabled_providers" ]
       // {
         provider = {
           "local-router" = localOnlyProvider;
         };
-        enabled_providers = [ "local-router" ];
         model = "local-router/${cfg.localOnly.model}";
         small_model = "local-router/${cfg.localOnly.model}";
         agent = { };
