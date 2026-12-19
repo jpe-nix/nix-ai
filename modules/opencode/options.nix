@@ -12,6 +12,29 @@ in
   options.programs.opencode = {
     enable = lib.mkEnableOption "OpenCode (sst/opencode terminal agent)";
 
+    localOnly = {
+      enable = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = "Install and pin OpenCode to the on-host AI stack endpoint.";
+      };
+
+      model = lib.mkOption {
+        type = lib.types.str;
+        default = "coding";
+        description = "Only model exposed to OpenCode when localOnly is enabled.";
+      };
+
+      apiKeyEnv = lib.mkOption {
+        type = lib.types.str;
+        default = "AI_LOCAL_CLI_ROUTER_KEY";
+        description = ''
+          Environment variable OpenCode reads for the local endpoint API key;
+          its value is never written to Nix configuration.
+        '';
+      };
+    };
+
     package = lib.mkOption {
       type = lib.types.nullOr lib.types.package;
       default = null;
@@ -55,6 +78,7 @@ in
       description = "Arguments prepended before the real OpenCode executable, for runtime credential helpers.";
     };
 
+    # OpenCode has no native sandbox; this option installs the external Seatbelt launcher.
     sandbox.enable = lib.mkOption {
       type = lib.types.bool;
       default = pkgs.stdenv.hostPlatform.isDarwin;

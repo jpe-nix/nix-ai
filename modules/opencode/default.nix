@@ -46,16 +46,14 @@ let
     OPENCODE_DISABLE_LSP_DOWNLOAD = "true";
     OPENCODE_DISABLE_PROJECT_CONFIG = "true";
   }
-  // lib.optionalAttrs litellmLocal.enable { LITELLM_LOCAL_KEY = litellmLocal.clientToken; };
+  // localOnlyPolicy.localRouterKeyEnv;
 
   trustedOpencode = import ./trusted.nix { inherit pkgs lib; } {
     inherit (cfg) package launchPrefix;
     extraEnv = {
       OPENCODE_CONFIG_DIR = configDirAbs;
     }
-    // lib.optionalAttrs litellmLocal.enable {
-      LITELLM_LOCAL_KEY = litellmLocal.clientToken;
-    };
+    // localOnlyPolicy.localRouterKeyEnv;
   };
 
   # Keep the Seatbelt launcher available as `opencode-wall`.
@@ -255,25 +253,23 @@ let
     small_model = "litellm/small";
   };
 
-  effectiveSettings = import ./merge-settings.nix {
+  mergedSettings = import ./merge-settings.nix {
     inherit lib settings mcpServers;
     inherit (cfg) extraSettings;
     selected = config.programs.aiMcp.facadeCanary || config.programs.aiMcp.facadeCanaryClients.opencode;
   };
 
-  # Pretty-printed via jq (same convention as copilot.nix / antigravity-cli):
-  # builtins.toJSON is compact, so a runCommand + jq '.' derivation produces the
-  # human-readable layout the other harness configs use.
-  settingsJson =
-    pkgs.runCommand "opencode.json"
-      {
-        nativeBuildInputs = [ pkgs.jq ];
-        json = builtins.toJSON effectiveSettings;
-        passAsFile = [ "json" ];
-      }
-      ''
-        jq '.' "$jsonPath" > $out
-      '';
+  localOnlyPolicy = import ./local-only-settings.nix {
+    inherit
+      config
+      cfg
+      lib
+      otelPlugins
+      pkgs
+      ;
+    settings = mergedSettings;
+  };
+  inherit (localOnlyPolicy) settingsJson;
 
   mdFiles =
     dir:
@@ -309,8 +305,9 @@ in
         mcpServerNames = lib.attrNames mcpServers;
         inherit litellmRoles routerGoAliases;
         lspEnabled = settings.lsp or false;
-        otelPluginEntries = otelPlugins;
+        inherit (localOnlyPolicy) otelPluginEntries;
       };
+      inherit (localOnlyPolicy) assertions;
     }
     (lib.mkIf cfg.enable {
       assertions = [
@@ -344,9 +341,7 @@ in
           OPENCODE_DISABLE_LSP_DOWNLOAD = "true";
           OPENCODE_CONFIG_DIR = configDirAbs;
         }
-        // lib.optionalAttrs (config.services.aiStack.llmRouterEndpoint != "") {
-          LLM_ROUTER_URL = config.services.aiStack.llmRouterEndpoint;
-        };
+        // localOnlyPolicy.routerEnv;
 
         file = {
           "${configDir}/opencode.json".source = settingsJson;
