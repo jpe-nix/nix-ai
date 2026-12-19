@@ -41,7 +41,7 @@ required-version = ">=0.9.17"
 # request smuggling, CWE-444). Pulled in transitively via httpx[http2].
 # Fixed in 4.4.1.
 constraint-dependencies = [
-  "litellm==1.105.1",
+  "litellm==1.114.1",
   "langsmith>=0.8.18",
   "h2>=4.4.1",
   # Keep patched security dependencies inside shorter per-package soaks.
@@ -57,8 +57,9 @@ constraint-dependencies = [
 # renovate: datasource=pypi depName=filelock
 override-dependencies = ["filelock==4.3.0"]
 # The 3-day global soak remains for other packages. NLTK needs a shorter
-# per-package soak to avoid selecting known-vulnerable versions.
-exclude-newer-package = { nltk = "2 days" }
+# per-package soak to avoid selecting known-vulnerable versions. LiteLLM
+# security releases are taken on release day, so it has no soak.
+exclude-newer-package = { nltk = "2 days", litellm = false }
 
 [build-system]
 requires = ["hatchling"]
