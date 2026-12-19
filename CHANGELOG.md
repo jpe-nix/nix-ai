@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.82.1](https://github.com/jpe-nix/nix-ai/compare/v8.82.0...v8.82.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **orchestrator:** make the LiteLLM constraint a security floor ([#3462](https://github.com/jpe-nix/nix-ai/issues/3462)) ([8f13a55](https://github.com/jpe-nix/nix-ai/commit/8f13a55ba350ba7d34ce78084d2f1e371d8af989))
+
 ## [8.82.0](https://github.com/jpe-nix/nix-ai/compare/v8.81.2...v8.82.0) (2026-12-19)
 
 
