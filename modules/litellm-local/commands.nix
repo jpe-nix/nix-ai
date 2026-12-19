@@ -94,6 +94,13 @@ let
     '';
   };
 
+  # The exclude-newer exemptions in the script below use `PACKAGE=false`, a
+  # form the pinned uv parses as "disable the cutoff for this package".
+  # LiteLLM security upgrades take no release-age hold: the proxy must be
+  # able to install a release on the day it ships, so a host-level global
+  # cutoff (e.g. UV_EXCLUDE_NEWER="7 days") must not apply to litellm or the
+  # litellm[proxy] extra's same-day pins (litellm-proxy-extras,
+  # litellm-enterprise). Every other package keeps the host's cutoff.
   proxyScript = pkgs.writeShellScript "litellm-local-start" ''
     set -euo pipefail
     ${
@@ -106,8 +113,10 @@ let
     }
     export OPENAI_API_KEY
     exec ${pkgs.uv}/bin/uvx --python ${uvPythonVersion} \
-      --exclude-newer-package 'litellm=1 day' \
-      --exclude-newer-package 'litellm-proxy=1 day' \
+      --exclude-newer-package 'litellm=false' \
+      --exclude-newer-package 'litellm-proxy=false' \
+      --exclude-newer-package 'litellm-proxy-extras=false' \
+      --exclude-newer-package 'litellm-enterprise=false' \
       --from "litellm[proxy]==${versions.litellm}" \
       ${
         lib.concatMapStringsSep " " (p: "--with ${lib.escapeShellArg p}") (

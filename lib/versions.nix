@@ -129,7 +129,7 @@ in
   # nixpkgs so it tracks the upstream release train; nixpkgs lags by months
   # and builds it from source with a large test closure.
   # renovate: datasource=pypi depName=litellm
-  litellm = "1.113.1";
+  litellm = "1.114.1";
 
   # Fabric Go CLI: Renovate tracks the fabric-src input; use its locked tag.
   fabric = builtins.head (
