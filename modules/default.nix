@@ -73,8 +73,10 @@ in
       untrustedClis.enable = lib.mkEnableOption ''
         the untrusted agent CLIs and their config: claude-zai, opencode,
         copilot, gh-copilot, qwen-code, cecli and claude-flow.
-        Claude Code, Codex and agy are always installed. Off, none of them is on
-        PATH; their package definitions stay available to image builds
+        Claude Code, Codex and agy are always installed. With this gate off,
+        the listed tools are absent from PATH by default; Qwen Code and OpenCode
+        can also opt in through localOnly. Package definitions remain available
+        to image builds.
       '';
 
       ohMyOpenagent.disabled = lib.mkOption {
@@ -228,7 +230,7 @@ in
       cecli.enable = lib.mkDefault untrusted;
 
       # Qwen Code — Alibaba's CLI agent (settings handled by modules/qwen-code/)
-      qwen-code.enable = lib.mkDefault untrusted;
+      qwen-code.enable = lib.mkDefault (untrusted || config.programs.qwen-code.localOnly.enable);
 
       # OpenAI Codex configuration (settings handled by modules/codex/)
       codex = {
@@ -242,7 +244,7 @@ in
       # installer from writing through the Nix-owned opencode.json symlink: it
       # sees the entry already present and only manages its own ~/.omo state.
       opencode = {
-        enable = lib.mkDefault untrusted;
+        enable = lib.mkDefault (untrusted || config.programs.opencode.localOnly.enable);
         commandDirs = [ "${marketplaceInputs.autoresearch}/.opencode/commands" ];
         # @latest matches what the omo installer itself writes; bare
         # "oh-my-openagent" also loads but doctor expects the tagged form.
