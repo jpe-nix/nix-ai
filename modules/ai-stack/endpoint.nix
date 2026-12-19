@@ -209,11 +209,13 @@ in
                     command ${name} "$@"
                 }
               '')
-              [
-                "cecli"
-                "qwen-code"
-                "fabric"
-              ]
+              (
+                [
+                  "cecli"
+                  "fabric"
+                ]
+                ++ lib.optional (!config.programs.qwen-code.localOnly.enable) "qwen-code"
+              )
           )
         );
   };

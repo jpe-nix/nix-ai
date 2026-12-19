@@ -60,6 +60,22 @@ let
     home = config.home.homeDirectory;
     inherit (cfg.sandbox) workRoot;
     inherit localPorts;
+    extraEnv = lib.optionalAttrs (cfg.localOnly.enable && pkgs.stdenv.hostPlatform.isDarwin) {
+      QWEN_SANDBOX = "sandbox-exec";
+      SEATBELT_PROFILE = cfg.localOnly.sandboxProfile;
+    };
+    inheritedEnv = lib.unique (
+      [ "AGENT_FACADE_KEY" ]
+      ++ lib.optionals (!cfg.localOnly.enable) [
+        "OPENAI_API_KEY"
+        "OPENAI_BASE_URL"
+      ]
+      ++ lib.optional cfg.localOnly.enable cfg.localOnly.apiKeyEnv
+      ++ lib.optionals (cfg.localOnly.enable && pkgs.stdenv.hostPlatform.isDarwin) [
+        "QWEN_SANDBOX"
+        "SEATBELT_PROFILE"
+      ]
+    );
   };
 in
 {
@@ -71,7 +87,15 @@ in
   ];
 
   config = lib.mkMerge [
-    { programs.qwen-code.sandboxLocalPorts = localPorts; }
+    {
+      programs.qwen-code.sandboxLocalPorts = localPorts;
+      assertions = [
+        {
+          assertion = !(cfg.localOnly.enable && config.programs.ai.untrustedClis.enable);
+          message = "programs.qwen-code.localOnly.enable cannot be combined with programs.ai.untrustedClis.enable.";
+        }
+      ];
+    }
     (lib.mkIf cfg.enable {
       assertions = [
         {
@@ -84,7 +108,8 @@ in
         }
         {
           assertion =
-            !modelMode.bySize
+            cfg.localOnly.enable
+            || !modelMode.bySize
             || (
               cfg.models != [ ]
               && lib.all modelMode.isQwenCatalogModel cfg.models
@@ -93,11 +118,15 @@ in
           message = "programs.qwen-code.model and models must name Qwen model catalog keys, with the selected model in the allowed set.";
         }
         {
-          assertion = !modelMode.bySize || lib.all modelMode.hasResidentModel cfg.models;
+          assertion =
+            cfg.localOnly.enable || !modelMode.bySize || lib.all modelMode.hasResidentModel cfg.models;
           message = "programs.qwen-code.models must name Qwen catalog entries served by this host's static MLX residents.";
         }
         {
-          assertion = !(modelMode.isQwenCatalogModel cfg.model) || modelMode.hasResidentModel cfg.model;
+          assertion =
+            cfg.localOnly.enable
+            || !(modelMode.isQwenCatalogModel cfg.model)
+            || modelMode.hasResidentModel cfg.model;
           message = "programs.qwen-code.model names a Qwen catalog key without a static MLX resident on this host.";
         }
       ];
@@ -112,6 +141,10 @@ in
           if cfg.sandbox.enable then sandboxedQwen else cfg.package
         );
         file.".qwen/.keep".text = "# Managed by Nix — programs.qwen-code\n";
+        sessionVariables = lib.optionalAttrs (cfg.localOnly.enable && pkgs.stdenv.hostPlatform.isDarwin) {
+          QWEN_SANDBOX = "sandbox-exec";
+          SEATBELT_PROFILE = cfg.localOnly.sandboxProfile;
+        };
       };
     })
   ];
