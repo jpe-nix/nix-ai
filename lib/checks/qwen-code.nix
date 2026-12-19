@@ -10,6 +10,7 @@
 let
   helpers = import ./helpers.nix { inherit pkgs; };
   inherit (pkgs) lib;
+  localOnlyApiKeyEnv = (import ../../vars/ai-stack.nix).router.localOnlyApiKeyEnv;
   routerAliases = hmConfig.config.programs.litellmLocal.aliases;
   routerCapabilities = routerAliases ++ [
     "embed"
@@ -65,6 +66,7 @@ in
       "extraSettings"
       "generatedSettings"
       "installVia"
+      "localOnly"
       "mcpServerNames"
       "model"
       "models"
@@ -87,6 +89,26 @@ in
         name = "qwen-code.model";
         actual = cfg.model;
         expected = "coding";
+      }
+      {
+        name = "qwen-code.localOnly.enable";
+        actual = cfg.localOnly.enable;
+        expected = false;
+      }
+      {
+        name = "qwen-code.localOnly.model";
+        actual = cfg.localOnly.model;
+        expected = "coding";
+      }
+      {
+        name = "qwen-code.localOnly.apiKeyEnv";
+        actual = cfg.localOnly.apiKeyEnv;
+        expected = localOnlyApiKeyEnv;
+      }
+      {
+        name = "qwen-code.localOnly.sandboxProfile";
+        actual = cfg.localOnly.sandboxProfile;
+        expected = "restrictive-open";
       }
       {
         name = "untrusted fixture selects the legacy mode";

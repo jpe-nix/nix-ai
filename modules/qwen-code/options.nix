@@ -9,6 +9,7 @@
 }:
 
 let
+  localOnlyApiKeyEnv = (import ../../vars/ai-stack.nix).router.localOnlyApiKeyEnv;
   modelMode = import ./model-mode.nix { inherit config lib; };
   usesRouterCapabilities =
     config.programs.litellmLocal.enable || config.services.aiStack.llmEndpoint == "router";
@@ -17,6 +18,42 @@ in
 {
   options.programs.qwen-code = {
     enable = lib.mkEnableOption "Qwen Code (Alibaba terminal coding agent)";
+
+    localOnly = {
+      enable = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = ''
+          Install and pin Qwen Code to the on-host AI stack endpoint. Privacy
+          and telemetry settings are pinned unconditionally in local-only
+          mode so telemetry cannot leave the host.
+        '';
+      };
+
+      model = lib.mkOption {
+        type = lib.types.str;
+        default = "coding";
+        description = "Only model exposed to Qwen Code when localOnly is enabled.";
+      };
+
+      apiKeyEnv = lib.mkOption {
+        type = lib.types.str;
+        default = localOnlyApiKeyEnv;
+        description = ''
+          Environment variable Qwen Code reads for the local endpoint API key;
+          its value is never written to Nix configuration.
+        '';
+      };
+
+      sandboxProfile = lib.mkOption {
+        type = lib.types.str;
+        default = "restrictive-open";
+        description = ''
+          Qwen Code macOS Seatbelt profile passed through SEATBELT_PROFILE.
+          Built-in profiles or a project custom profile name are supported.
+        '';
+      };
+    };
 
     package = lib.mkOption {
       type = lib.types.nullOr lib.types.package;
