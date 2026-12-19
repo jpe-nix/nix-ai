@@ -23,6 +23,7 @@ identically, every time.
 | **GitHub Copilot** | Configuration, permissions |
 | **OpenAI Codex** | Settings, rules, approval policy |
 | **Qwen Code & Cecli** | Settings for the Alibaba and Aider-fork CLIs |
+| **acpx** | Headless Agent Client Protocol client for coding agents |
 | **MCP Servers** | One [catalog](modules/mcp/README.md) (GitHub, Terraform, Context7, filesystem, memory, …) fanned out to every agent |
 | **AI Dev Tools** | cclint, rulesync, and more |
 | **MLX** *(macOS)* | Local Apple Silicon inference via always-loaded mlx_lm.server residents, with launchd integration |
