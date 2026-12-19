@@ -23,6 +23,7 @@ in
       "extraSettings"
       "launchPrefix"
       "lspEnabled"
+      "localOnly"
       "mcpServerNames"
       "otelPluginEntries"
       "package"
@@ -39,6 +40,21 @@ in
         name = "opencode.enable";
         actual = cfg.enable;
         expected = true;
+      }
+      {
+        name = "opencode.localOnly.enable";
+        actual = cfg.localOnly.enable;
+        expected = false;
+      }
+      {
+        name = "opencode.localOnly.model";
+        actual = cfg.localOnly.model;
+        expected = "coding";
+      }
+      {
+        name = "opencode.localOnly.apiKeyEnv";
+        actual = cfg.localOnly.apiKeyEnv;
+        expected = "AI_LOCAL_CLI_ROUTER_KEY";
       }
       {
         # LSP integration on: every built-in server activates when its binary

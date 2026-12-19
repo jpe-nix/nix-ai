@@ -247,6 +247,7 @@ in
   inherit pkgs;
   hmConfig = hmConfigUntrusted;
 })
+// (import ./checks/local-only-clis.nix { inherit pkgs mkHmConfig; })
 // (import ./checks/opencode-trusted.nix {
   inherit pkgs mkHmConfig;
   hmConfig = hmConfigUntrusted;

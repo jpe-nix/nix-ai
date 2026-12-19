@@ -65,6 +65,7 @@ in
       "extraSettings"
       "generatedSettings"
       "installVia"
+      "localOnly"
       "mcpServerNames"
       "model"
       "models"
@@ -87,6 +88,26 @@ in
         name = "qwen-code.model";
         actual = cfg.model;
         expected = "coding";
+      }
+      {
+        name = "qwen-code.localOnly.enable";
+        actual = cfg.localOnly.enable;
+        expected = false;
+      }
+      {
+        name = "qwen-code.localOnly.model";
+        actual = cfg.localOnly.model;
+        expected = "coding";
+      }
+      {
+        name = "qwen-code.localOnly.apiKeyEnv";
+        actual = cfg.localOnly.apiKeyEnv;
+        expected = "AI_LOCAL_CLI_ROUTER_KEY";
+      }
+      {
+        name = "qwen-code.localOnly.sandboxProfile";
+        actual = cfg.localOnly.sandboxProfile;
+        expected = "restrictive-open";
       }
       {
         name = "untrusted fixture selects the legacy mode";
