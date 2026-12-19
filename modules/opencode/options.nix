@@ -6,6 +6,7 @@
   ...
 }:
 let
+  localOnlyApiKeyEnv = (import ../../vars/ai-stack.nix).router.localOnlyApiKeyEnv;
   mcpClient = import ../mcp/client.nix { inherit lib; };
 in
 {
@@ -27,7 +28,7 @@ in
 
       apiKeyEnv = lib.mkOption {
         type = lib.types.str;
-        default = "AI_LOCAL_CLI_ROUTER_KEY";
+        default = localOnlyApiKeyEnv;
         description = ''
           Environment variable OpenCode reads for the local endpoint API key;
           its value is never written to Nix configuration.

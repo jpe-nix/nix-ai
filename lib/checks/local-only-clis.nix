@@ -6,6 +6,7 @@
 let
   inherit (pkgs) lib;
   helpers = import ./helpers.nix { inherit pkgs; };
+  localOnlyApiKeyEnv = (import ../../vars/ai-stack.nix).router.localOnlyApiKeyEnv;
   localOnly = mkHmConfig [
     {
       programs = {
@@ -87,7 +88,7 @@ let
       id = "coding";
       name = "coding";
       baseUrl = localEndpoint;
-      envKey = "AI_LOCAL_CLI_ROUTER_KEY";
+      envKey = localOnlyApiKeyEnv;
     }
   ];
   opencodeExpectedProvider = {
@@ -95,7 +96,7 @@ let
     name = "Local AI stack";
     options = {
       baseURL = localEndpoint;
-      apiKey = "{env:AI_LOCAL_CLI_ROUTER_KEY}";
+      apiKey = "{env:${localOnlyApiKeyEnv}}";
     };
     models.coding.name = "coding";
   };
@@ -122,6 +123,7 @@ in
     assert qwenSettings.security.auth.useExternal == false;
     assert qwenSettings.general.enableAutoUpdate == false;
     assert qwenSettings.privacy.usageStatisticsEnabled == false;
+    # This proves the unconditional local-only telemetry pin wins.
     assert qwenSettings.telemetry == { enabled = false; };
     assert qwenSettings.tools.sandbox == pkgs.stdenv.hostPlatform.isDarwin;
     assert
@@ -131,7 +133,7 @@ in
       (localOnly.config.home.sessionVariables.SEATBELT_PROFILE or null)
       == (if pkgs.stdenv.hostPlatform.isDarwin then "restrictive-open" else null);
     assert opencodeSettings.provider == { "local-router" = opencodeExpectedProvider; };
-    assert opencodeSettings.enabled_providers == [ "local-router" ];
+    assert !(opencodeSettings ? enabled_providers);
     assert opencodeSettings.model == "local-router/coding";
     assert opencodeSettings.small_model == "local-router/coding";
     assert opencodeSettings.autoupdate == false;

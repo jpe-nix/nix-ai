@@ -10,6 +10,7 @@
 let
   helpers = import ./helpers.nix { inherit pkgs; };
   inherit (pkgs) lib;
+  localOnlyApiKeyEnv = (import ../../vars/ai-stack.nix).router.localOnlyApiKeyEnv;
   routerAliases = hmConfig.config.programs.litellmLocal.aliases;
   routerCapabilities = routerAliases ++ [
     "embed"
@@ -102,7 +103,7 @@ in
       {
         name = "qwen-code.localOnly.apiKeyEnv";
         actual = cfg.localOnly.apiKeyEnv;
-        expected = "AI_LOCAL_CLI_ROUTER_KEY";
+        expected = localOnlyApiKeyEnv;
       }
       {
         name = "qwen-code.localOnly.sandboxProfile";

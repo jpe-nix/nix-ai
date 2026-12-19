@@ -2,6 +2,7 @@
 { pkgs, hmConfig }:
 let
   helpers = import ./helpers.nix { inherit pkgs; };
+  localOnlyApiKeyEnv = (import ../../vars/ai-stack.nix).router.localOnlyApiKeyEnv;
   cfg = hmConfig.config.programs.opencode;
   homeDir = hmConfig.config.home.homeDirectory;
   settingsFile = hmConfig.config.home.file."${cfg.configDir}/opencode.json".source;
@@ -54,7 +55,7 @@ in
       {
         name = "opencode.localOnly.apiKeyEnv";
         actual = cfg.localOnly.apiKeyEnv;
-        expected = "AI_LOCAL_CLI_ROUTER_KEY";
+        expected = localOnlyApiKeyEnv;
       }
       {
         # LSP integration on: every built-in server activates when its binary
