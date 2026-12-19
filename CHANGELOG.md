@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.82.0](https://github.com/jpe-nix/nix-ai/compare/v8.81.2...v8.82.0) (2026-12-19)
+
+
+### Features
+
+* **ai:** localOnly Qwen Code and OpenCode pinned to the local router ([#3456](https://github.com/jpe-nix/nix-ai/issues/3456)) ([9f51b1b](https://github.com/jpe-nix/nix-ai/commit/9f51b1b7ba7b35c6700fc5d90b28f184764a9776))
+
 ## [8.81.2](https://github.com/jpe-nix/nix-ai/compare/v8.81.1...v8.81.2) (2026-12-19)
 
 
