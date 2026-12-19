@@ -81,6 +81,8 @@ actually implemented — to surface bugs at eval time.
 All agents read from the same source of truth: `vars/ai-stack.nix`.
 That file holds `agentDefaults`, `endpoints`, the non-secret Z.ai provider,
 model, and Doppler selectors under `zai`, `nodeports`, and `cliVersions`.
+`router.localOnlyApiKeyEnv` provides the shared environment-variable name for
+the Qwen Code and OpenCode local-only modes.
 The generated `~/.config/ai-stack/registry.json` also includes `models`
 (the capability-class registry) and effective endpoints. nix-side consumers
 `import` the data file; non-nix consumers read the generated JSON.

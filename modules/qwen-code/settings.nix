@@ -2,7 +2,7 @@
 # Qwen Code Module — Settings Generation
 #
 # Writes ~/.qwen/settings.json. Schema documented at
-# https://github.com/QwenLM/qwen-code (look for the configuration table).
+# https://github.com/QwenLM/qwen-code/blob/main/docs/configuration/settings.md.
 # Key blocks:
 #   - modelProviders      `{ <authType> = [ model ]; }`, rendered from the
 #                         provider list below (baseUrl, protocol, models,
@@ -60,6 +60,19 @@ let
     else
       "OPENAI_API_KEY";
   providerKey = "mlx-local-llama-swap";
+  # Qwen Code docs/configuration/auth.md documents modelProviders.openai,
+  # ModelConfig.envKey/baseUrl and model.name:
+  # https://github.com/QwenLM/qwen-code/blob/main/docs/configuration/auth.md.
+  # Only the env variable name is serialized; the key stays in the process env.
+  localOnlyProvider = {
+    name = "local-only";
+    protocol = "openai";
+    baseUrl = endpointBase;
+    envKey = cfg.localOnly.apiKeyEnv;
+    models = [
+      { name = cfg.localOnly.model; }
+    ];
+  };
 
   # The qwen-code model schema only accepts `name` and `description` — routing
   # is implicit in the provider's baseUrl, not a per-model field. When the
@@ -97,7 +110,7 @@ let
       ];
     }
   ) cfg.models;
-  defaultModelName = cfg.model;
+  defaultModelName = if cfg.localOnly.enable then cfg.localOnly.model else cfg.model;
 
   normalizeMcpServer =
     server:
@@ -136,19 +149,23 @@ let
     # Load repo AGENTS.md as instruction context, matching the other agents.
     context.fileName = [ "AGENTS.md" ];
 
-    modelProviders = [
-      {
-        name = providerKey;
-        protocol = "openai";
-        baseUrl = endpointBase;
-        # Local: envKey points at a name only set to the "dummy" literal
-        # below (llama-swap's local hop is open). Router: envKey is
-        # OPENAI_API_KEY, left out of the env block so qwen-code reads the
-        # real bearer from the process environment.
-        envKey = apiKeyEnvVar;
-        models = modelEntries;
-      }
-    ];
+    modelProviders =
+      if cfg.localOnly.enable then
+        [ localOnlyProvider ]
+      else
+        [
+          {
+            name = providerKey;
+            protocol = "openai";
+            baseUrl = endpointBase;
+            # Local: envKey points at a name only set to the "dummy" literal
+            # below (llama-swap's local hop is open). Router: envKey is
+            # OPENAI_API_KEY, left out of the env block so qwen-code reads the
+            # real bearer from the process environment.
+            envKey = apiKeyEnvVar;
+            models = modelEntries;
+          }
+        ];
 
     env = lib.optionalAttrs isLocalEndpoint {
       QWEN_LOCAL_DUMMY_KEY = "dummy";
@@ -158,7 +175,7 @@ let
 
     model.name = defaultModelName;
   }
-  // lib.optionalAttrs modelMode.bySize {
+  // lib.optionalAttrs (modelMode.bySize && !cfg.localOnly.enable) {
     modelProviders = staticModelProviders;
     env = {
       QWEN_LOCAL_DUMMY_KEY = "dummy";
@@ -170,7 +187,7 @@ let
   # values, including lists — so modelProviders gets special handling:
   # base providers stay, user providers append. Everything else
   # (env entries, security, model.name) deep-merges normally.
-  extraProviders = cfg.extraSettings.modelProviders or [ ];
+  extraProviders = if cfg.localOnly.enable then [ ] else cfg.extraSettings.modelProviders or [ ];
   extraWithoutProviders = builtins.removeAttrs cfg.extraSettings [ "modelProviders" ];
 
   # qwen-code reads modelProviders as `{ <authType> = [ model ]; }`, one flat
@@ -205,10 +222,43 @@ let
       };
       selected =
         config.programs.aiMcp.facadeCanary || config.programs.aiMcp.facadeCanaryClients."qwen-code";
+      rendered = if selected then merged // { inherit mcpServers; } else merged;
+      localOnlySettings = rendered // {
+        # Provider and environment extras are ignored in local-only mode.
+        env = { };
+        security = (rendered.security or { }) // {
+          auth = (rendered.security.auth or { }) // {
+            selectedType = "openai";
+            enforcedType = "openai";
+            useExternal = false;
+          };
+        };
+        model = (rendered.model or { }) // {
+          name = cfg.localOnly.model;
+        };
+        general = (rendered.general or { }) // {
+          enableAutoUpdate = false;
+        };
+        privacy = {
+          usageStatisticsEnabled = false;
+        };
+        telemetry = {
+          enabled = false;
+        };
+        # Qwen Code docs/configuration/settings.md documents
+        # general.enableAutoUpdate, privacy.usageStatisticsEnabled,
+        # telemetry.enabled and security.auth.{selectedType,enforcedType,useExternal}.
+        # docs/features/sandbox.md
+        # documents tools.sandbox, QWEN_SANDBOX and SEATBELT_PROFILE:
+        # https://github.com/QwenLM/qwen-code/blob/main/docs/features/sandbox.md.
+        # macOS uses its documented sandbox-exec provider.
+        tools = (rendered.tools or { }) // {
+          sandbox = pkgs.stdenv.hostPlatform.isDarwin;
+        };
+      };
     in
-    # extraSettings is merged late, so selected clients must re-apply the
-    # renderer output to the final native map.
-    if selected then merged // { inherit mcpServers; } else merged;
+    # extraSettings is merged late; local-only policy is re-applied last.
+    if cfg.localOnly.enable then localOnlySettings else rendered;
 
   settingsJson = pkgs.writeText "qwen-settings.json" (builtins.toJSON finalSettings);
 in
@@ -223,17 +273,29 @@ in
     }
     (lib.mkIf cfg.enable {
       home = {
-        activation.qwenCodeSettingsMerge = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-          export PATH="${pkgs.jq}/bin:$PATH"
-          $DRY_RUN_CMD ${../scripts/merge-json-settings.sh} \
-            "${settingsJson}" \
-            "${homeDir}/.qwen/settings.json"
-        '';
+        activation = lib.optionalAttrs (!cfg.localOnly.enable) {
+          qwenCodeSettingsMerge = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+            export PATH="${pkgs.jq}/bin:$PATH"
+            $DRY_RUN_CMD ${../scripts/merge-json-settings.sh} \
+              "${settingsJson}" \
+              "${homeDir}/.qwen/settings.json"
+          '';
+        };
 
         # History dir keep-file; qwen-code writes session state here.
-        file.".qwen/.history-keep" = {
-          target = ".qwen/history/.keep";
-          text = "# Managed by Nix - programs.qwen-code\n";
+        file = {
+          ".qwen/.history-keep" = {
+            target = ".qwen/history/.keep";
+            text = "# Managed by Nix - programs.qwen-code\n";
+          };
+        }
+        # The normal activation merge preserves runtime-only provider entries.
+        # localOnly instead owns the full file so stale providers cannot survive.
+        // lib.optionalAttrs cfg.localOnly.enable {
+          ".qwen/settings.json" = {
+            source = settingsJson;
+            force = true;
+          };
         };
       };
     })

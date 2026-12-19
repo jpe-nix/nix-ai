@@ -59,6 +59,7 @@
   router = {
     providerId = "router";
     model = "medium";
+    localOnlyApiKeyEnv = "AI_LOCAL_CLI_ROUTER_KEY";
   };
 
   # Z.ai subscription launchers. Everything here is non-secret configuration;

@@ -4,6 +4,12 @@
   home,
   workRoot,
   localPorts ? [ ],
+  extraEnv ? { },
+  inheritedEnv ? [
+    "OPENAI_API_KEY"
+    "OPENAI_BASE_URL"
+    "AGENT_FACADE_KEY"
+  ],
 }:
 import ../opencode/sandbox.nix { inherit pkgs lib; } {
   package = qwen;
@@ -41,10 +47,5 @@ import ../opencode/sandbox.nix { inherit pkgs lib; } {
       (subpath "${home}/.qwen/file-history")
       (subpath "${home}/.qwen/tmp")
       (literal "${home}/.qwen/output-language.md"))'';
-  # Forward the router configuration and the facade bridge key.
-  inheritedEnv = [
-    "OPENAI_API_KEY"
-    "OPENAI_BASE_URL"
-    "AGENT_FACADE_KEY"
-  ];
+  inherit extraEnv inheritedEnv;
 }

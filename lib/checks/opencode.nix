@@ -2,6 +2,7 @@
 { pkgs, hmConfig }:
 let
   helpers = import ./helpers.nix { inherit pkgs; };
+  localOnlyApiKeyEnv = (import ../../vars/ai-stack.nix).router.localOnlyApiKeyEnv;
   cfg = hmConfig.config.programs.opencode;
   homeDir = hmConfig.config.home.homeDirectory;
   settingsFile = hmConfig.config.home.file."${cfg.configDir}/opencode.json".source;
@@ -23,6 +24,7 @@ in
       "extraSettings"
       "launchPrefix"
       "lspEnabled"
+      "localOnly"
       "mcpServerNames"
       "otelPluginEntries"
       "package"
@@ -39,6 +41,21 @@ in
         name = "opencode.enable";
         actual = cfg.enable;
         expected = true;
+      }
+      {
+        name = "opencode.localOnly.enable";
+        actual = cfg.localOnly.enable;
+        expected = false;
+      }
+      {
+        name = "opencode.localOnly.model";
+        actual = cfg.localOnly.model;
+        expected = "coding";
+      }
+      {
+        name = "opencode.localOnly.apiKeyEnv";
+        actual = cfg.localOnly.apiKeyEnv;
+        expected = localOnlyApiKeyEnv;
       }
       {
         # LSP integration on: every built-in server activates when its binary
