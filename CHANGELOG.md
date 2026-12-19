@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.81.2](https://github.com/jpe-nix/nix-ai/compare/v8.81.1...v8.81.2) (2026-12-19)
+
+
+### Bug Fixes
+
+* **litellm-local:** run litellm 1.114.1 ([#3455](https://github.com/jpe-nix/nix-ai/issues/3455)) ([661aa33](https://github.com/jpe-nix/nix-ai/commit/661aa331e7196c2478128b1a70e162fe5ae20883))
+
 ## [8.81.1](https://github.com/jpe-nix/nix-ai/compare/v8.81.0...v8.81.1) (2026-12-17)
 
 
