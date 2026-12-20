@@ -1,5 +1,17 @@
 # Changelog
 
+## [8.83.0](https://github.com/jpe-nix/nix-ai/compare/v8.82.1...v8.83.0) (2026-12-20)
+
+
+### Features
+
+* **acpx:** package the ACP command-line client and install it with codex-acp ([#3465](https://github.com/jpe-nix/nix-ai/issues/3465)) ([996851c](https://github.com/jpe-nix/nix-ai/commit/996851c5805b8d3da3b565481e1783f370ee458e))
+
+
+### Bug Fixes
+
+* **codex:** let the sandbox reach the Nix daemon socket ([#3467](https://github.com/jpe-nix/nix-ai/issues/3467)) ([7e134c2](https://github.com/jpe-nix/nix-ai/commit/7e134c24a61be634fa3ef53086ce65828f0b6d8d))
+
 ## [8.82.1](https://github.com/jpe-nix/nix-ai/compare/v8.82.0...v8.82.1) (2026-12-19)
 
 

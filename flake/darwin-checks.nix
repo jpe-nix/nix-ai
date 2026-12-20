@@ -123,5 +123,9 @@ in
       inherit (mlxOmlxRuntimeChecks) mlx-omlx-runtime;
       inherit (antigravityCliChecks) antigravity-cli-model-policy-launcher;
       mcp-remote-build = self.packages.${system}.mcp-remote;
+      acpx-build = pkgs.runCommand "acpx-runtime-smoke" { } ''
+        ${pkgs.lib.getExe self.packages.${system}.acpx} --version
+        touch $out
+      '';
     };
 }

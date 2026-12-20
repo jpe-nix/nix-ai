@@ -11,6 +11,9 @@ forAllSystems (
   system:
   let
     pkgs = nixpkgs.legacyPackages.${system};
+    acpxPkg = pkgs.callPackage ../modules/acpx/package.nix {
+      version = (import ../lib/versions.nix).acpx;
+    };
     zcodePkg = pkgs.callPackage ../modules/zcode/package.nix {
       version = (import ../lib/versions.nix).zcode;
     };
@@ -33,6 +36,7 @@ forAllSystems (
       src = herdr-hail-src;
     };
     cecli = cecliPkg;
+    acpx = acpxPkg;
     zcode = zcodePkg;
     zcode-web = pkgs.callPackage ../modules/zcode/web.nix { zcode = zcodePkg; };
     inherit (cecliPkg.passthru) mcp;

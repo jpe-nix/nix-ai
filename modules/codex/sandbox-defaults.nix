@@ -34,4 +34,7 @@
     "cache.nixos.org"
     "uploads.github.com"
   ];
+
+  # The Nix daemon socket lets sandboxed commands build with Nix.
+  networkProxyUnixSockets = [ "/nix/var/nix/daemon-socket/socket" ];
 }

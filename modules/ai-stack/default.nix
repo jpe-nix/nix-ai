@@ -26,8 +26,12 @@
 }:
 let
   cfg = config.services.aiStack;
+  versions = import ../../lib/versions.nix;
   roleMap = import ../../lib/role-map.nix { src = homelab-contracts; };
   registryAttrs = import ../../vars/ai-stack.nix;
+  acpx = pkgs.callPackage ../acpx/package.nix {
+    version = versions.acpx;
+  };
 
   # Effective endpoint map = the committed loopback entries plus the
   # consumer-injected `router` (kept out of the public data file because it
@@ -153,7 +157,11 @@ in
       # it, nothing scheduled it, no flake check ran it. Shipping the wrapper
       # unconditionally (this module has no enable flag to gate it on) and
       # scheduling it below is what gives an orphaned checker an owner.
-      packages = [ commands.ai-stack-drift-check ];
+      packages = [
+        commands.ai-stack-drift-check
+        pkgs.codex-acp
+        acpx
+      ];
     };
 
     launchd.agents = import ./launchd.nix {
