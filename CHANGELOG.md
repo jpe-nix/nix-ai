@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.85.0](https://github.com/jpe-nix/nix-ai/compare/v8.84.0...v8.85.0) (2026-12-20)
+
+
+### Features
+
+* **instructions:** add trusted local context delivery and remove Gemini CLI ([fb8101f](https://github.com/jpe-nix/nix-ai/commit/fb8101f775a1113b703605fff3f1a0771cccea52))
+
 ## [8.84.0](https://github.com/jpe-nix/nix-ai/compare/v8.83.0...v8.84.0) (2026-12-20)
 
 
