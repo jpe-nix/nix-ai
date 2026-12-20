@@ -37,6 +37,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         elif (
             request["model"] not in ("agent-demo", "agent-demo-clerk")
             or len(content) != 2
+            # The caller excludes "[" so the pattern cannot backtrack polynomially.
             or re.fullmatch(
                 r"\[caller: [^;\[]+; request: [0-9]+-[0-9]+-[0-9]+\]",
                 content[0],
