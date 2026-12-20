@@ -1503,17 +1503,17 @@
         "pins": "pins"
       },
       "locked": {
-        "lastModified": 1797059471,
-        "narHash": "sha256-zbgoKwFvh6Pi9ecuAaxuYnzc2WVA3ZspVHFaxBx638w=",
+        "lastModified": 1797805696,
+        "narHash": "sha256-nanSuo09IcoeJ/hRyIjFurY5LngflIv7sWE9wQiTDOw=",
         "owner": "jpe-nix",
         "repo": "nix-agy",
-        "rev": "531e258a102a3c014e9472f65e84eb8adbb8f30e",
+        "rev": "3362122bbe7923dc588243df81a5371869572ed5",
         "type": "github"
       },
       "original": {
         "owner": "jpe-nix",
-        "ref": "v1",
         "repo": "nix-agy",
+        "rev": "3362122bbe7923dc588243df81a5371869572ed5",
         "type": "github"
       }
     },

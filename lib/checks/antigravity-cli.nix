@@ -9,6 +9,7 @@ let
   inherit (pkgs) lib;
   helpers = import ./helpers.nix { inherit pkgs; };
   agyDefaults = (import ../../vars/ai-stack.nix).agentDefaults.agy;
+  expectedModelRanks = builtins.filter (model: !lib.hasPrefix "claude" model) agyDefaults.modelRanks;
   cfg = hmConfig.config.programs.antigravity-cli;
   settings = cfg.generatedSettings;
   hmConfigMcp = mkHmConfig [
@@ -145,6 +146,21 @@ in
         name = "antigravity-cli.callerId is its registered gateway caller";
         actual = cfg.callerId;
         expected = "antigravity-cli";
+      }
+      {
+        name = "antigravity-cli.guards.allowedModel";
+        actual = cfg.guards.allowedModel;
+        expected = agyDefaults.model;
+      }
+      {
+        name = "antigravity-cli.guards.modelRanks";
+        actual = cfg.guards.modelRanks;
+        expected = expectedModelRanks;
+      }
+      {
+        name = "Claude Code exports the Antigravity model from the registry";
+        actual = hmConfig.config.programs.claude.settings.env.AGY_MODEL;
+        expected = agyDefaults.model;
       }
       {
         name = "antigravity-cli.guards.swarmPolicy";

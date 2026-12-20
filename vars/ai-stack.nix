@@ -29,6 +29,20 @@
   agentDefaults.agy = {
     model = "gemini-4-hydrogen-medium";
     effort = "medium";
+    modelRanks = [
+      "gemini-3.6-flash"
+      "gemini-3.7-flash"
+      "gemini-3.8-flash"
+      "flash"
+      "gemini-helium"
+      "gemini-4-argon"
+      "gemini-3.1-pro"
+      "pro"
+      "gemini-4-carbon"
+      "gemini-4-neon"
+      "claude-sonnet"
+      "claude-opus"
+    ];
   };
 
   # Endpoint values resolve from module options: `mlx_local` follows

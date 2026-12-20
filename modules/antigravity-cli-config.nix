@@ -2,7 +2,6 @@
 {
   config,
   lib,
-  options,
   pkgs,
   ai-llm-prompts,
   nix-claude-code,
@@ -12,6 +11,7 @@
 
 let
   cfg = config.programs.antigravity-cli;
+  inherit (import ../vars/ai-stack.nix) agentDefaults;
   homeDir = config.home.homeDirectory;
   gitDir = config.userConfig.paths.git;
 
@@ -274,12 +274,11 @@ in
       validateSettings.enable = true;
       # No session starts a swarm unless the user asked, or launches a costlier agent.
       guards = {
+        allowedModel = agentDefaults.agy.model;
         swarmPolicy = "explicit-command-only";
         preventModelEscalation = true;
         # No agent runs on a Claude model: unranked models are denied as unknown.
-        modelRanks = builtins.filter (
-          model: !lib.hasPrefix "claude" model
-        ) options.programs.antigravity-cli.guards.modelRanks.default;
+        modelRanks = builtins.filter (model: !lib.hasPrefix "claude" model) agentDefaults.agy.modelRanks;
       };
       mcpServerNames = lib.attrNames mcpServers;
       inherit mcpServers;
