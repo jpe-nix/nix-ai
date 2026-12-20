@@ -62,7 +62,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: JacobPEvans/.github-ai/.github/workflows/cc-conflict-fix.yml@v2
+    uses: JacobPEvans/.github-ai/.github/workflows/cc-conflict-fix.yml@v4
     with:
       conflict_pr: ${{ inputs.conflict_pr }}
       runner_label: review
