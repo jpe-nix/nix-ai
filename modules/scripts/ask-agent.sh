@@ -22,6 +22,14 @@ if [[ -n "${ASK_AGENT_CALLER:-}" && -n "${BAO_ADDR:-}" && \
   -z "${ASK_AGENT_TOKEN+x}" && -z "${_ASK_AGENT_SELF_WIRED:-}" ]] && \
   command -v flow-lock >/dev/null 2>&1 && \
   command -v openbao-run >/dev/null 2>&1; then
+  # The caller name and references become openbao-run secret specs, so only plain ids and paths pass.
+  caller_pattern='^[a-z0-9][a-z0-9-]*$'
+  ref_pattern='^[A-Za-z0-9_./:#{}-]+$'
+  if [[ ! "$ASK_AGENT_CALLER" =~ $caller_pattern || ! "$ASK_AGENT_TOKEN_REF" =~ $ref_pattern || \
+    ! "$ASK_AGENT_URL_REF" =~ $ref_pattern ]]; then
+    echo "ask-agent: ASK_AGENT_CALLER, ASK_AGENT_TOKEN_REF or ASK_AGENT_URL_REF has unsupported characters" >&2
+    exit 2
+  fi
   token="$(flow-lock approle-token openbao-reconcile)"
   caller_underscored="${ASK_AGENT_CALLER//-/_}"
   token_ref="${ASK_AGENT_TOKEN_REF//\{caller\}/$ASK_AGENT_CALLER}"

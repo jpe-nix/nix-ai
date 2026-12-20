@@ -109,6 +109,18 @@ in
           exit 1
         }
 
+        # A caller name or reference with characters outside plain ids and paths stops before any token is minted.
+        status=0
+        ASK_AGENT_CALLER="test caller" BAO_ADDR="http://127.0.0.1:9" \
+          ASK_AGENT_TOKEN_REF='kv/example/{caller}#key' ASK_AGENT_URL_REF='kv/example/shared#URL' \
+          FLOW_LOCK_ARGS="$work/bad-caller-flow-lock.args" OPENBAO_RUN_ARGS="$work/bad-caller-openbao-run.args" \
+          PATH="$work/self-wire-bin:$PATH" \
+          ${askAgent}/bin/ask-agent demo "hello world" >/dev/null 2>"$work/bad-caller.err" || status=$?
+        [ "$status" = 2 ] && [ ! -e "$work/bad-caller-flow-lock.args" ] || {
+          echo "ask-agent accepted a caller name with a space (exit $status)" >&2
+          exit 1
+        }
+
         # Missing references leave the caller on the local proxy, even when both tools are installed.
         output="$(env -u ASK_AGENT_TOKEN -u ASK_AGENT_TOKEN_REF -u ASK_AGENT_URL_REF \
           ASK_AGENT_CALLER="test-caller" BAO_ADDR="http://127.0.0.1:9" \
