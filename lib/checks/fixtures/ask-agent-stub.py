@@ -38,7 +38,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             request["model"] not in ("agent-demo", "agent-demo-clerk")
             or len(content) != 2
             or re.fullmatch(
-                r"\[caller: [^;]+; request: [0-9]+-[0-9]+-[0-9]+\]",
+                r"\[caller: [^;\[]+; request: [0-9]+-[0-9]+-[0-9]+\]",
                 content[0],
             ) is None
             or content[1] not in (*replies, "rate-limit")
