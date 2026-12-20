@@ -17,5 +17,6 @@ lib.optionalAttrs localProxy.enable {
     enabled = true;
     allow_local_binding = true;
     domains = allowedDomains;
+    unix_sockets = lib.genAttrs sandboxDefaults.networkProxyUnixSockets (_: "allow");
   };
 }
