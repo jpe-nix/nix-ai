@@ -150,9 +150,9 @@
       flake = false;
     };
 
-    # Antigravity module; pin the guard options consumed below.
+    # Antigravity module; follows its floating major tag.
     nix-agy = {
-      url = "github:jpe-nix/nix-agy/3362122bbe7923dc588243df81a5371869572ed5";
+      url = "github:jpe-nix/nix-agy?ref=v1";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
