@@ -49,17 +49,21 @@ in
           pkgs.lib.genAttrs ([ proxyHost ] ++ sandboxDefaults.networkProxyDomains) (_: "allow")
           // pkgs.lib.genAttrs hmConfig.config.programs.codex.networkProxyDomains (_: "allow")
         );
+        allowedUnixSockets = builtins.toJSON (
+          pkgs.lib.genAttrs sandboxDefaults.networkProxyUnixSockets (_: "allow")
+        );
         passAsFile = [ "activation" ];
       }
       ''
         toml=$(grep -m1 -oE '/nix/store/[^"[:space:]]*codex-config\.toml' "$activationPath")
         yj -tj < "$toml" > config.json
-        jq -e --argjson allowedDomains "$allowedDomains" '
+        jq -e --argjson allowedDomains "$allowedDomains" --argjson allowedUnixSockets "$allowedUnixSockets" '
           .sandbox_workspace_write.network_access == true
           and .features.network_proxy.enabled == true
           and .features.network_proxy.allow_local_binding == true
           and ([.features.network_proxy.domains | keys[] | select(contains("*"))] | length == 0)
           and .features.network_proxy.domains == $allowedDomains
+          and .features.network_proxy.unix_sockets == $allowedUnixSockets
         ' config.json >/dev/null
         touch $out
       '';
