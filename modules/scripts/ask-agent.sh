@@ -4,16 +4,44 @@
 # A NAME ending in -clerk must answer with one clerk envelope (the prompt
 # pack's schema). Any other reply prints an error envelope and exits 2, so a
 # caller never acts on a malformed reply.
-# Through the local proxy a call runs as the proxy's own router caller. To call
-# as another caller, set ASK_AGENT_URL to the shared router (with or without
-# /v1) and ASK_AGENT_TOKEN to that caller's router key, injected at call time
-# by your secret-store run wrapper.
+# Self-wiring uses ASK_AGENT_TOKEN_REF and ASK_AGENT_URL_REF from the caller's
+# environment when ASK_AGENT_CALLER and BAO_ADDR are set, ASK_AGENT_TOKEN is
+# not, and flow-lock and openbao-run are installed.
+# Explicit ASK_AGENT_URL and ASK_AGENT_TOKEN values continue to work directly.
+# Without caller wiring or explicit overrides, calls use the local proxy as itself.
 set -euo pipefail
 
 usage="usage: ${0##*/} NAME REQUEST..."
+args=("$@")
 name="${1:?$usage}"
 shift
 request="${*:?$usage}"
+
+if [[ -n "${ASK_AGENT_CALLER:-}" && -n "${BAO_ADDR:-}" && \
+  -n "${ASK_AGENT_TOKEN_REF:-}" && -n "${ASK_AGENT_URL_REF:-}" && \
+  -z "${ASK_AGENT_TOKEN+x}" && -z "${_ASK_AGENT_SELF_WIRED:-}" ]] && \
+  command -v flow-lock >/dev/null 2>&1 && \
+  command -v openbao-run >/dev/null 2>&1; then
+  # The caller name and references become openbao-run secret specs, so only plain ids and paths pass.
+  caller_pattern='^[a-z0-9][a-z0-9-]*$'
+  ref_pattern='^[A-Za-z0-9_./:#{}-]+$'
+  if [[ ! "$ASK_AGENT_CALLER" =~ $caller_pattern || ! "$ASK_AGENT_TOKEN_REF" =~ $ref_pattern || \
+    ! "$ASK_AGENT_URL_REF" =~ $ref_pattern ]]; then
+    echo "ask-agent: ASK_AGENT_CALLER, ASK_AGENT_TOKEN_REF or ASK_AGENT_URL_REF has unsupported characters" >&2
+    exit 2
+  fi
+  token="$(flow-lock approle-token openbao-reconcile)"
+  caller_underscored="${ASK_AGENT_CALLER//-/_}"
+  token_ref="${ASK_AGENT_TOKEN_REF//\{caller\}/$ASK_AGENT_CALLER}"
+  token_ref="${token_ref//\{caller_\}/$caller_underscored}"
+  exec env \
+    _ASK_AGENT_SELF_WIRED=1 \
+    BAO_TOKEN="$token" \
+    openbao-run \
+      --secret "ASK_AGENT_TOKEN=${token_ref}" \
+      --secret "config:ASK_AGENT_URL=${ASK_AGENT_URL_REF}" \
+      -- "$0" "${args[@]}"
+fi
 
 base="${ASK_AGENT_URL:-${LITELLM_LOCAL_URL:?ask-agent: set ASK_AGENT_URL or LITELLM_LOCAL_URL}}"
 base="${base%/}"

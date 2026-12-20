@@ -366,6 +366,14 @@ in
     hmConfigLitellmLocal
     ;
 })
+// (import ./checks/ask-agent-self-wiring.nix {
+  inherit
+    pkgs
+    src
+    hmConfig
+    hmConfigLitellmLocal
+    ;
+})
 // (import ./checks/litellm-local-aliases.nix { inherit pkgs hmConfig homelab-contracts; })
 // (import ./checks/fabric.nix {
   inherit

@@ -31,10 +31,15 @@ let
       };
     }
   ];
-  askAgentChecks = import (src + "/lib/checks/ask-agent.nix") {
-    inherit pkgs src;
-    inherit (fixtures) hmConfig hmConfigLitellmLocal;
-  };
+  askAgentChecks =
+    import (src + "/lib/checks/ask-agent.nix") {
+      inherit pkgs src;
+      inherit (fixtures) hmConfig hmConfigLitellmLocal;
+    }
+    // import (src + "/lib/checks/ask-agent-self-wiring.nix") {
+      inherit pkgs src;
+      inherit (fixtures) hmConfig hmConfigLitellmLocal;
+    };
   mlxOmlxRuntimeChecks = import (src + "/lib/checks/mlx-omlx-runtime.nix") {
     inherit pkgs;
     inherit (fixtures) hmConfigStaticServing;

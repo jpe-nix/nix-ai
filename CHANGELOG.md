@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.84.0](https://github.com/jpe-nix/nix-ai/compare/v8.83.0...v8.84.0) (2026-12-20)
+
+
+### Features
+
+* **ask-agent:** mint the caller's router key when a caller is named ([#3466](https://github.com/jpe-nix/nix-ai/issues/3466)) ([9376402](https://github.com/jpe-nix/nix-ai/commit/93764024692b7181f505a238b9c0f02c657f3d18))
+
 ## [8.83.0](https://github.com/jpe-nix/nix-ai/compare/v8.82.1...v8.83.0) (2026-12-20)
 
 
