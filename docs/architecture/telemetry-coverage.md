@@ -74,7 +74,6 @@ telemetry configured" would otherwise read as an unclosed gap:
 
 | Tool | Upstream OTLP support | Config surface, if it is ever installed |
 |---|---|---|
-| Gemini CLI | yes | `telemetry` object in `.gemini/settings.json` ([docs](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/telemetry.md)) |
 | GitHub Copilot CLI | yes, HTTP only — a gRPC config is silently downgraded | `COPILOT_OTEL_ENABLED` + `OTEL_EXPORTER_OTLP_ENDPOINT` ([docs](https://docs.github.com/en/copilot/how-tos/copilot-sdk/observability/opentelemetry)) |
 | cecli | none found | [docs](https://cecli.dev/docs/) — not exhaustive, treat as "none found" |
 

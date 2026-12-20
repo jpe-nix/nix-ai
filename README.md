@@ -7,7 +7,7 @@
 
 ## Your AI coding toolkit, declared once. Reproduced everywhere
 
-Ever spent hours configuring Claude Code plugins, Gemini settings, and MCP servers
+Ever spent hours configuring Claude Code plugins, Antigravity settings, and MCP servers
 — only to lose it all when you switch machines? **nix-ai** captures your entire AI
 setup as code using [Nix](https://nixos.org/). One command rebuilds everything,
 identically, every time.
@@ -176,7 +176,7 @@ nix fmt           # auto-fix formatting
 modules/
 ├── claude/         # Claude Code — plugins, hooks, agents, rules
 ├── codex/          # OpenAI Codex
-├── antigravity-*/  # Gemini / Antigravity CLI + IDE
+├── antigravity-*/  # Antigravity CLI + IDE
 ├── cecli/          # Cecli (Aider fork)
 ├── qwen-code/      # Alibaba Qwen Code
 ├── mcp/            # MCP server catalog, fanned out to every agent
