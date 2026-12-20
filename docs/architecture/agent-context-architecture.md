@@ -118,11 +118,11 @@ re-verified here:
 | qwen-code | native | `packages/core/src/skills/skill-load.ts` |
 | Codex | equivalent, different key | `agents/openai.yaml`, `policy.allow_implicit_invocation: false` |
 | OpenCode | not supported | the open request was closed; the shipped fix is coarser than per-skill |
-| Gemini CLI / Antigravity | not supported | zero hits in the shared skill loader |
+| Antigravity | not supported | zero hits in the shared skill loader |
 
 Codex, Cursor, OpenCode and current qwen-code read `~/.agents/skills` natively;
-Claude Code does not (see above). Gemini CLI and Antigravity need this repo's
-explicit symlinks into their own tree.
+Claude Code does not (see above). Antigravity needs this repo's
+explicit symlinks into its own tree.
 
 Where a harness lacks tier 3, scope skills by group membership: present in the
 tree or not. Do not promise an unsupported tier.

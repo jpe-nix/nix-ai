@@ -12,22 +12,19 @@
   config,
   lib,
   pkgs,
-  ai-llm-prompts,
   llm-agents,
   ...
 }:
 
 let
   cfg = config.programs.codex;
-  instructions = import ../../lib/catalog-instructions.nix { inherit ai-llm-prompts pkgs; };
-  sharedAgentInstructions = import ../../lib/shared-agent-instructions.nix {
-    inherit pkgs instructions;
-  };
+  baseInstructions = config.programs.agentInstructions.trustedAgentsMd;
 in
 {
   imports = [
     ./options.nix
     ./settings.nix
+    ../agent-instructions.nix
     ../litellm-local/options.nix
   ];
 
@@ -53,10 +50,10 @@ in
         ".codex/AGENTS.md" = {
           source =
             if cfg.extraContext == "" then
-              sharedAgentInstructions
+              baseInstructions
             else
               pkgs.concatText "codex-agents-md" [
-                sharedAgentInstructions
+                baseInstructions
                 (pkgs.writeText "codex-extra-context" cfg.extraContext)
               ];
           force = true;

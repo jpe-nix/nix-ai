@@ -170,7 +170,7 @@ in
     ;
 })
 // (import ./checks/agent-skills-monitoring.nix {
-  inherit pkgs hmConfig;
+  inherit pkgs hmConfig mkHmConfig;
   instructions = catalogInstructions;
 })
 // (import ./checks/agent-skills-sre.nix {
