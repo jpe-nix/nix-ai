@@ -211,6 +211,8 @@ assert
             chmod +x "$work/self-wire-bin/flow-lock" "$work/self-wire-bin/openbao-run"
             status=0
             ASK_AGENT_CALLER="test-caller" BAO_ADDR="http://127.0.0.1:9" \
+              ASK_AGENT_TOKEN_REF='kv/example/{caller}#{caller_}_key' \
+              ASK_AGENT_URL_REF='kv/example/shared#URL' \
               FLOW_LOCK_ARGS="$work/flow-lock.args" OPENBAO_RUN_ARGS="$work/openbao-run.args" \
               PATH="$work/self-wire-bin:$PATH" \
               ${askAgent}/bin/ask-agent demo "hello world" >"$work/self-wire.out" 2>"$work/self-wire.err" || status=$?
@@ -224,13 +226,13 @@ assert
               cat "$work/flow-lock.args" >&2
               exit 1
             }
-            grep -Fx "ASK_AGENT_TOKEN=apps/test-caller#test_caller_llm_router_key" \
+            grep -Fx "ASK_AGENT_TOKEN=kv/example/test-caller#test_caller_key" \
               "$work/openbao-run.args" >/dev/null || {
               echo "ask-agent did not request the named caller router key" >&2
               cat "$work/openbao-run.args" >&2
               exit 1
             }
-            grep -Fx "config:ASK_AGENT_URL=platform/ansible/env#LLM_ROUTER_BASE_URL" \
+            grep -Fx "config:ASK_AGENT_URL=kv/example/shared#URL" \
               "$work/openbao-run.args" >/dev/null || {
               echo "ask-agent did not request the shared router URL" >&2
               cat "$work/openbao-run.args" >&2
@@ -240,6 +242,21 @@ assert
               grep -Fx "hello world" "$work/openbao-run.args" >/dev/null || {
               echo "ask-agent did not re-exec the same command arguments" >&2
               cat "$work/openbao-run.args" >&2
+              exit 1
+            }
+
+            # Missing references leave the caller on the local proxy, even when both tools are installed.
+            output="$(env -u ASK_AGENT_TOKEN -u ASK_AGENT_TOKEN_REF -u ASK_AGENT_URL_REF \
+              ASK_AGENT_CALLER="test-caller" BAO_ADDR="http://127.0.0.1:9" \
+              LITELLM_LOCAL_URL="$base" FLOW_LOCK_ARGS="$work/missing-ref-flow-lock.args" \
+              OPENBAO_RUN_ARGS="$work/missing-ref-openbao-run.args" PATH="$work/self-wire-bin:$PATH" \
+              bash "${src}/modules/scripts/ask-agent.sh" demo "hello world")"
+            [ "$output" = "mock reply" ] || {
+              echo "ask-agent returned '$output' without caller references, expected 'mock reply'" >&2
+              exit 1
+            }
+            [ ! -e "$work/missing-ref-flow-lock.args" ] || {
+              echo "ask-agent called flow-lock without caller references" >&2
               exit 1
             }
 
