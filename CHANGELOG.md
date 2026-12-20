@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.85.1](https://github.com/jpe-nix/nix-ai/compare/v8.85.0...v8.85.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **deps:** lock jpe-ai-delegation 1.51.1 and current shared prompts ([#3478](https://github.com/jpe-nix/nix-ai/issues/3478)) ([8706497](https://github.com/jpe-nix/nix-ai/commit/87064974ef4f57d65b1efdb7ff5a7f17d911e375))
+
 ## [8.85.0](https://github.com/jpe-nix/nix-ai/compare/v8.84.0...v8.85.0) (2026-12-20)
 
 
