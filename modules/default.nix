@@ -19,17 +19,13 @@
 
 let
   instructions = import ../lib/catalog-instructions.nix { inherit ai-llm-prompts pkgs; };
-  # Build-time output combines package AGENTS.md with its single monitoring rule.
-  sharedAgentsMd = import ../lib/shared-agent-instructions.nix {
-    inherit pkgs instructions;
-  };
   agentsMdFiles = {
     ".agents/CLAUDE.md" = {
       source = "${instructions.pkg}/CLAUDE.md";
       force = true;
     };
     ".agents/AGENTS.md" = {
-      source = sharedAgentsMd;
+      source = config.programs.agentInstructions.sharedAgentsMd;
       force = true;
     };
     ".agents/agentsmd" = {
@@ -104,6 +100,7 @@ in
     ./agent-launchers.nix
     ./ai-stack
     ./agent-context-baseline.nix
+    ./agent-instructions.nix
     ./agent-hooks
     ./agent-skills
     ./cecli
