@@ -60,7 +60,8 @@ in
       mk =
         extra:
         (mkHmConfig [
-          (extra // { programs.agentInstructions.localContextFiles.role-map = fixture; })
+          extra
+          { programs.agentInstructions.localContextFiles.role-map = fixture; }
         ]).config;
       trusted = mk { };
       localOnly = mk {
