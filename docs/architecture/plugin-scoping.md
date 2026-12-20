@@ -162,7 +162,7 @@ upstream tracker, documentation, credential, and pull-request examples.
 
 Claude sessions are scoped by the two-layer plugin model above. The shared
 `~/.agents/skills` catalog consumed by the other harnesses (Codex, OpenCode,
-qwen, gemini, loader-less agents via `INDEX.md`) has the same context-cost
+qwen, agy, loader-less agents via `INDEX.md`) has the same context-cost
 problem and its own gate: `programs.agentSkills.groups` +
 `programs.agentSkills.activeGroups`.
 

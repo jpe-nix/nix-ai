@@ -78,7 +78,9 @@ let
       };
   instructionPermissions = lib.mapAttrsToList (_: file: "read_file(${hmStorePath file})") (
     lib.filterAttrs (
-      _: file: builtins.match "\\.agents/[^/]+\\.md" file.target != null
+      _: file:
+      builtins.match "\\.agents/[^/]+\\.md" file.target != null
+      || builtins.match "\\.gemini/(antigravity-cli/)?AGENTS\\.md" file.target != null
     ) config.home.file
   );
 

@@ -22,40 +22,13 @@ let
   # Harness fan-out: one registry generates the symlinks, the cleanup sweep,
   # and (via lib/checks/agent-skills.nix) the regression coverage. harnesses.nix
   # stays the static default registry. OpenCode has no skills entry (it reads
-  # ~/.agents/skills natively — a mirrored symlink would scan the tree twice),
-  # but its AGENTS.md entry is re-derived from `opencodeConfigDir` so a
-  # relocated opencode config dir still gets the shared AGENTS.md.
-  harnesses = (import ./harnesses.nix) // {
-    agentsMd = (import ./harnesses.nix).agentsMd // {
-      opencode = "${cfg.opencodeConfigDir}/AGENTS.md";
-    };
-  };
+  # ~/.agents/skills natively — a mirrored symlink would scan the tree twice).
+  # AGENTS.md fan-out lives in ./harness-agents-md.nix.
+  harnesses = import ./harnesses.nix;
   harnessSkillDirs = builtins.attrValues harnesses.skills;
   harnessSymlinks = lib.genAttrs harnessSkillDirs (_: {
     source = config.lib.file.mkOutOfStoreSymlink "${homeDir}/${skillRoot}";
   });
-
-  # Global instruction fan-out: each tool's native path receives generated
-  # AGENTS.md, which carries the one canonical operating-core rule.
-  harnessAgentsMdSymlinks =
-    lib.mapAttrs' (_name: relPath: {
-      name = relPath;
-      value = {
-        source = config.lib.file.mkOutOfStoreSymlink "${homeDir}/.agents/AGENTS.md";
-      };
-    }) harnesses.agentsMd
-    // {
-      # Gemini and Antigravity load this global context file directly. Keep their
-      # existing user notes and import the shared sources without copying them.
-      ".gemini/GEMINI.md".text = ''
-        @${homeDir}/.gemini/GEMINI.local.md
-        @${homeDir}/.agents/AGENTS.md
-      '';
-    };
-
-  preserveGeminiContextActivation = import ./gemini-context-activation.nix {
-    inherit lib homeDir;
-  };
 
   # Names-only manifest (descriptions would force IFD on wrapped-command
   # skills). Harnesses without a native skill loader (Copilot, cecli) are
@@ -186,8 +159,6 @@ in
 
     home = {
       activation = {
-        preserveGeminiGlobalContext = preserveGeminiContextActivation;
-
         cleanupLegacySkillCopies = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
           cleanup_legacy_root_link() {
             root="$1"
@@ -279,8 +250,7 @@ in
         "${skillRoot}/GROUP-MCP.json".text = builtins.toJSON cfg.groupMcpServers;
         ".config/direnv/lib/agent-skill-groups.sh".source = ./repo-link/direnv-lib.sh;
       }
-      // harnessSymlinks
-      // harnessAgentsMdSymlinks;
+      // harnessSymlinks;
     };
   };
 }

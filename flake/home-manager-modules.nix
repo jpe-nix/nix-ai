@@ -189,6 +189,7 @@ in
     imports = [
       nix-agy.homeModules.default
       ../modules/mcp/module.nix
+      ../modules/agent-instructions.nix
       ../modules/agent-skills
       ../modules/antigravity-cli-config.nix
       ../modules/agent-launchers.nix
