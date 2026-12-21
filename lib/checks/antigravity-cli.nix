@@ -9,7 +9,6 @@ let
   inherit (pkgs) lib;
   helpers = import ./helpers.nix { inherit pkgs; };
   agyDefaults = (import ../../vars/ai-stack.nix).agentDefaults.agy;
-  expectedModelRanks = builtins.filter (model: !lib.hasPrefix "claude" model) agyDefaults.modelRanks;
   cfg = hmConfig.config.programs.antigravity-cli;
   settings = cfg.generatedSettings;
   hmConfigMcp = mkHmConfig [
@@ -155,7 +154,7 @@ in
       {
         name = "antigravity-cli.guards.modelRanks";
         actual = cfg.guards.modelRanks;
-        expected = expectedModelRanks;
+        expected = [ (lib.removeSuffix "-${agyDefaults.effort}" agyDefaults.model) ];
       }
       {
         name = "Claude Code exports the Antigravity model from the registry";
@@ -176,11 +175,6 @@ in
         name = "antigravity-cli.nativeHooks.agyAgentGuard PreToolUse";
         actual = builtins.length (cfg.nativeHooks.agyAgentGuard.PreToolUse or [ ]) > 0;
         expected = true;
-      }
-      {
-        name = "antigravity-cli.guards.modelRanks has no Claude models";
-        actual = builtins.filter (lib.hasPrefix "claude") cfg.guards.modelRanks;
-        expected = [ ];
       }
       {
         name = "antigravity-cli.validateSettings.enable";
@@ -297,9 +291,9 @@ in
     pkgs.runCommand "check-antigravity-cli-guard-denies-claude"
       {
         nativeBuildInputs = [ pkgs.jq ];
-        upgrade = payload "gemini-4-hydrogen-medium" "claude-sonnet-4.6";
-        caller = payload "claude-opus-4.6" "gemini-3.6-flash-medium";
-        same = payload "gemini-4-hydrogen-medium" "gemini-4-hydrogen-medium";
+        upgrade = payload agyDefaults.model "other-tier-model";
+        caller = payload "other-tier-model" agyDefaults.model;
+        same = payload agyDefaults.model agyDefaults.model;
       }
       ''
         decide() { printf '%s' "$1" | ${guardCommand} | jq -r .decision; }

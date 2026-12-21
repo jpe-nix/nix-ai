@@ -277,8 +277,9 @@ in
         allowedModel = agentDefaults.agy.model;
         swarmPolicy = "explicit-command-only";
         preventModelEscalation = true;
-        # No agent runs on a Claude model: unranked models are denied as unknown.
-        modelRanks = builtins.filter (model: !lib.hasPrefix "claude" model) agentDefaults.agy.modelRanks;
+        # The allowed model is the only ranked one, so the guard denies every other model as unknown.
+        # The guard compares names without their effort suffix.
+        modelRanks = [ (lib.removeSuffix "-${agentDefaults.agy.effort}" agentDefaults.agy.model) ];
       };
       mcpServerNames = lib.attrNames mcpServers;
       inherit mcpServers;

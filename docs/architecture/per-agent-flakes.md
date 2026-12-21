@@ -87,9 +87,9 @@ The generated `~/.config/ai-stack/registry.json` also includes `models`
 (the capability-class registry) and effective endpoints. nix-side consumers
 `import` the data file; non-nix consumers read the generated JSON.
 
-`agentDefaults.agy` supplies the Antigravity launcher model and effort, plus
-the model and rank list used by the Antigravity guard. Claude Code exports the
-registered model as `AGY_MODEL` for delegation hooks. The launcher and
+`agentDefaults.agy` supplies the Antigravity launcher model and effort. The
+Antigravity guard ranks only that model, so it denies every other one. Claude
+Code exports the model as `AGY_MODEL` for delegation hooks. The launcher and
 regression checks read these values from the registry; the launcher allows
 only the configured pair.
 
