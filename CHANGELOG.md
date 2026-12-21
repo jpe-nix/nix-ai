@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.86.0](https://github.com/jpe-nix/nix-ai/compare/v8.85.1...v8.86.0) (2026-12-21)
+
+
+### Features
+
+* **antigravity:** wire model settings from registry ([#3479](https://github.com/jpe-nix/nix-ai/issues/3479)) ([6058b6f](https://github.com/jpe-nix/nix-ai/commit/6058b6f89cfc98a840b2c75c26569becb0631e51))
+
 ## [8.85.1](https://github.com/jpe-nix/nix-ai/compare/v8.85.0...v8.85.1) (2026-12-20)
 
 
