@@ -50,7 +50,7 @@ let
     import ./endpoint.nix { inherit config; }
   );
   localPorts =
-    if modelMode.bySize then
+    if modelMode.bySize && !cfg.localOnly.enable then
       residentLoopbackPorts
     else
       lib.optional (loopbackEndpoint != null) (lib.toInt (builtins.elemAt loopbackEndpoint 1));
