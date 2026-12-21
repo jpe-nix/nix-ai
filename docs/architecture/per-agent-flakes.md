@@ -88,8 +88,10 @@ The generated `~/.config/ai-stack/registry.json` also includes `models`
 `import` the data file; non-nix consumers read the generated JSON.
 
 `agentDefaults.agy` supplies the Antigravity launcher model and effort. The
-launcher and its regression check both read these values from the registry;
-the launcher allows only the configured pair.
+Antigravity guard ranks only that model, so it denies every other one. Claude
+Code exports the model as `AGY_MODEL` for delegation hooks. The launcher and
+regression checks read these values from the registry; the launcher allows
+only the configured pair.
 
 A new agent must NOT hardcode model IDs, endpoint URLs, or version
 strings. Reach into the registry instead.

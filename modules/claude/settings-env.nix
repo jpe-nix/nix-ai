@@ -14,6 +14,8 @@
   username,
 }:
 {
+  AGY_MODEL = (import ../../vars/ai-stack.nix).agentDefaults.agy.model;
+
   # Model is intentionally left unset (see claude-config.nix), so Claude Code
   # uses the account-tier default. Override per-session via /model, or here
   # using a stable capability alias:

@@ -16,7 +16,7 @@ if [ "$output" != "$expected" ]; then
 fi
 
 status=0
-"$agyLauncher" --model claude-opus-5-5-high >"$workdir/claude.out" 2>"$workdir/claude.err" || status=$?
+"$agyLauncher" --model claude-tier-model >"$workdir/claude.out" 2>"$workdir/claude.err" || status=$?
 if [ "$status" -ne 2 ] || [ -s "$workdir/claude.out" ]; then
   printf 'Claude model invocation returned %s or ran the stub\n' "$status" >&2
   exit 1
@@ -27,7 +27,7 @@ if [ "$(cat "$workdir/claude.err")" != 'agy: Claude models are not allowed' ]; t
 fi
 
 status=0
-"$agyLauncher" --model=Claude-Sonnet-5-5-medium >"$workdir/claude-equals.out" 2>"$workdir/claude-equals.err" || status=$?
+"$agyLauncher" --model=Claude-Tier-Model >"$workdir/claude-equals.out" 2>"$workdir/claude-equals.err" || status=$?
 if [ "$status" -ne 2 ] || [ -s "$workdir/claude-equals.out" ]; then
   printf 'Claude model equals invocation returned %s or ran the stub\n' "$status" >&2
   exit 1
@@ -57,8 +57,8 @@ if [ "$(cat "$workdir/non-default-effort.err")" != "agy: only effort $defaultEff
   exit 1
 fi
 
-output="$("$agyLauncher" -- --model claude-opus-5-5-high)"
-expected="$(printf '%s\n' --model "$defaultModel" --effort "$defaultEffort" -- --model claude-opus-5-5-high)"
+output="$("$agyLauncher" -- --model other-tier-model)"
+expected="$(printf '%s\n' --model "$defaultModel" --effort "$defaultEffort" -- --model other-tier-model)"
 if [ "$output" != "$expected" ]; then
   printf 'model-like prompt invocation mismatch\nexpected:\n%s\nactual:\n%s\n' "$expected" "$output" >&2
   exit 1
