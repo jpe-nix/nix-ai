@@ -3,6 +3,9 @@
 # `codex exec` without a prompt file on stdin and a worktree that starts
 # from a local base branch.
 #
+# It guards against a stale base and is not access control: GitHub's branch
+# rules decide who may write to a branch.
+#
 # Contract: stdin is one JSON object with tool_name, tool_input.command
 # (string) and cwd. Allow by printing nothing and exiting 0. Deny by
 # printing the hookSpecificOutput JSON below and exiting 0 — a nonzero
