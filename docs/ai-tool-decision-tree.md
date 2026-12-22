@@ -127,5 +127,4 @@ Not for:
 | --- | --- |
 | Use MCP server for a quick shell pipeline | `echo "text" \| fabric --pattern X` |
 | Manually invoke fabric skills from Claude Code | Let auto-discovery match by description |
-| Use fabric for multi-step automated workflows | Use the orchestrator (when it has consumers) |
 | Run `herdr integration install <agent>` | Declare the hooks in Nix (`programs.claude.hooks`); the config file is a read-only store symlink |

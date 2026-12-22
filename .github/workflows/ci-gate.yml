@@ -61,19 +61,8 @@ jobs:
       # 0 turns the flake.lock age check off.
       flake_lock_max_age_days: ${{ vars.FLAKE_LOCK_FRESH == 'true' && 30 || 0 }}
       python_security: true
-      python_security_dirs: mlx-server orchestrator
-      # MUST mirror osv-scanner.toml `[[IgnoredVulns]]`. Each ID is documented
-      # there (rationale, tracking issue #812, `ignoreUntil` review date).
-      # New advisories must be added to BOTH files in lockstep.
-      #   PYSEC-2026-139, CVE-2025-3000, GHSA-rrmf-rvhw-rf47 — torch 2.10.0 chain.
-      #   GHSA-p4gq-832x-fm9v, PYSEC-2026-597 — nltk 3.9.4 local file load.
-      #   PYSEC-2026-3740 — nltk 3.10.3 pathsec model-path sandbox bypass (unpatched).
-      #   PYSEC-2026-4403..4406 — orjson 3.13.0 via langsmith (unpatched).
-      python_security_ignore_vulns: >-
-        PYSEC-2026-139 CVE-2025-3000 GHSA-rrmf-rvhw-rf47 GHSA-p4gq-832x-fm9v PYSEC-2026-597 PYSEC-2026-3740
-        PYSEC-2026-4403 PYSEC-2026-4404 PYSEC-2026-4405 PYSEC-2026-4406
+      python_security_dirs: mlx-server
       osv_scan: true
-      osv_config_file: osv-scanner.toml
       zizmor: true
       filters: |
         nix:
@@ -88,7 +77,6 @@ jobs:
           - '.markdownlint*'
         python:
           - 'mlx-server/**'
-          - 'orchestrator/**'
       caller_jobs: ${{ toJSON(needs) }}
       caller_allowed_skips: darwin-checks
 
