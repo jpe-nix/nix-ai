@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Resolve the OpenAI model selection from Codex's cache under AGENTS.md, "Delegation routing".
+# Resolve the OpenAI model selection from Codex's cache under delegation-routing.md.
 # Codex accepts exact model slugs, so the cache ranks them by `priority`, and the lowest is newest.
 #
 # Writes the configured Luna model and xhigh effort to config.toml.
@@ -21,7 +21,7 @@ target="$dir/config.toml"
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S') [$1] codex-family-model: $2" >&2; }
 
 if [[ "$family" != "luna" || "$reasoning_effort" != "xhigh" ]]; then
-  log ERROR 'OpenAI Codex selection follows AGENTS.md, "Delegation routing"'
+  log ERROR 'OpenAI Codex selection follows delegation-routing.md'
   exit 2
 fi
 

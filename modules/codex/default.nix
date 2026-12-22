@@ -18,7 +18,7 @@
 
 let
   cfg = config.programs.codex;
-  baseInstructions = config.programs.agentInstructions.trustedAgentsMd;
+  baseInstructions = config.programs.agentInstructions.trustedAgentsMd.codex;
 in
 {
   imports = [
@@ -30,7 +30,7 @@ in
 
   config = lib.mkIf cfg.enable {
     programs.codex = {
-      # Luna and xhigh follow AGENTS.md, "Delegation routing". The codexFamilyModel
+      # Luna and xhigh follow delegation-routing.md. The codexFamilyModel
       # activation below resolves the newest listed Luna slug for config.toml.
       approvalPolicy = lib.mkDefault "on-request";
       approvalsReviewer = lib.mkDefault "auto_review";

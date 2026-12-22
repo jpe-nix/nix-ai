@@ -109,7 +109,9 @@ in
       }
       {
         name = "claude rule delivery still happens";
-        actual = builtins.elem ".claude/rules/soul.md" (builtins.attrNames hmConfig.config.home.file);
+        actual = builtins.elem ".claude/rules/shell-conventions.md" (
+          builtins.attrNames hmConfig.config.home.file
+        );
         expected = true;
       }
       {

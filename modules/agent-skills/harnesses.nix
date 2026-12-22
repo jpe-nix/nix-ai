@@ -22,7 +22,7 @@ rec {
 
   # AGENTS.md fan-out — each entry is a file path (relative to $HOME) wired by
   # modules/agent-instructions.nix. Trusted harnesses receive
-  # programs.agentInstructions.trustedAgentsMd; untrusted harnesses link to
+  # their file in programs.agentInstructions.trustedAgentsMd; untrusted harnesses link to
   # pure public ~/.agents/AGENTS.md.
   agentsMd = {
     qwen = ".qwen/AGENTS.md";
