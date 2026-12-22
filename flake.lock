@@ -20,16 +20,16 @@
     "agentops": {
       "flake": false,
       "locked": {
-        "lastModified": 1794337320,
-        "narHash": "sha256-EDnSPP8hCQ68bMDkWu4TDv1J8Pvtaph3sBykrXJZuUQ=",
+        "lastModified": 1795900748,
+        "narHash": "sha256-1b67jCXGg0nXPyXdHpe1JVR/QJNAvrEJznshERGaTdc=",
         "owner": "boshu2",
         "repo": "agentops",
-        "rev": "a5cda4888198c824827855285b3c771a233c7293",
+        "rev": "a50f0a64a38582befab9e00a89fb325a6aee91a4",
         "type": "github"
       },
       "original": {
         "owner": "boshu2",
-        "ref": "v3.12.0",
+        "ref": "v3.13.1",
         "repo": "agentops",
         "type": "github"
       }
@@ -476,11 +476,11 @@
     "daymade-claude-code-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1797644457,
-        "narHash": "sha256-gincoa6CuJDYYBviHzXQaC/fY2ypnSfVadzko9IqCPg=",
+        "lastModified": 1797947719,
+        "narHash": "sha256-VQtvCQZ3qYegDqMU2yw9QaaKvJvA2s4ALTc+JdU2CxE=",
         "owner": "daymade",
         "repo": "claude-code-skills",
-        "rev": "426f8bd18311744a58fc7618dd37e768b07f4ae7",
+        "rev": "731cbaa62049d49a0bae2933c8db23b38b20d302",
         "type": "github"
       },
       "original": {

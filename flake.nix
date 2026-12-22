@@ -247,7 +247,7 @@
     # validate, codex-exec, agy-native, skill-eval and more). Dual-channel:
     # the Claude plugin and the cross-harness skill root read the same tree.
     agentops = {
-      url = "github:boshu2/agentops/v3.12.0";
+      url = "github:boshu2/agentops/v3.13.1";
       flake = false;
     };
 
