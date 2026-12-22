@@ -23,7 +23,7 @@
 # NIXPKGS: github-mcp-server, terraform-mcp-server, whisper-cpp,
 #   openai-whisper, yt-dlp, qwen-code
 #
-# LLM-AGENTS.NIX: claude-code, antigravity-cli (`agy`), herdr, codex
+# LLM-AGENTS.NIX: claude-code, antigravity-cli (`agy`), herdr, codex, apm
 #
 # HOMEBREW (lib/homebrew.nix): block-goose-cli, langgraph-cli, the desktop
 #   apps (claude, codex-app, chatgpt, antigravity, antigravity-ide)
@@ -33,7 +33,6 @@
 #   on Linux. See modules/herdr/README.md.
 #
 # BUNX WRAPPER PACKAGES (npm packages not in nixpkgs/homebrew):
-#   cclint: @felixgeelhaar/cclint (CLAUDE.md lint)
 #   chatgpt: chatgpt-cli (ChatGPT terminal client)
 #   gws: @googleworkspace/cli (pinned)
 #   openwhispr: @openwhispr/cli (voice notes / transcription)
@@ -60,10 +59,9 @@
 #   1. Verify availability: nix search nixpkgs <package>
 #   2. Add to packages list below
 
-{ pkgs, ... }:
+{ pkgs, llm-agents, ... }:
 let
   versions = import ../lib/versions.nix;
-  cclintVersion = versions.cclint;
   chatgptCliVersion = versions.chatgptCli;
   gwsCliVersion = versions.gwsCli;
   openwhisprCliVersion = versions.openwhisprCli;
@@ -85,15 +83,12 @@ in
     openai-whisper # Original OpenAI Whisper (Python, GPU/CPU, broader model support)
 
     # ==========================================================================
-    # Claude Code Ecosystem
+    # Agent Package Manager
     # ==========================================================================
-
-    # CLAUDE.md linter - validates AI context files
-    # Source: https://github.com/felixgeelhaar/cclint
-    # NPM: @felixgeelhaar/cclint (pinned version)
-    (writeShellScriptBin "cclint" ''
-      exec ${bun}/bin/bunx --bun @felixgeelhaar/cclint@${cclintVersion} "$@"
-    '')
+    # `apm` installs the agent skills that a repository's apm.yml names and
+    # checks them against its lockfile.
+    # Source: https://github.com/microsoft/apm
+    llm-agents.packages.${stdenv.hostPlatform.system}.apm
 
     # ==========================================================================
     # MCP Servers (Model Context Protocol)

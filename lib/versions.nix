@@ -23,8 +23,6 @@ in
   hfMcpServer = "0.1.0";
 
   # AI CLI tools (npm)
-  # renovate: datasource=npm depName=@felixgeelhaar/cclint
-  cclint = "0.25.0";
   # GSD Core (@opengsd/gsd-core): pins the npm tarball the gsd-core-skills
   # package generates Claude Code / Codex harness files from.
   # renovate: datasource=npm depName=@opengsd/gsd-core
