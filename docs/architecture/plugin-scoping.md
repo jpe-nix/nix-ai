@@ -18,7 +18,7 @@ match user requests to dropped skills because it cannot see what those skills do
 ```text
 ~/.claude/settings.json                   ← user-level (Nix-managed)
   enabledPlugins:                            Universal-only: agentops, ponytail,
-    "agentops@…": true                       superpowers, pyright-lsp, etc.
+    "agentops@…": true                       pyright-lsp, etc.
     "ansible-workflows@…": false
     "terraform-module-builder@…": false
 

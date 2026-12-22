@@ -116,14 +116,6 @@ in
       # nix-claude-code picks the install method and binaryPath.
       package = lib.mkDefault llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code;
 
-      # API Key Helper for headless authentication (cron jobs, CI/CD)
-      # Uses Bitwarden Secrets Manager to securely fetch OAuth token
-      # Configuration: ~/.config/bws/.env (see bws-env.example)
-      apiKeyHelper = {
-        enable = true;
-        # scriptPath default: .local/bin/claude-api-key-helper
-      };
-
       # Model: opusplan — Opus for planning, Sonnet for execution (1M context).
       model = "opusplan";
 
