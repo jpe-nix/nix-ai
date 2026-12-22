@@ -49,6 +49,12 @@
   AR_DISABLE_SCOUT_BLOCK = "1";
   AR_DISABLE_PRIVACY_BLOCK = "1";
 
+  # An empty rule list for the agentops PreToolUse hook, which then exits at
+  # once instead of starting about 24 processes per Bash command. Four of its
+  # rules guard records that only the ao CLI writes, which is not in use here.
+  # The Edit() deny rules in formatters/claude.nix replace the other two.
+  AOP_POLICIES = "/dev/null";
+
   # DEFAULT VALUES (upstream) - reference only, do not uncomment unless tuning
   # MAX_THINKING_TOKENS = "31999";
   # CLAUDE_CODE_MAX_OUTPUT_TOKENS = "32000";
