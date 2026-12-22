@@ -114,7 +114,7 @@ in
       grep -F -- "--model-dir \"/Volumes/HuggingFace/hub\"" "$wrapper"
       grep -F -- "--hf-cache" "$wrapper"
       grep -F -- "--headless" "$wrapper"
-      grep -F -- "--no-cache" "$wrapper"
+      grep -F -- "--paged-ssd-cache-max-size 50GB" "$wrapper"
       if grep -F -- "--model " "$wrapper"; then
         echo "oMLX wrapper must not pass a single-model CLI flag" >&2
         exit 1

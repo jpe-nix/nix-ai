@@ -51,7 +51,7 @@ in
       --model-dir "${modelDir}" \
       --hf-cache \
       --headless \
-      --no-cache \
+      --paged-ssd-cache-max-size 50GB \
       ${pkgs.lib.optionalString (memoryGuardGb != null) "--memory-guard-gb ${toString memoryGuardGb}"} \
       "$@"
   '';
