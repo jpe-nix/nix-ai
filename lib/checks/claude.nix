@@ -41,7 +41,6 @@ in
     let
       expectedClaudeOptions = [
         "agents"
-        "apiKeyHelper"
         "attribution"
         "commands"
         "effortLevel"
@@ -222,11 +221,6 @@ in
         name = "settings.preferredNotifChannel";
         actual = cfg.settings.preferredNotifChannel;
         expected = "notifications_disabled";
-      }
-      {
-        name = "apiKeyHelper.enable";
-        actual = cfg.apiKeyHelper.enable;
-        expected = true;
       }
       {
         name = "permissions.deny blocks every Gmail send tool";
