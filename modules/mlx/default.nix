@@ -36,6 +36,8 @@ let
   omlxServer = import ./omlx-server.nix {
     inherit pkgs omlxPythonVersion;
     basePath = omlxBasePath;
+    # Time Machine leaves ~/Library/Caches out.
+    cacheDir = "${config.home.homeDirectory}/Library/Caches/omlx";
     inherit (versions) omlxInstallSpec;
     inherit (cfg) modelTrustRemoteCode;
     defaultModel =
