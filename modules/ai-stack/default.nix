@@ -162,6 +162,14 @@ in
         pkgs.codex-acp
         acpx
       ];
+
+      # agy speaks the Agent Client Protocol itself; acpx's built-in entry expects a separate binary.
+      file.".acpx/config.json".text = builtins.toJSON {
+        agents.antigravity.argv = [
+          "agy"
+          "acp"
+        ];
+      };
     };
 
     launchd.agents = import ./launchd.nix {
