@@ -42,6 +42,15 @@ rec {
   # Universal: applies to any task in any repository. Keep this small —
   # every member is listed in every session on every harness.
   core = [
+    # Superpowers: from idea to plan to finished branch.
+    "brainstorming"
+    "executing-plans"
+    "finishing-a-development-branch"
+    "receiving-code-review"
+    "subagent-driven-development"
+    "systematic-debugging"
+    "using-git-worktrees"
+    "writing-plans"
     # frontend-design and canvas-design: any repository can produce a
     # diagram, a slide, a page or a chart, so these are tier 1 by
     # directive rather than by measured invocation count.
@@ -318,26 +327,6 @@ rec {
     "gemini"
     "gpt-5-4-prompting"
     "hf-cli"
-    "hf-cloud-aws-context-discovery"
-    "hf-cloud-python-env-setup"
-    "hf-cloud-sagemaker-deployment-planner"
-    "hf-cloud-sagemaker-iam-preflight"
-    "hf-cloud-sagemaker-production-defaults"
-    "hf-cloud-serving-image-selection"
-    "hf-mem"
-    "huggingface-best"
-    "huggingface-community-evals"
-    "huggingface-datasets"
-    "huggingface-gradio"
-    "huggingface-llm-trainer"
-    "huggingface-local-models"
-    "huggingface-lora-space-builder"
-    "huggingface-paper-publisher"
-    "huggingface-spaces"
-    "huggingface-tool-builder"
-    "huggingface-trackio"
-    "huggingface-vision-trainer"
-    "huggingface-zerogpu"
     "langfuse"
     "llm-router-ops"
     "mcp-builder"
@@ -346,9 +335,6 @@ rec {
     "openrouter-models"
     "perf-reclaim"
     "perf-snapshot"
-    "train-sentence-transformers"
-    "transformers-js"
-    "trl-training"
   ];
   docs = [
     "brand-guidelines"
@@ -368,7 +354,6 @@ rec {
   ];
   research = [
     "github-code-search"
-    "huggingface-papers"
     "last30days"
   ];
   workspace = [
