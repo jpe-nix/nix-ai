@@ -80,7 +80,16 @@
   };
   claude-plugins-official = {
     input = "claude-plugins-official";
-    skills = "all";
+    subdir = "plugins/plugin-dev";
+    skills = [
+      "agent-development"
+      "command-development"
+      "hook-development"
+      "mcp-integration"
+      "plugin-settings"
+      "plugin-structure"
+      "skill-development"
+    ];
     claude = [ ];
   };
   claude-skills = {

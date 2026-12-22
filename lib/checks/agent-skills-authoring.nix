@@ -11,7 +11,7 @@ let
   cfg = hmConfig.config.programs.agentSkills;
   sharedCfg = hmConfigAgentSkillsShared.config.programs.agentSkills;
   pluginDevInput = marketplaceInputs.${sources.claude-plugins-official.input};
-  pluginDevSkillsPath = "${pluginDevInput}/plugins/plugin-dev/skills";
+  pluginDevSkillsPath = "${pluginDevInput}/skills";
   pluginDevSkills = builtins.attrNames (
     pkgs.lib.filterAttrs (
       name: type: type == "directory" && builtins.pathExists "${pluginDevSkillsPath}/${name}/SKILL.md"
@@ -58,6 +58,5 @@ in
       authoringSources // langfuseSources
     );
     assert matchesSources ".claude/skills" cfg.deployedSkillPaths langfuseSources;
-    assert cfg.deployedSkillPaths ? ".codex/skills/plugin-dev-create-plugin";
     helpers.mkMarker "check-agent-skills-authoring-delivery" "Authoring and Langfuse skill directories delivered from official inputs";
 }
