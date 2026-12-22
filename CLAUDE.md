@@ -64,7 +64,7 @@ the `ai-llm-prompts` catalog's `instructions` package, in three layers:
 3. The tool's own short files (`lib/tool-instruction-files.nix`).
 
 `checks.agent-instruction-layers` limits each layer's size and fails when a line
-stands in two layers. Claude Code reads the core through `~/.agents/AGENTS.md`;
+stands in two layers. Claude Code gets the core without `soul.md`, in `~/.claude/CLAUDE.md`;
 only the path-scoped rules go flat to `~/.claude/rules/`, where its native loader
 honors each file's `paths:` frontmatter. The `on-demand/` tier is a subdir that discovery skips by design —
 read by path when needed, never delivered. The one sanctioned fallback for a

@@ -63,7 +63,7 @@ let
       ;
     inherit (claudeMcp) specialistMcpServers;
   };
-  # The core files reach Claude through ~/.agents/AGENTS.md. agent-notifications is
+  # The core files are part of ~/.claude/CLAUDE.md. agent-notifications is
   # read by path before the first post.
   aiRules = lib.subtractLists (
     [ "agent-notifications" ]

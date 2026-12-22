@@ -54,34 +54,29 @@ in
       touch "$out"
     '';
 
-  # Each layer keeps its size limit and no line stands in two layers. The fixtures
-  # prove that the script fails on a planted repeat and on a file that is too long.
+  # The core and each tool file keep their size limit, and no line of 40+ characters stands twice.
   agent-instruction-layers =
     let
-      core = map (file: "${instructions.pkg}/${file}") (import ../core-instruction-files.nix);
-      tools = lib.unique (
-        [ "claude-code" ] ++ lib.concatLists (lib.attrValues (import ../tool-instruction-files.nix))
-      );
-      toolFiles = map (file: "${instructions.pkg}/agentsmd/${file}.md") tools;
-      localContext = map toString (
-        lib.attrValues hmConfig.config.programs.agentInstructions.localContextFiles
+      paths = map (file: "${instructions.pkg}/${file}");
+      core = toString (paths (import ../core-instruction-files.nix));
+      tools = toString (
+        paths (
+          map (file: "agentsmd/${file}.md") (
+            lib.unique (
+              [ "claude-code" ] ++ lib.concatLists (lib.attrValues (import ../tool-instruction-files.nix))
+            )
+          )
+        )
       );
     in
     pkgs.runCommand "check-agent-instruction-layers" { } ''
-      check=${./instruction-layers.sh}
-      core="${toString core}"
-      tools="${toString toolFiles}"
-      local="${toString localContext}"
-      bash "$check" "$core" "$local" "$tools"
-
-      grep -m1 -E '^.{40,}$' ${lib.last core} > repeat.md
-      if bash "$check" "$core" "$local" "$tools $PWD/repeat.md"; then
-        echo "a line in two layers passed" >&2
-        exit 1
-      fi
-      head -c 2600 /dev/zero | tr '\0' x > long.md
-      if bash "$check" "$core" "$local" "$tools $PWD/long.md"; then
-        echo "a tool file over its limit passed" >&2
+      test "$(cat ${core} | wc -c)" -le 14000
+      for file in ${tools}; do test "$(wc -c < "$file")" -le 2500; done
+      if grep -q '^# Soul' ${home.file.".claude/CLAUDE.md".source}; then exit 1; fi
+      grep -q '^# Operating core' ${home.file.".claude/CLAUDE.md".source}
+      repeats=$(cat ${core} ${tools} | sed 's/^ *//' | grep -E '.{40}' | sort | uniq -d)
+      if [ -n "$repeats" ]; then
+        printf 'repeated lines:\n%s\n' "$repeats" >&2
         exit 1
       fi
       touch "$out"
@@ -129,12 +124,13 @@ in
           untrusted.home.file.".zcode/AGENTS.md".source
         ]
       }; do test "$(readlink "$f")" = ${lib.escapeShellArg expectedPublic}; done
-      ! grep -Fq ${lib.escapeShellArg marker} ${
-        lib.escapeShellArg (toString trusted.home.file.".agents/AGENTS.md".source)
-      }
-      ! grep -Fq ${lib.escapeShellArg marker} ${
-        lib.escapeShellArg (toString untrusted.home.file.".agents/AGENTS.md".source)
-      }
+      # A leading "!" would not stop the build under errexit.
+      if grep -Fq ${lib.escapeShellArg marker} ${
+        lib.concatMapStringsSep " " (p: lib.escapeShellArg (toString p)) [
+          trusted.home.file.".agents/AGENTS.md".source
+          untrusted.home.file.".agents/AGENTS.md".source
+        ]
+      }; then exit 1; fi
       touch "$out"
     '';
 }

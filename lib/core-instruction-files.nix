@@ -1,5 +1,5 @@
-# Files of the shared core, in reading order. Claude loads them through
-# ~/.agents/AGENTS.md, so ~/.claude/rules leaves them out.
+# Files of the shared core, in reading order. Claude's CLAUDE.md holds all but
+# soul.md, so ~/.claude/rules leaves them out.
 [
   "AGENTS.md"
   "agentsmd/rules/soul.md"
