@@ -1,6 +1,6 @@
-# Subagents and always-loaded rules delivered from the ai-llm-prompts catalog.
+# Subagents delivered from the ai-llm-prompts catalog.
 # Split out of claude-config.nix to keep that file under the org file-size limit.
-# Each catalog directory holds an OKF index.md, which is not a delivered file.
+# The catalog directory holds an OKF index.md, which is not a delivered file.
 {
   lib,
   pkgs,
@@ -26,5 +26,4 @@ in
         specialistMcpServers
         ;
     };
-  rules = entries "rules";
 }

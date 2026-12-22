@@ -16,6 +16,7 @@ let
   codexAgentsMd = home.file.".codex/AGENTS.md".source;
   agyCliAgentsMd = home.file.".gemini/antigravity-cli/AGENTS.md".source;
   agyIdeAgentsMd = home.file.".gemini/AGENTS.md".source;
+  inherit (hmConfig.config.programs.agentInstructions) trustedAgentsMd;
   sharedInstruction = import ../shared-agent-instructions.nix {
     inherit pkgs instructions;
   };
@@ -33,9 +34,9 @@ in
     assert builtins.elem ".gemini/antigravity-cli/skills" homeFileNames;
     assert builtins.elem ".zcode/skills" homeFileNames;
     assert toString sharedAgentsMd == toString sharedInstruction;
-    assert toString codexAgentsMd == toString sharedInstruction;
-    assert toString agyCliAgentsMd == toString sharedInstruction;
-    assert toString agyIdeAgentsMd == toString sharedInstruction;
+    assert toString codexAgentsMd == toString trustedAgentsMd.codex;
+    assert toString agyCliAgentsMd == toString trustedAgentsMd.antigravity;
+    assert toString agyIdeAgentsMd == toString trustedAgentsMd.antigravity;
     assert lib.hasInfix "- monitoring-first" skillIndex;
     assert builtins.pathExists "${skillDir}/SKILL.md";
     pkgs.runCommand "check-agent-skills-monitoring-first" { } ''
@@ -48,6 +49,39 @@ in
       delivered_count=$(grep -Fc 'Check system state with monitoring first;' "${sharedInstruction}" || true)
       if [ "$delivered_count" -ne 1 ]; then
         echo "expected exactly one monitoring-first line in shared AGENTS.md, found $delivered_count" >&2
+        exit 1
+      fi
+      touch "$out"
+    '';
+
+  # Each layer keeps its size limit and no line stands in two layers. The fixtures
+  # prove that the script fails on a planted repeat and on a file that is too long.
+  agent-instruction-layers =
+    let
+      core = map (file: "${instructions.pkg}/${file}") (import ../core-instruction-files.nix);
+      tools = lib.unique (
+        [ "claude-code" ] ++ lib.concatLists (lib.attrValues (import ../tool-instruction-files.nix))
+      );
+      toolFiles = map (file: "${instructions.pkg}/agentsmd/${file}.md") tools;
+      localContext = map toString (
+        lib.attrValues hmConfig.config.programs.agentInstructions.localContextFiles
+      );
+    in
+    pkgs.runCommand "check-agent-instruction-layers" { } ''
+      check=${./instruction-layers.sh}
+      core="${toString core}"
+      tools="${toString toolFiles}"
+      local="${toString localContext}"
+      bash "$check" "$core" "$local" "$tools"
+
+      grep -m1 -E '^.{40,}$' ${lib.last core} > repeat.md
+      if bash "$check" "$core" "$local" "$tools $PWD/repeat.md"; then
+        echo "a line in two layers passed" >&2
+        exit 1
+      fi
+      head -c 2600 /dev/zero | tr '\0' x > long.md
+      if bash "$check" "$core" "$local" "$tools $PWD/long.md"; then
+        echo "a tool file over its limit passed" >&2
         exit 1
       fi
       touch "$out"

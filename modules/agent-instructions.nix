@@ -1,4 +1,5 @@
-# Cross-harness AGENTS.md fan-out and optional trusted localContextFiles.
+# Cross-harness AGENTS.md fan-out: shared core, then localContextFiles for trusted
+# harnesses, then the tool's own short files.
 {
   config,
   lib,
@@ -15,11 +16,18 @@ let
   extraParts = map (n: cfg.localContextFiles.${n}) (
     lib.sort builtins.lessThan (builtins.attrNames cfg.localContextFiles)
   );
-  trustedAgentsMd =
-    if extraParts == [ ] then
-      sharedAgentsMd
-    else
-      pkgs.concatText "trusted-agent-instructions" ([ sharedAgentsMd ] ++ extraParts);
+  trustedAgentsMd = lib.mapAttrs (
+    tool: files:
+    pkgs.concatText "${tool}-agent-instructions" (
+      [ sharedAgentsMd ] ++ extraParts ++ map (file: "${instructions.pkg}/agentsmd/${file}.md") files
+    )
+  ) (import ../lib/tool-instruction-files.nix);
+  toolFile = {
+    antigravity = "antigravity";
+    antigravity-cli = "antigravity";
+    opencode = "local-model";
+    qwen = "local-model";
+  };
   harnesses = import ./agent-skills/harnesses.nix;
   agentsMdPaths = harnesses.agentsMd // {
     opencode = "${skillsCfg.opencodeConfigDir}/AGENTS.md";
@@ -47,7 +55,8 @@ in
       readOnly = true;
     };
     trustedAgentsMd = lib.mkOption {
-      type = lib.types.package;
+      type = lib.types.attrsOf lib.types.package;
+      description = "Complete instructions for trusted harnesses, by tool file.";
       internal = true;
       readOnly = true;
     };
@@ -62,7 +71,7 @@ in
           value =
             if trustedHarnesses.${name} or false then
               {
-                source = trustedAgentsMd;
+                source = trustedAgentsMd.${toolFile.${name}};
                 force = true;
               }
             else

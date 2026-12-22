@@ -295,7 +295,7 @@ in
         }
         {
           assertion = cfg.model == null || lib.hasSuffix "-luna" cfg.model;
-          message = "OpenAI Codex model slugs follow AGENTS.md, 'Delegation routing' and use the Luna family.";
+          message = "OpenAI Codex model slugs follow delegation-routing.md and use the Luna family.";
         }
       ];
     }
