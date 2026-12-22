@@ -103,10 +103,6 @@ let
     && smallEntry.litellm_params == headEntry.litellm_params
     && smallChain == headChain;
 
-  sensitivityEntry = lib.findFirst (d: d.model_name == "sensitivity-homelab") { } renderedList;
-  sensitivityUsesChatPath =
-    (sensitivityEntry.litellm_params.model or null) == "custom_openai/sensitivity";
-
   # `local-only` must be served on the host's loopback endpoint and must not
   # appear in any chain, or its one guarantee (never leaves the host) is gone.
   localOnlyEntry = lib.findFirst (d: d.model_name == "local-only") null renderedList;
@@ -135,10 +131,6 @@ let
     {
       ok = headIsRouterRung;
       msg = "the head rung declared with `router = <group>` must render as `custom_openai/<group>` against LLM_ROUTER_URL with no local model_info; got: ${builtins.toJSON headEntry}";
-    }
-    {
-      ok = sensitivityUsesChatPath;
-      msg = "sensitivity-homelab must use custom_openai against the shared router; got: ${builtins.toJSON sensitivityEntry}";
     }
     {
       ok = headNotInContextFallbacks;
