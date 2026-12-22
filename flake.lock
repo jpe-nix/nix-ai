@@ -2160,6 +2160,7 @@
         "ponytail": "ponytail",
         "sheprd-skills": "sheprd-skills",
         "sre-skills": "sre-skills",
+        "superpowers-skills": "superpowers-skills",
         "token-meter-src": "token-meter-src",
         "trailofbits-skills": "trailofbits-skills"
       }
@@ -2232,6 +2233,23 @@
       "original": {
         "owner": "obra",
         "repo": "superpowers-marketplace",
+        "type": "github"
+      }
+    },
+    "superpowers-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797033615,
+        "narHash": "sha256-uAzQlxQtuWLyT1XQqm/NOSzkT5TXpQgWLH+tUWMiXSM=",
+        "owner": "obra",
+        "repo": "superpowers",
+        "rev": "522986dabe61efd8bee711a6ffe30df679cf6195",
+        "type": "github"
+      },
+      "original": {
+        "owner": "obra",
+        "ref": "v7.1.0",
+        "repo": "superpowers",
         "type": "github"
       }
     },
