@@ -117,8 +117,9 @@ _:
     # superpowers-marketplace — obra/superpowers-marketplace (925★)
     # ========================================================================
 
-    # Core enhancement suite — keep the canonical plugin.
-    "superpowers@superpowers-marketplace" = true;
+    # Its start hook tells Claude to load a skill before every answer. Eight of
+    # its skills come from modules/agent-skills/sources.nix instead.
+    "superpowers@superpowers-marketplace" = false;
 
     # Strunk & White writing skills (writing-clearly-and-concisely) — prose
     # quality for docs, PRs, status reports.
@@ -207,8 +208,7 @@ _:
     # ========================================================================
     # claude-community — anthropics/claude-plugins-community
     # ========================================================================
-    # next-ai-drawio ships its own `drawio` MCP server (.mcp.json, run with npx).
-    # Temporary: set to false once the drawio MCP is served through LiteLLM.
-    "next-ai-drawio@claude-community" = true;
+    # In the `diagrams` pack: it starts its own `drawio` MCP server.
+    "next-ai-drawio@claude-community" = false;
   };
 }

@@ -81,15 +81,10 @@ _:
     # ========================================================================
     # huggingface-skills — huggingface/skills
     # ========================================================================
-    # Kept for hf CLI Hub operations (download/upload models, manage repos) —
-    # user actively does HF model ops in nix-ai (MLX work). Re-evaluated
-    # during the cost/intelligence alignment pass; this documented decision
-    # stands.
-    "hf-cli@huggingface-skills" = true;
-    # DISABLED explicitly — hf-cli (above) already covers Hub operations, and
-    # the Hugging Face MCP server is wired separately in modules/mcp, so a
-    # standalone MCP-usage guidance skill is redundant. Flip to `true` to
-    # surface it cross-tool (~/.agents/skills) if that changes.
+    # Off in Claude Code. The other tools get the hf-cli skill through
+    # modules/agent-skills/sources.nix.
+    "hf-cli@huggingface-skills" = false;
+    # Off: the Hugging Face MCP server is wired separately in modules/mcp.
     "hf-mcp@huggingface-skills" = false;
 
     # ========================================================================
