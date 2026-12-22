@@ -66,10 +66,11 @@ in
     type = lib.types.bool;
     default = true;
     description = ''
-      Deny raw `codex exec` from a tool shell, and deny `git worktree add`
-      (Claude Code and Codex both run this through a PreToolUse hook) whenever
-      the destination is not under `<repo>/.worktrees/` or
-      `<repo>/.claude/worktrees/`. On by default: it only restricts these
+      Deny `codex exec` without a prompt file on stdin, and deny
+      `git worktree add` (Claude Code and Codex both run this through a
+      PreToolUse hook) when the new worktree starts from a local base: no
+      start point, `HEAD`, `main`, `master` or `develop`. A repository
+      without a remote is exempt. On by default: it only restricts these
       specific shell commands.
     '';
   };
