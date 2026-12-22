@@ -202,6 +202,12 @@
       flake = false;
     };
 
+    # Superpowers skills, picked by name in modules/agent-skills/sources.nix.
+    superpowers-skills = {
+      url = "github:obra/superpowers/v7.1.0";
+      flake = false;
+    };
+
     # find-skills: search the open skills ecosystem. Cross-tool only.
     find-skills-src = {
       url = "github:vercel-labs/skills";

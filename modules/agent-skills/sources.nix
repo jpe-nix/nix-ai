@@ -136,7 +136,7 @@
   };
   huggingface-skills = {
     input = "huggingface-skills";
-    skills = "all";
+    skills = [ "hf-cli" ];
     claude = [ ];
   };
   jacobpevans-cc-plugins = {
@@ -245,6 +245,20 @@
     input = "superpowers-marketplace";
     skills = "all";
     claude = [ ];
+  };
+  superpowers-skills = rec {
+    input = "superpowers-skills";
+    skills = [
+      "brainstorming"
+      "executing-plans"
+      "finishing-a-development-branch"
+      "receiving-code-review"
+      "subagent-driven-development"
+      "systematic-debugging"
+      "using-git-worktrees"
+      "writing-plans"
+    ];
+    claude = skills;
   };
   trailofbits-skills = {
     input = "trailofbits-skills";
