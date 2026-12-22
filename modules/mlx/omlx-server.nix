@@ -3,6 +3,7 @@
   omlxInstallSpec,
   omlxPythonVersion,
   basePath,
+  cacheDir,
   modelDir,
   modelTrustRemoteCode ? { },
   defaultModel ? null,
@@ -51,6 +52,7 @@ in
       --model-dir "${modelDir}" \
       --hf-cache \
       --headless \
+      --paged-ssd-cache-dir "${cacheDir}" \
       --paged-ssd-cache-max-size 50GB \
       ${pkgs.lib.optionalString (memoryGuardGb != null) "--memory-guard-gb ${toString memoryGuardGb}"} \
       "$@"
