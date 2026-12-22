@@ -15,9 +15,11 @@ let
 
   inherit (import ../claude/plugins { inherit lib marketplaceInputs; }) enabledPlugins;
 
-  # Plan mode requires a user-typed command or waiver. A Skill tool call is
-  # not evidence that the manual-only plan skill ran.
-  planSkillGate = ''f="$(${pkgs.jq}/bin/jq -r .transcript_path)"; ${pkgs.jq}/bin/jq -e -s 'any(.[]; .type == "user" and (((.message.content // "") | if type == "string" then . elif type == "array" then map(select(.type == "text") | .text // "") | join("\n") else "" end) | test("<command-name>/agentops:plan<|skip agentops:plan|/agentops:plan skip")))' "$f" >/dev/null || { echo "Plan gate: ask the operator to type /agentops:plan, or to type 'skip agentops:plan' to waive it for this plan." >&2; exit 2; }'';
+  # Plan mode requires a command or waiver the operator typed, as a user message or
+  # as one queued while Claude works. Other agents' messages and notifications use
+  # the same entry types, so an entry counts only when its origin is human. A Skill
+  # tool call is not evidence that the manual-only plan skill ran.
+  planSkillGate = ''f="$(${pkgs.jq}/bin/jq -r .transcript_path)"; ${pkgs.jq}/bin/jq -e -s 'any(.[]; (if .type == "user" then {origin: (.origin.kind? // "human"), text: .message.content} elif .attachment.type? == "queued_command" then .attachment | {origin: (if .mayNotBeTyped // .textNotTyped // .fromConnector then "untyped" else .origin.kind? end), text: .prompt} else {} end) | select(.origin == "human") | (.text | if type == "string" then . elif type == "array" then map(select(.type == "text") | .text // "") | join("\n") else "" end | test("<command-name>/agentops:plan<|skip agentops:plan|/agentops:plan skip")))' "$f" >/dev/null || { echo "Plan gate: ask the operator to type /agentops:plan, or to type 'skip agentops:plan' to waive it for this plan." >&2; exit 2; }'';
 
   guardPolicy = pkgs.writeShellApplication {
     name = "worktree-add-guard-policy";
