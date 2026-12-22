@@ -45,8 +45,8 @@ in
       "anthropic-agent-skills"
       "claude-plugins-official"
     ];
-    assert plugins."plugin-dev@claude-plugins-official";
-    assert plugins."example-skills@anthropic-agent-skills";
+    assert !plugins."plugin-dev@claude-plugins-official";
+    assert !plugins."example-skills@anthropic-agent-skills";
     assert !plugins."document-skills@anthropic-agent-skills";
     assert !plugins."claude-api@anthropic-agent-skills";
     assert anthropicSkills == [ ];

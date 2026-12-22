@@ -83,7 +83,6 @@ let
     "refresh-repo"
     "replan"
     "resolve-pr-threads"
-    "retrospecting"
     "session-status"
     "shared-workflow-org-refs"
     "ship"
