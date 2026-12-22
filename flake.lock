@@ -20,16 +20,16 @@
     "agentops": {
       "flake": false,
       "locked": {
-        "lastModified": 1794337320,
-        "narHash": "sha256-EDnSPP8hCQ68bMDkWu4TDv1J8Pvtaph3sBykrXJZuUQ=",
+        "lastModified": 1795900748,
+        "narHash": "sha256-1b67jCXGg0nXPyXdHpe1JVR/QJNAvrEJznshERGaTdc=",
         "owner": "boshu2",
         "repo": "agentops",
-        "rev": "a5cda4888198c824827855285b3c771a233c7293",
+        "rev": "a50f0a64a38582befab9e00a89fb325a6aee91a4",
         "type": "github"
       },
       "original": {
         "owner": "boshu2",
-        "ref": "v3.12.0",
+        "ref": "v3.13.1",
         "repo": "agentops",
         "type": "github"
       }
@@ -42,11 +42,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797803827,
-        "narHash": "sha256-enha+w8gBTYeB0CxzxYOcjLGv2xRssOznK4E1irGNV4=",
+        "lastModified": 1797948349,
+        "narHash": "sha256-x0O/mg8EOBCdnPOi/jGvtihejsjf69TRT3HRmNfCFps=",
         "owner": "jpe-ai-agents",
         "repo": "ai-llm-prompts",
-        "rev": "e2ca6b2a0caba2fa65e3a0c8d71fd0fc6b5e6b26",
+        "rev": "c13fd7c2124d8331ff51c30952ff77dadebcdce4",
         "type": "github"
       },
       "original": {

@@ -1,9 +1,8 @@
 # Global Claude Code instructions and per-model effort.
 #
-# ~/.claude/CLAUDE.md imports the shared ~/.agents/AGENTS.md (built in
-# ../default.nix from lib/shared-agent-instructions.nix) and appends the
-# Claude-only section from the catalog instructions package, so Claude loads the same
-# core instructions as Codex.
+# ~/.claude/CLAUDE.md holds the shared core without soul.md, whose tone and evidence
+# rules Claude follows unprompted, and then Claude's own short file. Every other tool
+# gets the whole core from lib/shared-agent-instructions.nix.
 #
 # modelSettings pins Sonnet 5.5 at xhigh effort. Every other model runs at its
 # upstream default.
@@ -16,10 +15,12 @@
 }:
 let
   instructions = import ../../lib/catalog-instructions.nix { inherit ai-llm-prompts pkgs; };
-  claudeInstructions = pkgs.runCommand "claude-instructions" { } ''
-    printf '@~/.agents/AGENTS.md\n\n' > "$out"
-    cat "${instructions.pkg}/agentsmd/claude-code.md" >> "$out"
-  '';
+  claudeInstructions = pkgs.concatText "claude-instructions" (
+    map (file: "${instructions.pkg}/${file}") (
+      lib.remove "agentsmd/rules/soul.md" (import ../../lib/core-instruction-files.nix)
+      ++ [ "agentsmd/claude-code.md" ]
+    )
+  );
 in
 {
   imports = [ ../agent-instructions.nix ];

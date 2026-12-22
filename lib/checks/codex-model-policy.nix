@@ -1,4 +1,4 @@
-# Codex OpenAI model policy: Luna at xhigh (AGENTS.md, "Delegation routing").
+# Codex OpenAI model policy: Luna at xhigh (delegation-routing.md).
 {
   pkgs,
   hmConfig,

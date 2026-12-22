@@ -30,6 +30,11 @@
   # because they churn frequently: https://code.claude.com/docs/en/model-config
   #   ANTHROPIC_DEFAULT_OPUS_MODEL / ANTHROPIC_DEFAULT_SONNET_MODEL / ANTHROPIC_DEFAULT_HAIKU_MODEL
 
+  # Run Bash tool commands in bash, which models write; zsh stops at a pattern
+  # without a match and doesn't split $LIST. Without this file Claude Code picks
+  # the shell itself. The profile path stays valid across rebuilds.
+  CLAUDE_CODE_SHELL = "/run/current-system/sw/bin/bash";
+
   # MCP timeout settings (5 minutes) - required for slow MCP servers
   MCP_TIMEOUT = "300000";
   MCP_TOOL_TIMEOUT = "300000";
@@ -48,6 +53,12 @@
   AR_DISABLE_DANGEROUS_CMD_BLOCK = "1";
   AR_DISABLE_SCOUT_BLOCK = "1";
   AR_DISABLE_PRIVACY_BLOCK = "1";
+
+  # An empty rule list for the agentops PreToolUse hook, which then exits at
+  # once instead of starting about 24 processes per Bash command. Four of its
+  # rules guard records that only the ao CLI writes, which is not in use here.
+  # The Edit() deny rules in formatters/claude.nix replace the other two.
+  AOP_POLICIES = "/dev/null";
 
   # DEFAULT VALUES (upstream) - reference only, do not uncomment unless tuning
   # MAX_THINKING_TOKENS = "31999";
