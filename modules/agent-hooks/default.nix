@@ -21,6 +21,10 @@ let
   # tool call is not evidence that the manual-only plan skill ran.
   planSkillGate = ''f="$(${pkgs.jq}/bin/jq -r .transcript_path)"; ${pkgs.jq}/bin/jq -e -s 'any(.[]; (if .type == "user" then {origin: (.origin.kind? // "human"), text: .message.content} elif .attachment.type? == "queued_command" then .attachment | {origin: (if .mayNotBeTyped // .textNotTyped // .fromConnector then "untyped" else .origin.kind? end), text: .prompt} else {} end) | select(.origin == "human") | (.text | if type == "string" then . elif type == "array" then map(select(.type == "text") | .text // "") | join("\n") else "" end | test("<command-name>/agentops:plan<|skip agentops:plan|/agentops:plan skip")))' "$f" >/dev/null || { echo "Plan gate: ask the operator to type /agentops:plan, or to type 'skip agentops:plan' to waive it for this plan." >&2; exit 2; }'';
 
+  # Claude Code shows `systemMessage` to the user and starts anyway. On macOS pgrep leaves out its own
+  # ancestors, so the count holds the other sessions only.
+  sessionCountWarning = ''n=$(pgrep -x claude | wc -l | tr -d ' '); [ "$n" -lt 6 ] || printf '{"systemMessage":"🚨🚨🚨 TOO MANY CLAUDE SESSIONS 🚨🚨🚨 %s others already run on this machine; the limit is 6 in total. Pause or close one before you start work here: each session reads its whole history again on every turn."}' "$n"'';
+
   guardPolicy = pkgs.writeShellApplication {
     name = "worktree-add-guard-policy";
     # gnused/gnugrep: the script's `sed -E 's/…/\n/g'` needs a GNU sed (BSD
@@ -111,6 +115,21 @@ in
             {
               type = "command";
               command = planSkillGate;
+              timeout = 10;
+            }
+          ];
+        }
+      ];
+    })
+
+    (lib.mkIf config.programs.claude.enable {
+      programs.claude.hooks.events.SessionStart = [
+        {
+          matcher = "startup|resume";
+          hooks = [
+            {
+              type = "command";
+              command = sessionCountWarning;
               timeout = 10;
             }
           ];
