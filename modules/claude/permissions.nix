@@ -59,6 +59,29 @@
       "mcp__claude_ai_Gmail__send_message"
       "mcp__google-workspace__send_gmail_message"
     ]
+    # Firecrawl marks its search, scrape and catalog tools as always loaded. Search,
+    # scrape, developer search, the agent and the catalog read are used; these 18
+    # had no call in 30 days.
+    ++ map (t: "mcp__claude_ai_Firecrawl__${t}") [
+      "alexandria_library_search"
+      "firecrawl_feedback"
+      "firecrawl_find_tools"
+      "firecrawl_gov_search"
+      "firecrawl_job_cancel"
+      "firecrawl_job_create"
+      "firecrawl_job_export"
+      "firecrawl_job_run"
+      "firecrawl_job_status"
+      "firecrawl_research_inspect_paper"
+      "firecrawl_research_read_paper"
+      "firecrawl_research_related_papers"
+      "firecrawl_research_search_papers"
+      "firecrawl_save_skill"
+      "firecrawl_search_feedback"
+      "jobs_search"
+      "people_company_enrich"
+      "people_company_search"
+    ]
     # Zammad's tools average ~1.1k tokens each. Only ticket search, get,
     # create and update, articles, tags and the state/priority/group lookups
     # are used; these ten are denied so they never load where zammad attaches.
