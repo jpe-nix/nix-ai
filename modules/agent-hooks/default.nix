@@ -43,6 +43,9 @@ let
     inherit pkgs;
     name = "worktree-add-guard";
     policy = "${guardPolicy}/bin/worktree-add-guard-policy";
+    # The two commands the policy judges. In JSON a space stays a space, and a
+    # tab or newline starts with a backslash.
+    relevant = "(worktree|codex)[ \\\\]";
   };
 
   codexQuota = pkgs.writeShellApplication {

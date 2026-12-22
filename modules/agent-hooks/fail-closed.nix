@@ -1,11 +1,16 @@
 # Wraps a PreToolUse policy so it fails closed: the policy runs under a time
 # limit below the harnesses' hook timeout, and a policy that times out or
 # exits non-zero produces a deny decision instead of no decision.
+#
+# `relevant` is a Bash regex over the raw event JSON. An event without a match
+# is allowed before the policy starts, so an unrelated command costs one
+# process. The regex must match every event the policy can deny.
 {
   pkgs,
   name,
   policy,
   limitSeconds ? 8,
+  relevant ? ".",
 }:
 pkgs.writeShellApplication {
   inherit name;
@@ -14,7 +19,9 @@ pkgs.writeShellApplication {
     pkgs.jq
   ];
   text = ''
-    input="$(cat)"
+    input="$(</dev/stdin)"
+    relevant=${pkgs.lib.escapeShellArg relevant}
+    [[ "$input" =~ $relevant ]] || exit 0
     if out="$(printf '%s' "$input" | timeout ${toString limitSeconds} ${policy} "$@")"; then
       printf '%s' "$out"
     else
