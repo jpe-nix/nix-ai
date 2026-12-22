@@ -8,7 +8,7 @@
 # pep621 lockFileMaintenance (`uv lock --upgrade`); this catches the rest.
 #
 # Thin caller of the org reusable workflow (same pattern as docs/osv-scan.yml);
-# on a non-PR trigger it runs the full-scan mode and honors osv-scanner.toml.
+# on a non-PR trigger it runs the full-scan mode.
 name: OSV Scan (scheduled)
 
 on:
@@ -29,5 +29,4 @@ jobs:
   scan:
     uses: JacobPEvans/.github/.github/workflows/_osv-scan.yml@v1
     with:
-      config_file: osv-scanner.toml
       runner_label: ubuntu-latest

@@ -25,15 +25,6 @@ let
     "modules/qwen-code/endpoint.nix"
     "modules/scripts/litellm-fallback-probe.sh"
     "vars/ai-stack.nix"
-    "orchestrator/examples/skills/code-explain.yaml"
-    "orchestrator/examples/skills/code-review.yaml"
-    "orchestrator/examples/skills/structured-extract.yaml"
-    "orchestrator/examples/skills/vault-search.yaml"
-    "orchestrator/examples/workflows/code-review-pipeline.yaml"
-    "orchestrator/src/orchestrator/indexing/pipeline.py"
-    "orchestrator/src/orchestrator/router.py"
-    "orchestrator/src/orchestrator/skill_schema.py"
-    "orchestrator/src/orchestrator/workflows/nodes.py"
   ];
   staleUrl = "http://127.0.0.1:11434";
   hasStaleClientUrl = builtins.any (

@@ -20,15 +20,6 @@ let
     inherit system;
     config.allowUnfree = true;
   };
-  orchestratorPromptNames = [
-    "nix-ai-code-explain-example"
-    "nix-ai-code-review-analysis-example"
-    "nix-ai-code-review-categorization-example"
-    "nix-ai-code-review-example"
-    "nix-ai-default-system"
-    "nix-ai-structured-extract-example"
-    "nix-ai-vault-search-example"
-  ];
 in
 {
   ${system} =
@@ -203,14 +194,6 @@ in
               modules/herdr-remote/package.nix:      ${lib.concatStringsSep " " ours}
             Reconcile package.nix's pep723Deps with upstream, then re-run.
           '';
-
-      orchestrator-prompt-assets =
-        assert builtins.all (
-          name: builtins.pathExists (ai-llm-prompts + "/applications/${name}.md")
-        ) orchestratorPromptNames;
-        pkgs.writeText "nix-ai-orchestrator-prompt-assets" ''
-          Validated ${toString (builtins.length orchestratorPromptNames)} catalog prompts.
-        '';
     };
 }
 // (import ./darwin-checks.nix {
