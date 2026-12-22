@@ -476,11 +476,11 @@
     "daymade-claude-code-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1797947719,
-        "narHash": "sha256-VQtvCQZ3qYegDqMU2yw9QaaKvJvA2s4ALTc+JdU2CxE=",
+        "lastModified": 1797644457,
+        "narHash": "sha256-gincoa6CuJDYYBviHzXQaC/fY2ypnSfVadzko9IqCPg=",
         "owner": "daymade",
         "repo": "claude-code-skills",
-        "rev": "731cbaa62049d49a0bae2933c8db23b38b20d302",
+        "rev": "426f8bd18311744a58fc7618dd37e768b07f4ae7",
         "type": "github"
       },
       "original": {
