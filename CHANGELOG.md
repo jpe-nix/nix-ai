@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.86.2](https://github.com/jpe-nix/nix-ai/compare/v8.86.1...v8.86.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **plugins:** load the reserved Claude catalogs from GitHub ([#3487](https://github.com/jpe-nix/nix-ai/issues/3487)) ([688eb08](https://github.com/jpe-nix/nix-ai/commit/688eb08807e7f82b2651998813fa465c89614df1))
+
 ## [8.86.1](https://github.com/jpe-nix/nix-ai/compare/v8.86.0...v8.86.1) (2026-12-21)
 
 
