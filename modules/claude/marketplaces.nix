@@ -198,6 +198,14 @@ let
       };
       flakeInput = marketplaceInputs.managing-dependencies;
     };
+    # Both names are reserved for a github source under anthropics, so neither
+    # has a flake input, like claude-community below.
+    "claude-plugins-official" = base."claude-plugins-official" // {
+      flakeInput = null;
+    };
+    "anthropic-agent-skills" = base."anthropic-agent-skills" // {
+      flakeInput = null;
+    };
     # claude-community is Anthropic's community marketplace. The name is reserved
     # for a github source under anthropics, so it has no flake input (a flake input
     # would render a directory source). Every plugin in it pins its own external

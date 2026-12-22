@@ -36,10 +36,15 @@ in
   agent-skills-authoring-delivery =
     let
       plugins = hmConfig.config.programs.claude.plugins.enabled;
+      marketplaces = hmConfig.config.programs.claude.plugins.marketplaces;
       anthropicSkills = builtins.filter (
         skill: pkgs.lib.hasPrefix "${marketplaceInputs.anthropic-agent-skills}/" (toString skill.source)
       ) cfg.fromFlakeInputs;
     in
+    assert builtins.all (name: marketplaces.${name}.flakeInput == null) [
+      "anthropic-agent-skills"
+      "claude-plugins-official"
+    ];
     assert plugins."plugin-dev@claude-plugins-official";
     assert plugins."example-skills@anthropic-agent-skills";
     assert !plugins."document-skills@anthropic-agent-skills";
