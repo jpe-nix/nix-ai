@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.86.1](https://github.com/jpe-nix/nix-ai/compare/v8.86.0...v8.86.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **qwen-code:** open the local router port in local-only mode ([#3484](https://github.com/jpe-nix/nix-ai/issues/3484)) ([e5c43c8](https://github.com/jpe-nix/nix-ai/commit/e5c43c88e3462cf8c370be78b66a8862dd0d5731))
+
 ## [8.86.0](https://github.com/jpe-nix/nix-ai/compare/v8.85.1...v8.86.0) (2026-12-21)
 
 

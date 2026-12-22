@@ -11,6 +11,8 @@ let
     {
       programs = {
         ai.untrustedClis.enable = false;
+        # A resident Qwen model server listens on its own loopback port.
+        mlx.catalog.qwen4-35b-a3b-mlx.class = "resident";
         qwen-code = {
           localOnly.enable = true;
           extraSettings = {
@@ -116,6 +118,9 @@ in
     assert builtins.elem "opencode" packageNames;
     assert builtins.attrNames qwenSettings.modelProviders == [ "openai" ];
     assert qwenSettings.modelProviders.openai == qwenExpectedProvider;
+    # The sandbox opens only the port the client is pinned to, even with MLX residents on the host.
+    assert lib.length qwen.sandboxLocalPorts == 1;
+    assert lib.hasInfix ":${toString (lib.head qwen.sandboxLocalPorts)}/" localEndpoint;
     assert qwenSettings.model.name == "coding";
     assert qwenSettings.env == { };
     assert qwenSettings.security.auth.selectedType == "openai";
