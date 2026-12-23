@@ -79,6 +79,7 @@
   # Scripts consumed with builtins.readFile (modules/mlx/scripts, and others)
   # are inlined as text and likewise need no mode.
   script-exec-bits = pkgs.runCommand "check-script-exec-bits" { } ''
+    shopt -s nullglob
     found=0
     failed=0
     for script in ${src}/modules/scripts/*.sh; do
