@@ -17,6 +17,7 @@ let
   cfg = config.programs.codex;
   inherit (config.programs) litellmLocal;
   homeDir = config.home.homeDirectory;
+  gitDir = config.userConfig.paths.git;
   inherit (import ../../vars/ai-stack.nix) zai;
 
   aiCommon = import ../common {
@@ -41,7 +42,7 @@ let
   trustedProjects = lib.unique (
     (permissions.directories.development or [ ])
     ++ (permissions.directories.config or [ ])
-    ++ map (visibility: "/Volumes/git/${config.home.username}/${visibility}") [
+    ++ map (visibility: "${gitDir}/${config.home.username}/${visibility}") [
       "public"
       "private"
     ]
