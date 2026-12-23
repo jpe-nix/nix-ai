@@ -5,10 +5,11 @@
       lib,
       homeDirectory,
       isDarwin,
+      gitDir,
     }:
     [
       "${homeDirectory}/.codex"
-      "/Volumes/git"
+      gitDir
       "${homeDirectory}/.cache"
     ]
     ++ lib.optional isDarwin "${homeDirectory}/Library/Application Support/git-town";

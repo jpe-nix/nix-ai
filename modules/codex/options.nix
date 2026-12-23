@@ -77,6 +77,7 @@ in
         inherit lib;
         inherit (config.home) homeDirectory;
         inherit (pkgs.stdenv.hostPlatform) isDarwin;
+        gitDir = config.userConfig.paths.git;
       };
       description = "Writable directories in Codex's workspace-write sandbox, alongside its active XDG config directory.";
     };
