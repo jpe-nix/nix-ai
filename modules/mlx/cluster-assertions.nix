@@ -27,8 +27,8 @@ let
   # A SUPERSET OF pipelineOnly BY CONSTRUCTION, never a second hand-maintained
   # list: every pipeline-ONLY architecture is by definition pipeline-CAPABLE,
   # and two lists that could disagree would let the assertion above demand a
-  # mode this one rejects. It is currently the same list — glm4_moe is the only
-  # architecture the catalog declares — so it is derived rather than retyped.
+  # mode this one rejects. Both hold the same architectures, so it is derived
+  # rather than retyped.
   # An architecture implementing BOTH paths is appended here as
   # `pipelineOnly ++ [ "..." ]`, and belongs in neither list when mlx-lm
   # tensor-parallels it but does not pipeline it.
