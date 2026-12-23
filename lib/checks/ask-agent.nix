@@ -179,6 +179,45 @@ assert
               exit 1
             }
 
+            # A clerk readback with a digits-only text comment_id and a string done is refused.
+            status=0
+            ASK_AGENT_URL="$base" ${askAgent}/bin/ask-agent demo-clerk readback-bad \
+              >"$work/readback-bad.out" 2>"$work/readback-bad.err" || status=$?
+            [ "$status" = 2 ] || {
+              echo "ask-agent exited $status for a clerk readback with string comment_id and done, expected 2" >&2
+              cat "$work/readback-bad.err" >&2
+              exit 1
+            }
+            [ "$(jq -r '.status + " " + .error.code' "$work/readback-bad.out")" = "error malformed_envelope" ] || {
+              echo "ask-agent did not print the malformed_envelope error envelope for bad readback types" >&2
+              cat "$work/readback-bad.out" >&2
+              exit 1
+            }
+            grep -qF "readback.comment_id must be a number, not text" "$work/readback-bad.err" || {
+              echo "ask-agent did not report the string comment_id in the readback" >&2
+              cat "$work/readback-bad.err" >&2
+              exit 1
+            }
+            grep -qF "readback.done" "$work/readback-bad.err" || {
+              echo "ask-agent did not report the string done in the readback" >&2
+              cat "$work/readback-bad.err" >&2
+              exit 1
+            }
+
+            # A clerk readback with an integer comment_id and a boolean done passes through unchanged.
+            readback_envelope="$(ASK_AGENT_URL="$base" ${askAgent}/bin/ask-agent demo-clerk readback-good)"
+            [ "$(jq -r '.status + " " + (.readback.comment_id | tostring) + " " + (.readback.done | tostring)' <<<"$readback_envelope")" = "ok 13507 false" ] || {
+              echo "ask-agent changed a clerk envelope with valid readback types: $readback_envelope" >&2
+              exit 1
+            }
+
+            # A clerk readback with a text issue_id and a boolean done passes through unchanged.
+            text_id_envelope="$(ASK_AGENT_URL="$base" ${askAgent}/bin/ask-agent demo-clerk readback-text-id)"
+            [ "$(jq -r '.status + " " + .readback.issue_id + " " + (.readback.done | tostring)' <<<"$text_id_envelope")" = "ok VIZZY-12 false" ] || {
+              echo "ask-agent changed a clerk envelope with a text issue_id: $text_id_envelope" >&2
+              exit 1
+            }
+
             # A clerk cut off at its turn or output limit gets an error envelope that says so.
             status=0
             ASK_AGENT_URL="$base" ${askAgent}/bin/ask-agent demo-clerk limit >"$work/limit.out" 2>"$work/limit.err" || status=$?
