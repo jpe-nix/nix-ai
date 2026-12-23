@@ -52,9 +52,10 @@ in
             inherit (pkgs) lib;
             inherit (hmConfig.config.home) homeDirectory;
             inherit (pkgs.stdenv.hostPlatform) isDarwin;
+            gitDir = hmConfig.config.userConfig.paths.git;
           }
         );
-        projectRoot = "/Volumes/git/${hmConfig.config.home.username}";
+        projectRoot = "${hmConfig.config.userConfig.paths.git}/${hmConfig.config.home.username}";
         passAsFile = [
           "defaultActivation"
           "overrideActivation"
