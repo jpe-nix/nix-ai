@@ -38,7 +38,7 @@ jobs:
       id-token: write
       issues: write
       pull-requests: write
-    uses: JacobPEvans/.github-ai/.github/workflows/cc-ci-fix-oidc.yml@v2
+    uses: JacobPEvans/.github-ai/.github/workflows/cc-ci-fix-oidc.yml@v4
     with:
       runner_label: review
       repo_context: This repository provides Nix home-manager modules for AI coding tools, agent configuration, MCP servers, and MLX inference.
@@ -62,7 +62,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: JacobPEvans/.github-ai/.github/workflows/cc-conflict-fix.yml@v2
+    uses: JacobPEvans/.github-ai/.github/workflows/cc-conflict-fix.yml@v4
     with:
       conflict_pr: ${{ inputs.conflict_pr }}
       runner_label: review

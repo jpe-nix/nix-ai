@@ -1,8 +1,9 @@
 # Validated MLX model catalog — pure data (model entries), shipped with the
-# module. Holds the models the role map (lib/role-map.nix) references plus the
-# cluster-mode model; programs.mlx.roleMap's assertion requires every role-map
-# model to be an entry here. Per-model limits come from homelab-contracts;
-# backend-specific args and KV geometry stay local.
+# module. Holds the models the role map (lib/role-map.nix) references; an entry
+# with `cluster = true` is selectable as the cluster-mode model.
+# programs.mlx.roleMap's assertion requires every role-map model to be an entry
+# here. Per-model limits come from homelab-contracts; backend-specific args and
+# KV geometry stay local.
 let
   modelCatalog = import ./model-catalog.nix;
   ocr = modelCatalog."mlx-community/Unlimited-OCR-bf16";
@@ -169,16 +170,5 @@ in
       })
     ];
     classes.swap.flags.maxTokens = 32768;
-  };
-
-  # Pipeline-parallel cluster model. Cluster hosts select this catalog key;
-  # the physical model id stays centralized here with the standalone models.
-  glm47-reap50 = {
-    model = "mlx-community/GLM-4.7-REAP-50-mxfp4";
-    weightGb = 98.0;
-    architecture = "glm4_moe";
-    cluster = true;
-    args = [ ];
-    classes = { };
   };
 }

@@ -45,7 +45,7 @@ in
       builtins.any (a: builtins.match "mlx==.*" a != null) rankArgs
       || throw "cluster: rank must pin mlx explicitly";
     assert
-      builtins.elem "mlx-community/GLM-4.7-REAP-50-mxfp4" rankArgs
+      builtins.elem "example/cluster-model" rankArgs
       || throw "cluster: configured cluster model missing from rank arguments";
     assert !rank.RunAtLoad && !rank.KeepAlive || throw "cluster: rank starts only through cluster-join";
     assert rank.ProcessType == "Interactive" || throw "cluster: rank must run at Interactive QoS";

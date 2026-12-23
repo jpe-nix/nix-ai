@@ -1201,11 +1201,11 @@
     "homelab-contracts": {
       "flake": false,
       "locked": {
-        "lastModified": 1797648481,
-        "narHash": "sha256-qcBrooNdNlrDUwFlKnmxxE3j53a3A5tKOpcn/k3In+8=",
+        "lastModified": 1797982949,
+        "narHash": "sha256-LuonC5xvOmSaB3AZK30AsTUyPlDxsSIs1OGgpRBb/oI=",
         "owner": "jpe-ansible",
         "repo": "homelab-contracts",
-        "rev": "80528b8af418f4ddfcc1f6eeb9c7c18fadc28c10",
+        "rev": "708ad3554264cef13efc6e1570555948f84cdda1",
         "type": "github"
       },
       "original": {
