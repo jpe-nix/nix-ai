@@ -17,8 +17,8 @@ match user requests to dropped skills because it cannot see what those skills do
 
 ```text
 ~/.claude/settings.json                   ← user-level (Nix-managed)
-  enabledPlugins:                            Universal-only: code-review, commit-commands,
-    "code-review@…": true                    document-skills, python-development, etc.
+  enabledPlugins:                            Universal-only: agentops, ponytail,
+    "agentops@…": true                       superpowers, pyright-lsp, etc.
     "ansible-workflows@…": false
     "terraform-module-builder@…": false
 
@@ -94,9 +94,11 @@ Packs are defined once in [`modules/claude/plugins/packs.nix`](../../modules/cla
 | `api` | api-design-principles, rest-api-design, better-auth, backend-development | API/backend repos |
 | `mcp-dev` | mcp-server-dev, agent-sdk-dev | Repos building MCP servers / SDK apps |
 | `modernization` | code-modernization | Legacy-uplift repos |
+| `plugins` | plugin-dev, hookify | Repos that build Claude Code plugins |
+| `authoring` | claude-md-management | Repos that hold skills or agent instructions |
 | `devtools` | analyze-issue, devops-automator | Ad-hoc, when needed |
 
-The last four packs hold plugins that were globally enabled until they showed **zero real use
+The `api`, `mcp-dev`, `modernization` and `devtools` packs hold plugins that showed **zero real use
 across all Splunk session history** — now globally disabled (Tier 1/4) and imported per-repo.
 A pack only re-enables a plugin *inside* the importing repo; the plugin stays installed at user
 level, so the per-repo override works without a rebuild.

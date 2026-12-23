@@ -44,8 +44,8 @@ _:
     # ========================================================================
     # bitwarden-marketplace — bitwarden/ai-plugins
     # ========================================================================
-    # One plugin kept: claude-retrospective (3 skills).
-    "claude-retrospective@bitwarden-marketplace" = true;
+    # Off: the agentops postmortem skill covers retrospectives.
+    "claude-retrospective@bitwarden-marketplace" = false;
     # Disabled: no use in 30 days of session logs (2026-09-08 to 2026-10-08).
     "claude-config-validator@bitwarden-marketplace" = false;
     # NOT enabled — Bitwarden-specific:
