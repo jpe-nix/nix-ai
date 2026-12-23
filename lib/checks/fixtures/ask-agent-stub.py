@@ -9,10 +9,21 @@ missing_readback = json.dumps({
     "status": "ok", "outcome": "Found one task.", "ids": ["12"],
     "items": [{"id": 12, "title": "Sample"}], "error": None,
 })
+readback_bad = json.dumps({
+    "status": "ok", "outcome": "Found one task.", "ids": ["12"],
+    "items": [{"id": 12, "title": "Sample"}],
+    "readback": {"comment_id": "13507", "done": "false"}, "error": None,
+})
+readback_good = json.dumps({
+    "status": "ok", "outcome": "Found one task.", "ids": ["12"],
+    "items": [{"id": 12, "title": "Sample"}],
+    "readback": {"comment_id": 13507, "done": False}, "error": None,
+})
 replies = {
     "hello world": "mock reply", "envelope": envelope,
     "missing-readback": missing_readback, "prose": "Done.",
     "limit": "I read 20 of the 21 tasks so far.",
+    "readback-bad": readback_bad, "readback-good": readback_good,
 }
 loopback = socket.inet_ntoa(socket.INADDR_LOOPBACK.to_bytes(4, "big"))
 
