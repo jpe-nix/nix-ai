@@ -6,7 +6,7 @@ index ba5fa0c..0da6a7e 100644
    /** Read source used to fetch context for a notification. */
    contextSource: "visible" | "recent" | "recent_unwrapped" | "detection";
    contextLines: number;
-+  /** Working folders whose agents never cause a notice; matches any part of the path. */
++  /** Working folders whose agents never cause a notice; matches the folder or a descendant. */
 +  ignoreFolders: string[];
    summarizer: {
      enabled: boolean;
@@ -59,7 +59,7 @@ index 0329564..fb4ddb9 100644
          }
  
 diff --git a/src/notification.test.ts b/src/notification.test.ts
-index ff4c432..5942b2a 100644
+index ff4c432..d4c9b4a 100644
 --- a/src/notification.test.ts
 +++ b/src/notification.test.ts
 @@ -1,7 +1,7 @@
@@ -71,7 +71,7 @@ index ff4c432..5942b2a 100644
  import "./repeat.test.js";
  
  const summarizer: Config["summarizer"] = {
-@@ -74,3 +74,47 @@ test("summarizer never sends pane output to a non-loopback endpoint", async () =
+@@ -74,3 +74,55 @@ test("summarizer never sends pane output to a non-loopback endpoint", async () =
    );
    assert.equal(called, false);
  });
@@ -114,16 +114,18 @@ index ff4c432..5942b2a 100644
 +
 +test("an agent in another folder still notifies", () => {
 +  const cfg = { ignoreFolders: ["/work/quiet"], contextLines: 12 };
-+  assert.deepEqual(noticePlan({ cwd: "/work/loud/repo" }, "blocked", cfg), {
-+    notify: true,
-+    readContext: true,
-+  });
++  for (const cwd of ["/work/loud/repo", "/work/quiet-backups/repo", "/tmp/work/quiet/repo"]) {
++    assert.deepEqual(noticePlan({ cwd }, "blocked", cfg), {
++      notify: true,
++      readContext: true,
++    });
++  }
 +});
 diff --git a/src/notification.ts b/src/notification.ts
-index c0fd196..a827ff1 100644
+index c0fd196..82c30b2 100644
 --- a/src/notification.ts
 +++ b/src/notification.ts
-@@ -129,6 +129,22 @@ export async function summarizeContext(
+@@ -129,6 +129,23 @@ export async function summarizeContext(
    }
  }
  
@@ -139,7 +141,13 @@ index c0fd196..a827ff1 100644
 +  status: AgentStatus,
 +  cfg: Pick<Config, "ignoreFolders" | "contextLines">,
 +): { notify: boolean; readContext: boolean } {
-+  const notify = !cfg.ignoreFolders.some((part) => agent.cwd?.includes(part));
++  const notify = !cfg.ignoreFolders.some((ignored) => {
++    const normalizedIgnored = ignored.replace(/\/+$/, "");
++    return (
++      agent.cwd === normalizedIgnored ||
++      agent.cwd?.startsWith(`${normalizedIgnored}/`)
++    );
++  });
 +  return { notify, readContext: notify && status === "blocked" && cfg.contextLines > 0 };
 +}
 +

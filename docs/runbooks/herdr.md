@@ -33,8 +33,8 @@ host's runtime secret-injecting launcher; it must provide
 `config.json` contains only non-secret settings. Set
 `services.herdr.hail.settings.contextLines` to `0` for notices that name the
 agent, its state, the session title and the folder but carry no screen text.
-List path fragments in `services.herdr.hail.settings.ignoreFolders` to keep
-agents working in those folders from notifying at all. Apply the next
+List folders in `services.herdr.hail.settings.ignoreFolders` to keep agents
+working in those folders or their descendants from notifying at all. Apply the next
 generation to start Hail as a separate LaunchAgent against the herdr socket; it
 does not use the interactive plugin host.
 
