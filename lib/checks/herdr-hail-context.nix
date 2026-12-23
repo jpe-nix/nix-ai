@@ -73,9 +73,10 @@ let
             stateDir = "/var/lib/herdr";
             socketPath = "/run/herdr/herdr.sock";
             onFailureUnit = null;
-            hail.enable = true;
-            hail.summarizer = summarizer;
-            hail.settings = settings;
+            hail = {
+              enable = true;
+              inherit summarizer settings;
+            };
           };
         }
       ];
