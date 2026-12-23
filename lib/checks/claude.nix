@@ -12,7 +12,7 @@ let
 in
 {
   # Evaluate the real home-manager module with real inputs to catch import errors
-  module-eval = builtins.seq hmConfig.activationPackage (
+  module-eval = builtins.seq hmConfig.activationPackage.drvPath (
     pkgs.runCommand "check-module-eval" { } ''
       touch $out
     ''

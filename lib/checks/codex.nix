@@ -149,7 +149,7 @@ in
   };
 
   # Validate the activation package builds (forces config.toml generation).
-  codex-settings-toml = builtins.seq hmConfig.activationPackage (
+  codex-settings-toml = builtins.seq hmConfig.activationPackage.drvPath (
     let
       disallowedCodexFiles = builtins.filter (n: n == "GEMINI.md") homeFileNames;
     in
