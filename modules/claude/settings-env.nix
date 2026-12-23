@@ -35,6 +35,11 @@
   # the shell itself. The profile path stays valid across rebuilds.
   CLAUDE_CODE_SHELL = "/run/current-system/sw/bin/bash";
 
+  # Leaves out the note that bypass-permissions mode adds, which invites Bash for
+  # work that Read, Edit and Write do. Undocumented; the session record shows the
+  # note as an `auto_mode` attachment with `bashFirst`.
+  CLAUDE_CODE_THRIFTY_SONIC = "0";
+
   # MCP timeout settings (5 minutes) - required for slow MCP servers
   MCP_TIMEOUT = "300000";
   MCP_TOOL_TIMEOUT = "300000";
