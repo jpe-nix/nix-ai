@@ -124,6 +124,8 @@ let
     "fast-subagent"
     # Offered in every session's skill listing.
     "monitoring-first"
+    # The global instructions send every session here to reach a homelab agent.
+    "ask-clerk"
     # Called by the replan skill after a long gap; a manual-invoke skill cannot
     # be called from another skill.
     "continue-claude-code-work"
