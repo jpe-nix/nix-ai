@@ -215,7 +215,7 @@ in
         # now; forcing it removed low/medium as real options.
         alwaysThinkingEnabled = false;
 
-        cleanupPeriodDays = 180;
+        cleanupPeriodDays = 730;
         # Lessons live in the shared, git-tracked agent instructions that every
         # CLI reads, not in Claude's per-machine memory directory.
         autoMemoryEnabled = false;

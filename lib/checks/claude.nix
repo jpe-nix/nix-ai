@@ -129,7 +129,7 @@ in
       {
         name = "cleanupPeriodDays";
         actual = cfg.settings.cleanupPeriodDays;
-        expected = 180;
+        expected = 730;
       }
       {
         name = "settings.env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS";
