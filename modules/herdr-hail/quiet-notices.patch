@@ -125,7 +125,7 @@ diff --git a/src/notification.ts b/src/notification.ts
 index c0fd196..82c30b2 100644
 --- a/src/notification.ts
 +++ b/src/notification.ts
-@@ -129,7 +129,27 @@ export async function summarizeContext(
+@@ -129,8 +129,28 @@ export async function summarizeContext(
    }
  }
  
