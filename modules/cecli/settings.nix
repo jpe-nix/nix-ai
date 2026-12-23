@@ -21,7 +21,7 @@
 let
   cfg = config.programs.cecli;
   homeDir = config.home.homeDirectory;
-  operatingCore = "${homeDir}/.agents/agentsmd/rules/operating-core.md";
+  rules = "${homeDir}/.agents/agentsmd/rules";
   agentSkillsRoot =
     if config.programs ? agentSkills && config.programs.agentSkills.root == "agents" then
       ".agents/skills"
@@ -71,7 +71,8 @@ let
     # loader, so both the canonical core rule and generated INDEX.md ride along
     # as read-only context. The index points to each skill's source file.
     read = cfg.readFiles ++ [
-      operatingCore
+      "${rules}/soul.md"
+      "${rules}/operating-core.md"
       "${homeDir}/${agentSkillsRoot}/INDEX.md"
     ];
   }

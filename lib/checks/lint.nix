@@ -152,19 +152,21 @@
   } "${pkgs.bash}/bin/bash ${./scripts/worktree-add-guard-test.sh}";
 
   # The fail-closed hook wrapper denies when its policy hangs past the limit or
-  # exits non-zero, and passes an allow (empty output) through unchanged.
+  # exits non-zero, and passes an allow (empty output) through unchanged. With
+  # `relevant`, only a matching event reaches the policy.
   hook-fail-closed =
     let
       wrap =
-        name: body:
+        name: body: relevant:
         import ../../modules/agent-hooks/fail-closed.nix {
-          inherit pkgs name;
+          inherit pkgs name relevant;
           limitSeconds = 1;
           policy = "${pkgs.writeShellScript "${name}-policy" body}";
         };
-      hangs = wrap "hangs" "sleep 30";
-      fails = wrap "fails" "exit 3";
-      allows = wrap "allows" "cat >/dev/null";
+      hangs = wrap "hangs" "sleep 30" ".";
+      fails = wrap "fails" "exit 3" ".";
+      allows = wrap "allows" "cat >/dev/null" ".";
+      filtered = wrap "filtered" "exit 3" "worktree ";
     in
     pkgs.runCommand "check-hook-fail-closed" { nativeBuildInputs = [ pkgs.jq ]; } ''
       for w in ${hangs}/bin/hangs ${fails}/bin/fails; do
@@ -173,6 +175,10 @@
       done
       a=$(echo '{}' | ${allows}/bin/allows)
       [ -z "$a" ] || { echo "FAIL: allow produced output: $a" >&2; exit 1; }
+      a=$(echo '{"c":"ls /x/.worktrees/y"}' | ${filtered}/bin/filtered)
+      [ -z "$a" ] || { echo "FAIL: an unrelated event reached the policy: $a" >&2; exit 1; }
+      d=$(echo '{"c":"git worktree add"}' | ${filtered}/bin/filtered | jq -r .hookSpecificOutput.permissionDecision)
+      [ "$d" = deny ] || { echo "FAIL: a related event skipped the policy" >&2; exit 1; }
       touch $out
     '';
 

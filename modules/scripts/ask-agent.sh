@@ -74,7 +74,21 @@ finish="$(jq -r '.choices[0].finish_reason // "unknown"' "$out")"
 if [[ "$name" == *-clerk ]]; then
   printf '%s' "$reply" >"$out.json"
   schema="${ASK_AGENT_CLERK_SCHEMA:?ask-agent: set ASK_AGENT_CLERK_SCHEMA}"
-  if ! errors="$(check-jsonschema --schemafile "$schema" "$out.json" 2>&1)"; then
+  # check-jsonschema prints its verdict on success too, so the exit code alone decides; on success the readback type check replaces its output.
+  if errors="$(check-jsonschema --schemafile "$schema" "$out.json" 2>&1)"; then
+    # The envelope schema types readback as any object or null, so the shapes of its values are checked here.
+    errors="$(jq -r '
+      if (.readback | type) == "object" then
+        (if (.readback | has("done")) and ((.readback.done | type) != "boolean") then
+          "readback.done must be a boolean"
+        else empty end),
+        (.readback | to_entries[]
+          | select(.key | endswith("_id"))
+          | select((.value | type) == "string" and (.value | test("^[0-9]+$")))
+          | "readback.\(.key) must be a number, not text")
+      else empty end' "$out.json" 2>&1 || true)"
+  fi
+  if [ -n "$errors" ]; then
     echo "ask-agent: agent-${name} reply is not a clerk envelope (finish_reason $finish):" >&2
     printf '%s\n' "$errors" >&2
     echo "ask-agent: the reply begins: ${reply:0:2000}" >&2

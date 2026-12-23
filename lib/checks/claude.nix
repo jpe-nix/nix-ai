@@ -12,13 +12,13 @@ let
 in
 {
   # Evaluate the real home-manager module with real inputs to catch import errors
-  module-eval = builtins.seq hmConfig.activationPackage (
+  module-eval = builtins.seq hmConfig.activationPackage.drvPath (
     pkgs.runCommand "check-module-eval" { } ''
       touch $out
     ''
   );
 
-  # Subagents and the briefing rule come from the prompt catalog. The OKF
+  # Subagents come from the prompt catalog, rules from the instructions package. The OKF
   # index.md in each directory must never be delivered as an agent or a rule.
   prompt-catalog-delivery =
     let
@@ -27,9 +27,8 @@ in
       rules = names cfg.rules.fromFlakeInputs;
     in
     assert builtins.elem "executor" agents || throw "prompt catalog agent executor must be delivered";
-    assert
-      builtins.elem "brief-delegates" rules
-      || throw "prompt catalog rule brief-delegates must be delivered";
+    assert builtins.elem "shell-conventions" rules || throw "path-scoped rules must be delivered";
+    assert !(builtins.elem "operating-core" rules) || throw "core rules must reach Claude only once";
     assert !(builtins.elem "index" (agents ++ rules)) || throw "an OKF index.md must not be delivered";
     pkgs.runCommand "check-prompt-catalog-delivery" { } ''
       touch $out
