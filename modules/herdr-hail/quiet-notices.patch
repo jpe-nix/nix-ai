@@ -71,7 +71,7 @@ index ff4c432..d4c9b4a 100644
  import "./repeat.test.js";
  
  const summarizer: Config["summarizer"] = {
-@@ -74,3 +74,55 @@ test("summarizer never sends pane output to a non-loopback endpoint", async () =
+@@ -74,3 +74,49 @@ test("summarizer never sends pane output to a non-loopback endpoint", async () =
    );
    assert.equal(called, false);
  });
@@ -125,7 +125,7 @@ diff --git a/src/notification.ts b/src/notification.ts
 index c0fd196..82c30b2 100644
 --- a/src/notification.ts
 +++ b/src/notification.ts
-@@ -129,6 +129,23 @@ export async function summarizeContext(
+@@ -129,7 +129,27 @@ export async function summarizeContext(
    }
  }
  
