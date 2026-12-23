@@ -54,6 +54,7 @@ jobs:
       failure_head_repository: ${{ inputs.failure_run_id != '' && github.repository || '' }}
     secrets:
       LLM_ROUTER_BASE_URL: ${{ secrets.LLM_ROUTER_BASE_URL }}
+      LLM_ROUTER_API_KEY: ${{ secrets.LLM_ROUTER_API_KEY }}
       OPENBAO_ADDR: ${{ secrets.OPENBAO_ADDR }}
 
   conflict-fix:
