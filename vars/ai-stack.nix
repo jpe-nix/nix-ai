@@ -27,8 +27,8 @@
   # data in the runtime registry so the wrapper and its regression check share
   # the same approved values.
   agentDefaults.agy = {
-    model = "gemini-4-hydrogen-medium";
-    effort = "medium";
+    model = "gemini-helium-high";
+    effort = "high";
   };
 
   # Endpoint values resolve from module options: `mlx_local` follows
