@@ -62,6 +62,10 @@ jobs:
       flake_lock_max_age_days: ${{ vars.FLAKE_LOCK_FRESH == 'true' && 30 || 0 }}
       python_security: true
       python_security_dirs: mlx-server
+      # Pillow ImageMath advisory. It covers every Pillow release, so no version
+      # passes. The only package here that needs Pillow is mlx-vlm, and mlx-vlm
+      # does not use ImageMath.
+      python_security_ignore_vulns: GHSA-rr9w-vmjp-9cg9
       osv_scan: true
       zizmor: true
       filters: |
