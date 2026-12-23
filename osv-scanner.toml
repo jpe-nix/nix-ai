@@ -144,3 +144,19 @@ orjson 3.13.0 — PYSEC-2026-4406, dumps() compact nested-array handling.
 Transitive via langsmith in orchestrator/uv.lock. Already on the latest
 published version; no upstream fix exists. Tracked in jpe-nix/nix-ai#812.
 """
+
+# ============================================================================
+# pillow 13.0.0 — ImageMath integer division (unpatched)
+# ============================================================================
+# Lockfile: mlx-server/uv.lock (transitive, via mlx-vlm)
+# The advisory covers every release up to 13.0.0, the latest; no fixed version
+# exists. mlx-vlm does not use ImageMath.
+
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+ignoreUntil = 2027-01-11
+reason = """
+pillow 13.0.0 — GHSA-rr9w-vmjp-9cg9, ImageMath integer divide and modulo.
+Transitive via mlx-vlm in mlx-server/uv.lock, which does not use ImageMath.
+Already on the latest published version; no upstream fix exists.
+"""
