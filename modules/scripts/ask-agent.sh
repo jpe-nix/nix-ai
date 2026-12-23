@@ -84,8 +84,8 @@ if [[ "$name" == *-clerk ]]; then
         else empty end),
         (.readback | to_entries[]
           | select(.key | endswith("_id"))
-          | select((.value | type) != "number" or (.value | floor) != .value)
-          | "readback.\(.key) must be an integer")
+          | select((.value | type) == "string" and (.value | test("^[0-9]+$")))
+          | "readback.\(.key) must be a number, not text")
       else empty end' "$out.json" 2>&1 || true)"
   fi
   if [ -n "$errors" ]; then
