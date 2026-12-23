@@ -32,12 +32,15 @@ buildNpmPackage {
   # Adapt agent input to the herdr >= 0.9 socket API.
   # Blocked context is cleaned, optionally summarized locally, and clipped to
   # the Slack and Discord message limits.
+  # A notice can also go out without any screen text, and agents in chosen
+  # folders can stay silent altogether.
   # Carry these patches until upstream provides the same behavior.
   patches = [
     ./agent-input.patch
     ./blocked-excerpt.patch
     ./local-summary.patch
     ./repeat-dedupe.patch
+    ./quiet-notices.patch
   ];
 
   # `prefetch-npm-deps package-lock.json` at the pinned rev. Moves only when
