@@ -8,7 +8,7 @@ api=http://127.0.0.1:11440
 rank="gui/$UID/dev.mlx-cluster.rank"
 
 log() { echo "$(date -u +%H:%M:%SZ) $*" | tee -a "$state/mac-cluster.log"; }
-peer() { ssh -o BatchMode=yes -o ConnectTimeout=8 "$PEER" mac-cluster "$@"; }
+peer() { ssh -o BatchMode=yes -o ConnectTimeout=8 -o ServerAliveInterval=15 "$PEER" mac-cluster "$@"; }
 versions() { (cd "$OMLX"/lib/python*/site-packages && echo omlx-*.dist-info mlx*.dist-info "$(sw_vers -buildVersion)"); }
 wired_gb() { vm_stat | awk '/page size of/{p=$8} /wired down/{print int($4 * p / 1e9)}'; }
 deployments() { curl -fsS -m 10 "$api/admin/api/cluster/deployments" | jq -r ".deployments[] | $1"; }
@@ -33,10 +33,10 @@ check() {
   sysctl -n kern.boottime | awk -v now="$(date +%s)" 'now - $4 > 14 * 86400 {print "warning: last restart more than 14 days ago"}'
 }
 
-# Waits up to a minute, because a rank ends and frees its memory some seconds after the server.
+# Waits up to 150 seconds: a rank that lost the other Mac ends by itself after 120 seconds without data.
 leftovers() {
   local i reason
-  for ((i = 0; i < 20; i++)); do
+  for ((i = 0; i < 50; i++)); do
     if pgrep -qf 'omlx\.cluster\.'; then
       reason="refuse: a cluster process still runs"
     # Outside cluster mode the normal model servers keep memory wired.
@@ -140,8 +140,8 @@ off)
     done
     launchctl bootout --wait "$rank" 2>/dev/null || true
   fi
-  # TERM lets a rank give its RDMA domain back.
-  if [ "${2:-}" = --force ]; then pkill -TERM -f 'omlx\.cluster\.' || true; fi
+  # TERM lets a rank give its RDMA domain back. The pattern spares a shell whose command only mentions the name.
+  if [ "${2:-}" = --force ]; then pkill -TERM -f '^[^ ]*(python[0-9.]*|ssh) .*omlx\.cluster\.' || true; fi
   # This Mac goes first, so trouble on the other one never holds it up.
   reason=$("$0" leftovers || echo "refuse: no answer")
   [ -z "$reason" ] || log "$reason"

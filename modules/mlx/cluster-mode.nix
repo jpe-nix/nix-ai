@@ -87,6 +87,9 @@ in
                 "--max-concurrent-requests"
                 "4"
                 "--headless"
+                # Named here, because the server keeps the last value it was started with in its settings file.
+                "--sse-keepalive-mode"
+                "chunk"
               ];
               EnvironmentVariables = {
                 HF_HOME = cfg.huggingFaceHome;
