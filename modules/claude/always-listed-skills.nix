@@ -55,14 +55,11 @@ let
     "ai-observability-goal"
     "brainstorming"
     "claude-api"
-    "claude-skill-authoring"
     "delegate-to-ai"
     "dispatching-parallel-agents"
     "extracting-session-data"
     "finalize-pr"
-    "gemini"
     "gh-cli-patterns"
-    "git-flow-next"
     "github-code-search"
     "github-workflow-security-patterns"
     "goal"
@@ -79,7 +76,6 @@ let
     "premium-agent-orchestration"
     "promote-release"
     "prune-branches"
-    "receiving-code-review"
     "refresh-repo"
     "replan"
     "resolve-pr-threads"
@@ -94,7 +90,6 @@ let
     "toggl-pdf-to-csv"
     "token-breakdown"
     "track-followups"
-    "using-git-worktrees"
     "wrap-up"
     "writing-clearly-and-concisely"
   ];
@@ -102,18 +97,10 @@ let
   # Listed by directive, not by invocation count. Each entry carries its
   # reason in the header above.
   directed = [
-    # Matt Pocock's reusable primitives retain upstream model invocation.
-    # Workflow entrypoints (including handoff) remain user-invoked only.
-    "code-review"
-    "codebase-design"
-    "diagnosing-bugs"
-    "domain-modeling"
+    # Matt Pocock's primitives that sessions invoke. His other skills, and his
+    # workflow entrypoints (including handoff), are callable by /name.
     "grilling"
-    "pr"
-    "prototype"
     "research"
-    "tdd"
-    "wizard"
     "writing-for-agents"
     "canvas-design"
     "frontend-design"
@@ -131,11 +118,10 @@ let
     "read-claude-code-history"
   ];
 
-  # Dedicated SDLC group: planning, goals, architecture/domain design,
-  # implementation workflows, testing, verification and review. Listed
-  # everywhere alongside `measured` and `directed` so SDLC skills can invoke
-  # each other (goal -> goal-prompt / craft-goal, replan -> plan) and satisfy
-  # the plan-skill gate. Meta-skills (skills about skills, agents, plugins)
+  # Dedicated SDLC group: planning, goals, implementation workflows,
+  # verification and review. Listed everywhere alongside `measured` and
+  # `directed` so SDLC skills can invoke each other (goal -> goal-prompt /
+  # craft-goal, replan -> plan) and satisfy the plan-skill gate. Meta-skills (skills about skills, agents, plugins)
   # stay out of this list. `implement` and `triage` are omitted because
   # bare-name matching also unmarks mattpocock's manual-only copies, which
   # lib/checks/mattpocock-skills.nix forbids.
@@ -143,27 +129,18 @@ let
     # Goals & planning
     "craft-goal"
     "goal-prompt"
-    "interview"
     "navigate"
     "plan"
-    "premortem"
     "writing-plans"
-    # Design & architecture
-    "architecture"
-    "domain"
-    "idea-genie"
     # Implementation & execution workflows
     "executing-plans"
     "finishing-a-development-branch"
     "orchestrate"
-    "refactor"
-    "rpi"
     "subagent-driven-development"
     # Testing, verification, review & post-change analysis
     "postmortem"
     "requesting-code-review"
     "review"
-    "test"
     "test-driven-development"
     "validate"
     "verification-before-completion"

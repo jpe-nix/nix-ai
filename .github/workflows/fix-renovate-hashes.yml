@@ -6,9 +6,8 @@
 # keeping package versions, and commits corrected hashes back before CI runs.
 #
 # Packages covered: cecli, mcp (via cecli passthru), the three MCP server
-# wheels in modules/mcp/packages.nix, zcode (source and pnpm dependency
-# hashes in modules/zcode/package.nix), and gsd-core-skills (the npm tarball
-# hash in modules/gsd-core-skills/package.nix). The MLX Python stack
+# wheels in modules/mcp/packages.nix, and zcode (source and pnpm dependency
+# hashes in modules/zcode/package.nix). The MLX Python stack
 # needs no step here: its hashes come from mlx-server/uv.lock,
 # which Renovate regenerates itself.
 # Add new packages here and to the packages output in flake.nix when needed.
@@ -65,9 +64,6 @@ jobs:
       - name: Update zcode hashes
         run: nix run github:Mic92/nix-update/cfd5a600f21407748daa7b38cd5e370d868ce10e#nix-update -- --flake zcode --override-filename modules/zcode/package.nix --version=skip  # v1.17.0
 
-      - name: Update gsd-core-skills hash
-        run: nix run github:Mic92/nix-update/cfd5a600f21407748daa7b38cd5e370d868ce10e#nix-update -- --flake gsd-core-skills --override-filename modules/gsd-core-skills/package.nix --version=skip  # v1.17.0
-
       # Commits through the GraphQL API, so GitHub signs it (Verified).
       - name: Commit hash fixes
         uses: planetscale/ghcommit-action@a6b150b81dca5dd027baa898604418eec9e11465 # v0.2.22
@@ -75,6 +71,6 @@ jobs:
           commit_message: "fix(deps): update package and lock hashes after a version bump"
           repo: ${{ github.repository }}
           branch: ${{ github.ref_name }}
-          file_pattern: modules/cecli/package.nix modules/zcode/package.nix modules/gsd-core-skills/package.nix
+          file_pattern: modules/cecli/package.nix modules/zcode/package.nix
         env:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}

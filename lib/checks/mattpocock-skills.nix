@@ -69,7 +69,12 @@ in
     assert builtins.pathExists "${deployed.".codex/skills/teach"}/MISSION-FORMAT.md";
     assert builtins.length (builtins.filter (skill: skill.name == "handoff") cfg.fromFlakeInputs) == 1;
     assert hidden == [ ];
-    assert builtins.all (name: lib.elem name keepListed) modelNames;
+    assert
+      lib.naturalSort (lib.intersectLists modelNames keepListed) == [
+        "grilling"
+        "research"
+        "writing-for-agents"
+      ];
     assert builtins.all (name: !(lib.elem name keepListed)) manualNames;
     assert builtins.all (name: lib.elem ".agents/skills/${name}" groupedNames) productivity;
     assert !(lib.elem ".agents/skills/tdd" groupedNames);

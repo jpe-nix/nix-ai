@@ -295,11 +295,4 @@ in
       inherit llm-agents herdr-hail-src;
     };
   };
-
-  maestro = {
-    imports = [
-      ../modules/maestro
-      ../modules/maintainer-profile.nix
-    ];
-  };
 }

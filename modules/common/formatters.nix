@@ -11,7 +11,6 @@ let
 
   # Import tool-specific formatters
   claude = import ./formatters/claude.nix { inherit flattenCommands; };
-  gemini = import ./formatters/gemini.nix { inherit flattenCommands; };
   antigravity-ide = import ./formatters/antigravity-ide.nix { inherit flattenCommands; };
   copilot = import ./formatters/copilot.nix { inherit flattenCommands; };
   codex = import ./formatters/codex.nix { inherit lib flattenCommands; };
@@ -21,7 +20,6 @@ in
 {
   inherit
     claude
-    gemini
     copilot
     codex
     opencode
@@ -29,6 +27,5 @@ in
     utils
     ;
 
-  "antigravity-cli" = gemini;
   "antigravity-ide" = antigravity-ide;
 }

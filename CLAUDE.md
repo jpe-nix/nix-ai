@@ -40,7 +40,6 @@ This repo exports home-manager modules consumed by nix-darwin:
 
 - `homeManagerModules.default` — Full AI stack
 - `homeManagerModules.claude` — Claude Code only
-- `homeManagerModules.maestro` — Maestro orchestration only
 - `lib.ci.claudeSettingsJson` — Pure JSON for CI validation
 
 ### Self-contained design

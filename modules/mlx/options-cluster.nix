@@ -1,193 +1,87 @@
-#
-# MLX Module — Clustered-mode option declarations
-#
-# Split out of ./cluster-mode.nix (which keeps the let-bindings, packages,
-# config wiring, and the staticLinkIps option) purely to keep each file under
-# the repo per-file size cap. The option paths are UNCHANGED
-# (programs.mlx.clusterMode.*): the module system merges this declaration block
-# with the staticLinkIps option + config block in cluster-mode.nix, the
-# cluster-join/cluster-detach tunables in options-cluster-lifecycle.nix. Only
-# `config` (for the home-directory default) and `lib` are referenced here.
-#
-{
-  config,
-  lib,
-  ...
-}:
+# Options of the two-Mac cluster mode; ./cluster-mode.nix explains it.
+{ lib, ... }:
 let
-  catalogData = import ./catalog-data.nix;
-  clusterCatalog = lib.filterAttrs (_: entry: entry.cluster or false) catalogData;
-  clusterModelKey = config.programs.mlx.clusterMode.modelCatalogKey;
+  inherit (lib) mkOption types;
+  removed =
+    name:
+    lib.mkRemovedOptionModule [
+      "programs"
+      "mlx"
+      "clusterMode"
+      name
+    ] "oMLX plans the split between both Macs.";
 in
 {
-  options.programs.mlx.clusterMode = {
-    enable = lib.mkEnableOption "two-Mac JACCL clustered mode (mlx-lm pipeline-parallel serving)";
+  imports = map removed [
+    "shardingMode"
+    "shardMemoryMb"
+    "extraServerArgs"
+    "quiesceCommand"
+    "restoreCommand"
+  ];
 
-    role = lib.mkOption {
-      type = lib.types.enum [
+  options.programs.mlx.clusterMode = {
+    enable = lib.mkEnableOption "the `mac-cluster` command and its Home Manager profile";
+
+    role = mkOption {
+      type = types.enum [
         "coordinator"
         "worker"
       ];
-      description = "coordinator = rank 0, binds the cluster HTTP endpoint; worker = rank 1.";
+      description = "The coordinator runs the oMLX server and the command; the worker lends its memory.";
     };
 
-    model = lib.mkOption {
-      type = lib.types.str;
-      default = if clusterModelKey == null then "" else clusterCatalog.${clusterModelKey}.model;
-      description = ''
-        Resolved HuggingFace id of the cluster model. Prefer modelCatalogKey so
-        deployed host configuration does not repeat physical model ids.
-      '';
+    peerSsh = mkOption {
+      type = types.str;
+      default = "";
+      example = "user@host";
+      description = "SSH destination of the worker. Only the coordinator needs it.";
     };
 
-    modelCatalogKey = lib.mkOption {
-      type = lib.types.nullOr (lib.types.enum (lib.attrNames clusterCatalog));
-      default = null;
-      description = "Central catalog key for the pipeline-parallel cluster model.";
-    };
-
-    httpPort = lib.mkOption {
-      type = lib.types.port;
-      default = 11440;
-      description = "Cluster endpoint port on the coordinator (loopback; exposed via the host's gateway).";
-    };
-
-    rendezvousPort = lib.mkOption {
-      type = lib.types.port;
-      default = 11441;
-      description = "JACCL coordinator rendezvous port (MLX_JACCL_COORDINATOR).";
-    };
-
-    devicePdBudget = lib.mkOption {
-      type = lib.types.int;
-      default = 11;
-      description = ''
-        RDMA protection domains one device on THIS hardware can hand out.
-        Measured, never assumed: ibv_devinfo -v reports max_pd = 11 on every
-        RDMA device of both Apple Silicon hosts (MacBook rdma_en1/en2/en3,
-        Studio rdma_en2/en3/en4). The ~60 concurrent sessions quoted upstream
-        in ml-explore/mlx#3207 describe other hardware, not this.
-
-        A per-device MAXIMUM, not a live free count: ibv_devinfo reports what
-        the device can allocate, never what is allocated right now, and other
-        processes may already hold some. Remaining budget is unknowable, at
-        most (this number minus leaked). Change it only against a fresh
-        ibv_devinfo -v on the deployed hardware.
-      '';
-    };
-
-    shardingMode = lib.mkOption {
-      type = lib.types.enum [
-        "tensor-parallel"
-        "pipeline"
-      ];
-      default = "tensor-parallel";
-      description = ''
-        How the cluster model is split across ranks. Per-model, because the
-        two modes have DISJOINT architecture support in mlx-lm and picking the
-        wrong one kills the rank at startup.
-
-        tensor-parallel (default, emits no flag) — mlx-lm's default path,
-        gated on the predicate has_tensor_parallel, i.e. the model object
-        exposes a shard attribute. Almost every architecture implements it,
-        including every Qwen3 variant validated here (Qwen3-4B-Instruct,
-        Qwen3-30B-A3B-Instruct and Qwen3.6-35B-A3B-OptiQ all clustered clean
-        on 2026-07-23).
-
-        pipeline (emits --pipeline) — opts OUT of tensor parallelism, gated on
-        the predicate has_pipelining, i.e. the model object exposes an inner
-        model that itself exposes a pipeline attribute. Only glm4_moe and
-        glm4_moe_lite satisfy that. Selecting it for any other architecture
-        fails at rank startup with "ValueError: The model does not support
-        pipelining but a pipeline_group was provided" (mlx_lm/utils.py:536) —
-        measured on both Qwen3-4B-Instruct and Qwen3-30B-A3B-Instruct.
-
-        Set this to "pipeline" only alongside a GLM4-MoE cluster model.
-      '';
-    };
-
-    fastMetalSync = lib.mkOption {
-      type = lib.types.bool;
-      default = true;
-      description = ''
-        Set MLX_METAL_FAST_SYNCH=1 in the rank environment. This is a LATENCY
-        VERSUS OBSERVABILITY trade-off with no free answer — the default
-        preserves existing behaviour, the operator owns the decision.
-
-        On (default): the MLX docs call fast Metal sync "pretty critical for
-        low-latency communication" under JACCL, because the communication is
-        done by the CPU. mlx/fence.h documents fast mode as requiring Metal
-        3.2+ (macOS 15+), which both nodes satisfy.
-
-        Off: GPU failures surface as exceptions instead of hangs. Measured
-        2026-07-23 against one genuine Metal out-of-memory failure — with the
-        flag set the rank hung silently for 900s+ (zero bytes emitted, ~100%
-        CPU on both ranks, every health signal green); with it unset the SAME
-        failure raised in 5.1s naming the cause ("[METAL] Command buffer
-        execution failed: Insufficient Memory").
-
-        A silent hang is the worst failure shape this cluster has: the watcher
-        cannot tell it apart from a healthy idle rank. Weigh that against
-        decode latency before leaving this on.
-      '';
-    };
-
-    rdmaDevice = lib.mkOption {
-      type = lib.types.str;
-      default = "rdma_en2";
-      description = ''
-        Fallback RDMA device name for the MLX_IBV_DEVICES matrix (see
-        `ibv_devices`). Normally UNUSED: the rank launcher discovers the
-        carrier-active Thunderbolt port at start and writes the matrix from
-        that, so moving the cable between ports is handled without a rebuild
-        (and the two hosts may use different ports — each rank consumes only
-        its own row of the matrix). This value is the override applied only
-        when discovery finds no carrier-active Thunderbolt port with a
-        matching rdma_ device, and the launcher logs loudly when it falls
-        back.
-      '';
-    };
-
-    wiredLimitMb = lib.mkOption {
-      type = lib.types.nullOr lib.types.int;
-      default = null;
-      example = 90000;
-      description = ''
-        iogpu.wired_limit_mb cluster-join applies (sudo, exact-value grant
-        from nix-darwin clusterLinkPrep) before starting the rank — sized for
-        this node's pipeline shard, leaving the GUI working set unwirable.
-        null = never touch the sysctl. When set, a failed apply SKIPS the
-        rank start: serving a shard over a standalone-sized ceiling panics
-        both hosts.
-      '';
-    };
-
-    standaloneWiredLimitMb = lib.mkOption {
-      type = lib.types.int;
+    wiredLimitMb = mkOption {
+      type = types.ints.unsigned;
       default = 0;
-      description = ''
-        iogpu.wired_limit_mb cluster-detach restores (0 = macOS
-        default ceiling). Must equal the value nix-darwin grants
-        (appleSiliconTunables.wiredLimitMb, else 0).
-      '';
+      description = "iogpu.wired_limit_mb while the cluster runs; 0 is the macOS default. Needs a matching sudo rule.";
     };
 
-    extraServerArgs = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
-      default = [ ];
-      description = "Extra mlx_lm.server args for the cluster rank.";
+    standaloneWiredLimitMb = mkOption {
+      type = types.ints.unsigned;
+      default = 0;
+      description = "iogpu.wired_limit_mb outside cluster mode; 0 is the macOS default. Needs a matching sudo rule.";
     };
 
-    quiesceCommand = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
-      default = null;
-      description = "Worker-side hook run at link-up before the rank starts (e.g. the cluster-quiesce allowlist sweep).";
+    rdma = {
+      # Measured on macOS 27.3.1 with `ibv_devinfo -v`: max_pd 6, max_qp 3, max_cq 6 per device.
+      limit = mkOption {
+        type = types.ints.positive;
+        default = 6;
+        description = "RDMA protection domains per Thunderbolt device (max_pd).";
+      };
+      reserve = mkOption {
+        type = types.ints.unsigned;
+        default = 5;
+        description = "Protection domains that stay free after a start. A failed start loses one until the next restart.";
+      };
     };
 
-    restoreCommand = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
-      default = null;
-      description = "Worker-side hook run at link-down after the rank stops.";
+    quiesce = {
+      apps = mkOption {
+        type = types.listOf types.str;
+        default = [ ];
+        description = "Bundle identifiers of apps the coordinator asks to quit.";
+      };
+      launchdLabels = mkOption {
+        type = types.listOf types.str;
+        default = [ ];
+        description = "Labels of Home Manager launchd agents that are off in the cluster profile, besides the model servers.";
+      };
+    };
+
+    schedule.enable = mkOption {
+      type = types.bool;
+      default = false;
+      visible = false;
+      description = "Has no effect: cluster mode starts by hand.";
     };
   };
 }

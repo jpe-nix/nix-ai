@@ -8,14 +8,6 @@
 let
   cfg = config.programs.mlx;
   versions = import ../../lib/versions.nix;
-  clusterSoftwareJson = builtins.toJSON {
-    nix_ai = nixAiRev;
-    inherit (versions) mlx;
-    mlx_lm = versions.mlxLm;
-    macos = "";
-    inherit (cfg.clusterMode) model;
-    model_revision = "";
-  };
   parakeetMlxVersion = versions.parakeetMlx;
   inherit (versions) mlxVlmInstallSpec mlxAudioInstallSpec;
   inherit (versions) omlxPythonVersion;
@@ -55,10 +47,6 @@ let
   mlxAudioServer = import ./mlx-audio-server.nix {
     inherit pkgs mlxAudioInstallSpec uvPythonVersion;
   };
-  mlxLmPrServer = {
-    pkg = mlxLmServer.prPkg;
-    launchScriptBasename = mlxLmServer.prLaunchScriptBasename;
-  };
   # nixpkgs names the package's multi-tool as its main program.
   llamaCppServer = pkgs.llama-cpp // {
     meta = pkgs.llama-cpp.meta // {
@@ -67,7 +55,7 @@ let
   };
   mlxModelServerPkgs = {
     mlx-lm = mlxLmServer.pkg;
-    mlx-lm-pr = mlxLmPrServer.pkg;
+    mlx-lm-pr = mlxLmServer.prPkg;
     omlx = omlxServer.pkg;
     mlx-vlm = mlxVlmServer.pkg;
     mlx-vlm-native = mlxVlmServer.nativePkg;
@@ -78,34 +66,13 @@ let
   apiUrl = "http://${cfg.host}:${toString cfg.port}/v1";
   clientApiUrl = config.services.aiStack.localRouterUrl;
 
-  # The cluster lifecycle module uses these identifiers when it quiesces
-  # standalone serving. Labels are taken from the selected resident contracts.
-  residentAgentLabels = map (contract: contract.launchdLabel) (
-    lib.attrValues cfg.staticResidentContracts
-  );
   inherit (import ./serving-label.nix { inherit lib; }) isServingLabel;
   servingAgentLabels = map (agent: agent.config.Label) (
     lib.attrValues (
       lib.filterAttrs (_: agent: agent.enable && isServingLabel agent.config.Label) config.launchd.agents
     )
   );
-  watchdogAgentLabel = "dev.mlx-model-server.watchdog";
 
-  inherit
-    (import ./model-server-pattern.nix {
-      inherit
-        lib
-        cfg
-        mlxLmServer
-        mlxLmPrServer
-        omlxServer
-        mlxVlmServer
-        mlxAudioServer
-        llamaCppServer
-        ;
-    })
-    modelServerProcessPattern
-    ;
   inherit (import ./worker-env.nix { inherit lib cfg; }) workerEnv;
   inherit
     (import ./model-server-cmd.nix {
@@ -151,10 +118,6 @@ in
       apiUrl
       clientApiUrl
       uvPythonVersion
-      residentAgentLabels
-      watchdogAgentLabel
-      modelServerProcessPattern
-      clusterSoftwareJson
       ;
   };
 }

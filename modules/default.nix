@@ -120,7 +120,6 @@ in
     ./fabric
     ./fluidaudio.nix
     ./litellm-local
-    ./maestro
     ./mcp/module.nix
     ./mlx
     ./opencode
@@ -128,7 +127,6 @@ in
     ./orca
     ./qwen-code
     ./session-archive.nix
-    ./session-sync.nix
     ./token-meter.nix
     ./vct-cli
   ];

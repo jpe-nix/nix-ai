@@ -37,7 +37,6 @@ let
     hmConfigTokenMeterLegacy
     hmConfigTokenMeterLegacyDisabled
     hmConfigTokenMeterNoMenu
-    hmConfigSessionSync
     hmConfigSessionArchive
     hmConfigSessionArchiveSessionEnd
     hmConfigLitellmLocal
@@ -48,10 +47,6 @@ let
     hmConfigQwenExcludeToolsEmpty
     hmConfigQwenExcludeToolsCustom
     hmConfigMcpLaunchPrefix
-    ;
-  inherit (import ./checks-fixtures-cluster-schedule.nix { inherit mkHmConfig; })
-    hmConfigClusterScheduled
-    hmConfigClusterScheduledWorker
     ;
   mkHmConfigDarwin =
     (import ./checks-fixtures.nix {
@@ -105,13 +100,6 @@ in
     hmConfigTokenMeterLegacy
     hmConfigTokenMeterLegacyDisabled
     hmConfigTokenMeterNoMenu
-    ;
-})
-// (import ./checks/session-sync.nix {
-  inherit
-    pkgs
-    hmConfig
-    hmConfigSessionSync
     ;
 })
 // (import ./checks/session-archive.nix {
@@ -314,24 +302,7 @@ in
     hmConfigDupRole
     ;
 })
-// (import ./checks/mlx-cluster.nix { inherit pkgs hmConfigCluster; })
-// (import ./checks/mlx-cluster-sharding.nix { inherit pkgs hmConfigCluster; })
-// (import ./checks/mlx-cluster-pd-env.nix { inherit pkgs hmConfigCluster src; })
-// (import ./checks/mlx-cluster-pd-gate.nix { inherit pkgs src; })
-// (import ./checks/mlx-cluster-mem-headroom.nix { inherit pkgs src; })
-// (import ./checks/mlx-cluster-scripts.nix { inherit pkgs hmConfigCluster; })
-// (import ./checks/mlx-cluster-selfheal.nix { inherit pkgs src; })
-// (import ./checks/mlx-cluster-recovery.nix { inherit pkgs src; })
-// (import ./checks/mlx-cluster-peer-armed.nix { inherit pkgs hmConfigCluster src; })
-// (import ./checks/mlx-cluster-schedule.nix {
-  inherit
-    pkgs
-    hmConfigCluster
-    hmConfigClusterScheduled
-    hmConfigClusterScheduledWorker
-    ;
-})
-// (import ./checks/mlx-cluster-quiesce.nix { inherit pkgs src; })
+// (import ./checks/mlx-cluster.nix { inherit pkgs src hmConfigCluster; })
 // (import ./checks/mlx-uv-cache-prune.nix { inherit pkgs src; })
 // (import ./checks/litellm-local.nix {
   inherit

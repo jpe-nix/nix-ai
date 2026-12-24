@@ -17,9 +17,7 @@
 #
 # SCOPE: this changes the worker binary and its flag set, nothing else. The
 # proxy, the model registry, TTL and concurrency all stay backend-neutral and
-# keep working off physical model ids. One thing that is NOT automatic:
-# ./model-server-pattern.nix must list every backend that can have a live
-# worker, or pattern-based reaps silently skip the ones it omits.
+# keep working off physical model ids.
 { lib, ... }:
 {
   options.programs.mlx.modelBackends = lib.mkOption {
