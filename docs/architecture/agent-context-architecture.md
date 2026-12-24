@@ -153,7 +153,7 @@ generate everything else:
 | `<repo>/.claude/skills/` symlinks | Claude Code |
 | `<repo>/.mcp.json` (untracked) | Claude Code |
 
-Plugin scoping is separate and committed (`ai-pack`; see
+Plugin scoping is separate and committed (see
 [plugin-scoping.md](plugin-scoping.md)). The linker does not write
 `.claude/settings.json`, `.codex/config.toml` or `opencode.json`.
 

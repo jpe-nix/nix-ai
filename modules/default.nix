@@ -118,7 +118,6 @@ in
     # depending on `_module.args.nix-claude-code` — infinite recursion).
     ./claude-config.nix
     ./claude/instructions.nix
-    ./claude/skill-packs.nix
     ./codex
     ./copilot-hooks.nix
     ./antigravity-ide

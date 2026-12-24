@@ -109,13 +109,6 @@ in
   # Versions registry (Renovate-managed pin source-of-truth)
   versions = import ../lib/versions.nix;
 
-  # Named project-scoped plugin packs (api, terraform, proxmox, obsidian, …).
-  # Pure attrset so foreign consumers can read the groupings without the module
-  # system. The home module (modules/claude/skill-packs.nix) renders these to
-  # ~/.config/ai-packs/<name>.json for the `ai-pack` importer. Single source of
-  # truth: modules/claude/plugins/packs.nix. See docs/architecture/plugin-scoping.md.
-  skillPacks = import ../modules/claude/plugins/packs.nix;
-
   # Router role names: every role in the role map.
   # Exported as a plain list, no module system, so a non-home-manager
   # cross-flake consumer (e.g. nix-home's Raycast provider renderer) can read
