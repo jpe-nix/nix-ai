@@ -4,12 +4,14 @@
 # The worker has no PEER, so its `off` changes only itself.
 
 state="$HOME/Library/Application Support/mlx-cluster"
+logs="$HOME/Library/Logs/mlx-cluster"
+mkdir -p "$logs"
 api=http://127.0.0.1:11440
 rank="gui/$UID/dev.mlx-cluster.rank"
 # Every cluster process, but no shell whose command only mentions the name.
 ranks='^[^ ]*(python[0-9.]*|ssh) .*omlx\.cluster\.'
 
-log() { echo "$(date -u +%H:%M:%SZ) $*" | tee -a "$state/mac-cluster.log"; }
+log() { echo "$(date -u +%H:%M:%SZ) $*" | tee -a "$logs/mac-cluster.log"; }
 peer() { ssh -o BatchMode=yes -o ConnectTimeout=8 -o ServerAliveInterval=15 "$PEER" mac-cluster "$@"; }
 versions() { (cd "$OMLX"/lib/python*/site-packages && echo omlx-*.dist-info mlx*.dist-info "$(sw_vers -buildVersion)"); }
 wired_gb() { vm_stat | awk '/page size of/{p=$8} /wired down/{print int($4 * p / 1e9)}'; }
