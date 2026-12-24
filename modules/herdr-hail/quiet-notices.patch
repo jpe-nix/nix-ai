@@ -1,0 +1,155 @@
+diff --git a/src/config.ts b/src/config.ts
+index ba5fa0c..0da6a7e 100644
+--- a/src/config.ts
++++ b/src/config.ts
+@@ -33,6 +33,8 @@ export interface Config {
+   /** Read source used to fetch context for a notification. */
+   contextSource: "visible" | "recent" | "recent_unwrapped" | "detection";
+   contextLines: number;
++  /** Working folders whose agents never cause a notice; matches the folder or a descendant. */
++  ignoreFolders: string[];
+   summarizer: {
+     enabled: boolean;
+     baseUrl: string;
+@@ -49,6 +51,7 @@ const DEFAULTS: Config = {
+   pollIntervalMs: 1500,
+   contextSource: "visible",
+   contextLines: 12,
++  ignoreFolders: [],
+   summarizer: {
+     enabled: false,
+     baseUrl: "http://127.0.0.1:11434/v1",
+diff --git a/src/index.ts b/src/index.ts
+index 0329564..fb4ddb9 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -2,7 +2,7 @@ import { loadConfig } from "./config.js";
+ import { DiscordAdapter } from "./discord.js";
+ import { HerdrClient } from "./herdr.js";
+ import { parseMenu } from "./menu.js";
+-import { ChannelAdapter, buildNotification, summarizeContext } from "./notification.js";
++import { ChannelAdapter, buildNotification, noticePlan, summarizeContext } from "./notification.js";
+ import { RepeatGuard } from "./repeat.js";
+ import { SlackAdapter } from "./slack.js";
+ import { Transition, Watcher } from "./watcher.js";
+@@ -91,6 +91,8 @@ async function main() {
+   watcher.on("transition", async (t: Transition) => {
+     await repeats.notifyOnce(t.agent.terminal_id, t.to, async () => {
+       if (!cfg.notifyOn.includes(t.to)) return false;
++      const plan = noticePlan(t.agent, t.to, cfg);
++      if (!plan.notify) return false;
+
+       const now = Date.now();
+       const terminalId = t.agent.terminal_id;
+@@ -102,12 +104,11 @@ async function main() {
+
+       let delivered = false;
+       try {
+-        const context =
+-          t.to === "blocked"
+-            ? await herdr.agentRead(t.agent.pane_id, cfg.contextSource).catch(() => "")
+-            : "";
++        const context = plan.readContext
++          ? await herdr.agentRead(t.agent.pane_id, cfg.contextSource).catch(() => "")
++          : "";
+         const notification = buildNotification(t.agent, context, cfg.contextLines);
+-        if (notification.status === "blocked" && cfg.summarizer.enabled) {
++        if (notification.status === "blocked" && notification.context && cfg.summarizer.enabled) {
+           notification.summary = await summarizeContext(notification.context, cfg.summarizer);
+         }
+
+diff --git a/src/notification.test.ts b/src/notification.test.ts
+index ff4c432..d4c9b4a 100644
+--- a/src/notification.test.ts
++++ b/src/notification.test.ts
+@@ -1,7 +1,7 @@
+ import assert from "node:assert/strict";
+ import { test } from "node:test";
+ import type { Config } from "./config.js";
+-import { buildNotification, cleanContext, summarizeContext, summaryLines } from "./notification.js";
++import { buildNotification, cleanContext, noticePlan, summarizeContext, summaryLines } from "./notification.js";
+ import "./repeat.test.js";
+
+ const summarizer: Config["summarizer"] = {
+@@ -74,3 +74,49 @@ test("summarizer never sends pane output to a non-loopback endpoint", async () =
+   );
+   assert.equal(called, false);
+ });
++
++test("contextLines 0 keeps the notice but never reads the screen", () => {
++  const plan = noticePlan({ cwd: "/work/repo" }, "blocked", { ignoreFolders: [], contextLines: 0 });
++  assert.deepEqual(plan, { notify: true, readContext: false });
++
++  const notification = buildNotification(
++    {
++      pane_id: "w1:p1",
++      agent_status: "blocked",
++      terminal_title_stripped: "Approval",
++      terminal_title: "",
++      cwd: "/work/repo",
++      agent: "claude",
++    } as Parameters<typeof buildNotification>[0],
++    "",
++    0,
++  );
++
++  assert.equal(notification.context, "");
++  assert.equal(notification.choices, null);
++  assert.equal(notification.summary, undefined);
++  assert.deepEqual(summaryLines(notification), [
++    "🔴 *claude* needs your input",
++    "*Approval*",
++    "`/work/repo`",
++    "_Reply in this thread to answer the agent._",
++  ]);
++});
++
++test("an ignored folder suppresses the notice", () => {
++  const cfg = { ignoreFolders: ["/work/quiet"], contextLines: 12 };
++  assert.deepEqual(noticePlan({ cwd: "/work/quiet/repo" }, "blocked", cfg), {
++    notify: false,
++    readContext: false,
++  });
++});
++
++test("an agent in another folder still notifies", () => {
++  const cfg = { ignoreFolders: ["/work/quiet"], contextLines: 12 };
++  for (const cwd of ["/work/loud/repo", "/work/quiet-backups/repo", "/tmp/work/quiet/repo"]) {
++    assert.deepEqual(noticePlan({ cwd }, "blocked", cfg), {
++      notify: true,
++      readContext: true,
++    });
++  }
++});
+diff --git a/src/notification.ts b/src/notification.ts
+index c0fd196..82c30b2 100644
+--- a/src/notification.ts
++++ b/src/notification.ts
+@@ -129,5 +129,27 @@ export async function summarizeContext(
+   }
+ }
+
++/**
++ * The two decisions a transition takes before it reads the screen: whether an
++ * ignored folder suppresses the notice, and whether the notice carries screen
++ * text at all. A notice without screen text keeps the agent kind, its status,
++ * the session title and the folder, and `buildNotification` finds no menu in
++ * empty text, so it offers no answer buttons either.
++ */
++export function noticePlan(
++  agent: Pick<Agent, "cwd">,
++  status: AgentStatus,
++  cfg: Pick<Config, "ignoreFolders" | "contextLines">,
++): { notify: boolean; readContext: boolean } {
++  const notify = !cfg.ignoreFolders.some((ignored) => {
++    const normalizedIgnored = ignored.replace(/\/+$/, "");
++    return (
++      agent.cwd === normalizedIgnored ||
++      agent.cwd?.startsWith(`${normalizedIgnored}/`)
++    );
++  });
++  return { notify, readContext: notify && status === "blocked" && cfg.contextLines > 0 };
++}
++
+ // The "Chat about this" menu row ends the question without an answer; it gets no button or excerpt line.
+ const CHAT_ROW = /^\s*[❯>›▶]?\s*\d{1,2}[.)]\s+chat about this\s*$/iu;
