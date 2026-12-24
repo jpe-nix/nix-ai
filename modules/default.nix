@@ -161,34 +161,6 @@ in
           ''
         );
 
-        cleanupLegacyAntigravityMd = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-          antigravity_cli_md="${config.home.homeDirectory}/GEMINI.md"
-          if [ -L "$antigravity_cli_md" ]; then
-            target=$(readlink "$antigravity_cli_md")
-            case "$target" in
-              /nix/store/*)
-                $DRY_RUN_CMD rm "$antigravity_cli_md"
-                ;;
-            esac
-          fi
-        '';
-
-        # AI instruction files moved from ~/ bare to ~/.agents/.
-        # Remove stale Nix-store symlinks left by previous generations.
-        cleanupLegacyHomeDirAiFiles = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-          for f in AGENTS.md CLAUDE.md agentsmd; do
-            target="${config.home.homeDirectory}/$f"
-            if [ -L "$target" ]; then
-              link_target=$(readlink "$target")
-              case "$link_target" in
-                /nix/store/*)
-                  $DRY_RUN_CMD rm -f "$target"
-                  ;;
-              esac
-            fi
-          done
-        '';
-
         # Close the manual-invoke gap the marketplace derivation cannot reach.
         #
         # withManualInvoke marks a marketplace's flake input tree. An *index*
