@@ -107,7 +107,6 @@ in
     ./ai-shell.nix
     ./agent-launchers.nix
     ./ai-stack
-    ./agent-context-baseline.nix
     ./agent-instructions.nix
     ./agent-hooks
     ./agent-skills
