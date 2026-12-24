@@ -1,5 +1,19 @@
 # Changelog
 
+## [8.90.0](https://github.com/jpe-nix/nix-ai/compare/v8.89.3...v8.90.0) (2026-12-24)
+
+
+### Features
+
+* **mlx:** share one model between two Macs with mac-cluster ([#3555](https://github.com/jpe-nix/nix-ai/issues/3555)) ([0ae4b88](https://github.com/jpe-nix/nix-ai/commit/0ae4b880419ad7954be8eb7207b3575115611573))
+
+
+### Bug Fixes
+
+* **claude:** list only the marketplace skills that sessions use ([2b6bb11](https://github.com/jpe-nix/nix-ai/commit/2b6bb1134652232eaedbc1aae74710acaad4dc18))
+* **claude:** take unused marketplace skills off the always-listed set ([#3559](https://github.com/jpe-nix/nix-ai/issues/3559)) ([2b6bb11](https://github.com/jpe-nix/nix-ai/commit/2b6bb1134652232eaedbc1aae74710acaad4dc18))
+* **deps:** lock nix-claude-code 2.24.0 ([#3561](https://github.com/jpe-nix/nix-ai/issues/3561)) ([8046a16](https://github.com/jpe-nix/nix-ai/commit/8046a166c37285c7a347c7fe4ed0b222ae7425e0))
+
 ## [8.89.3](https://github.com/jpe-nix/nix-ai/compare/v8.89.2...v8.89.3) (2026-12-24)
 
 
