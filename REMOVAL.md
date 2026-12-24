@@ -164,17 +164,19 @@ rm -f "$logs"/cluster-watcher*.log "$logs"/cluster-peer-liveness*.log "$logs"/cl
 ## Whole-system check
 
 Run this when no rank is running. The launchd listing must contain only the rank and peer-state labels, and the kernel PD count
-must be zero.
+must equal the RDMA port count, because the kernel keeps one domain for each port.
 
 ```sh
 launchctl list | awk '$3 ~ /mlx-cluster/ {print $3}'
 /usr/sbin/ioclasscount AppleThunderboltRDMAProtectionDomain
+/usr/sbin/ioclasscount AppleThunderboltRDMAPort
 ```
 
-Expected output:
+Expected output on a Mac with three RDMA ports:
 
 ```text
 dev.mlx-cluster.rank
 dev.mlx-cluster.peer-state
-AppleThunderboltRDMAProtectionDomain = 0
+AppleThunderboltRDMAProtectionDomain = 3
+AppleThunderboltRDMAPort = 3
 ```

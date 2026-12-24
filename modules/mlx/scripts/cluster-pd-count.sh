@@ -20,19 +20,16 @@ pd_count_info() {
 }
 
 # The class count must be a single exact record; zero exit alone is not proof.
-pd_held_count() {
-  local rc=0 display byte_dump tmp parsed
-  PD_HELD="?"
-  PD_COUNT_DETAIL=""
-  pd_count_info AppleThunderboltRDMAQueuePair
-  pd_count_info IORDMAFamilyUC
-
+# Sets PD_CLASS_COUNT.
+pd_class_count() {
+  local class="$1" rc=0 display byte_dump tmp parsed
+  PD_CLASS_COUNT="?"
   if ! tmp="$(mktemp "${TMPDIR:-/tmp}/cluster-pd-count.XXXXXX")"; then
     PD_COUNT_DETAIL="ioclasscount output could not be captured"
     return 1
   fi
   if LC_ALL=C "${CLUSTER_IOCLASSCOUNT_BIN:-/usr/sbin/ioclasscount}" \
-    AppleThunderboltRDMAProtectionDomain > "$tmp" 2>&1; then
+    "$class" > "$tmp" 2>&1; then
     rc=0
   else
     rc=$?
@@ -47,8 +44,8 @@ pd_held_count() {
     return 1
   fi
   if [ "$rc" -eq 0 ]; then
-    if parsed="$(LC_ALL=C awk '
-      NR == 1 && /^AppleThunderboltRDMAProtectionDomain = [0-9]+$/ {
+    if parsed="$(LC_ALL=C awk -v class="$class" '
+      NR == 1 && $0 ~ ("^" class " = [0-9]+$") {
         held = $3
         valid = length(held) <= 4
         next
@@ -56,7 +53,7 @@ pd_held_count() {
       { valid = 0 }
       END { if (NR == 1 && valid) print held; else exit 1 }
     ' "$tmp")"; then
-      PD_HELD="$parsed"
+      PD_CLASS_COUNT="$parsed"
       rm -f "$tmp"
       return 0
     fi
@@ -64,4 +61,22 @@ pd_held_count() {
   PD_COUNT_DETAIL="ioclasscount rc=$rc raw=${display:-<empty>}"
   rm -f "$tmp"
   return 1
+}
+
+# The kernel keeps one protection domain for each RDMA port, with no rank alive
+# and none ever started. PD_HELD is what is held beyond those.
+pd_held_count() {
+  local domains
+  PD_HELD="?"
+  PD_COUNT_DETAIL=""
+  pd_count_info AppleThunderboltRDMAQueuePair
+  pd_count_info IORDMAFamilyUC
+  pd_class_count AppleThunderboltRDMAProtectionDomain || return 1
+  domains=$((10#$PD_CLASS_COUNT))
+  pd_class_count AppleThunderboltRDMAPort || return 1
+  if [ "$domains" -lt "$((10#$PD_CLASS_COUNT))" ]; then
+    PD_COUNT_DETAIL="$domains protection domains for $PD_CLASS_COUNT RDMA ports; the kernel's own share is unknown"
+    return 1
+  fi
+  PD_HELD=$((domains - 10#$PD_CLASS_COUNT))
 }

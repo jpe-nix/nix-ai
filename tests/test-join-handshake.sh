@@ -64,7 +64,10 @@ write_stub "$tmp/bin/ibv-devinfo" <<'IBV'
 printf 'hca_id: rdma_test\nmax_pd: 11\n'
 IBV
 write_stub "$tmp/bin/ioclasscount" <<'IOCLASS'
-printf '%s = %s\n' "$1" "${FAKE_PD_HELD:-0}"
+case "$1" in
+  AppleThunderboltRDMAPort) printf '%s = 0\n' "$1" ;;
+  *) printf '%s = %s\n' "$1" "${FAKE_PD_HELD:-0}" ;;
+esac
 IOCLASS
 write_stub "$tmp/bin/sysctl" <<'SYSCTL'
 case "${1:-}" in

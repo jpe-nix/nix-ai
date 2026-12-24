@@ -26,20 +26,24 @@ Process death releases that client's kernel objects before a zombie is reaped,
 but an exit status alone does not establish the current count.
 The lifecycle gate proves no matching rank is alive and then reads the kernel count directly.
 
-Run the read-only count command:
+Run the read-only count commands:
 
 ```sh
 /usr/sbin/ioclasscount AppleThunderboltRDMAProtectionDomain
+/usr/sbin/ioclasscount AppleThunderboltRDMAPort
 ```
 
-An empty count is reported as:
+The kernel keeps one protection domain for each RDMA port, also when no rank was ever started.
+A Mac with three RDMA ports and nothing held reports:
 
 ```text
-AppleThunderboltRDMAProtectionDomain = 0
+AppleThunderboltRDMAProtectionDomain = 3
+AppleThunderboltRDMAPort = 3
 ```
 
-Any positive integer is the current system-wide count.
-The gate accepts only one line in this exact form.
+The held count is the first number minus the second. Both are system-wide.
+Fewer domains than ports is unreadable and refuses the join.
+The gate accepts only one line per class in this exact form.
 Missing output, malformed output, a missing executable, or `<no such class>` is unreadable and refuses the join,
 even when `ioclasscount` returns exit 0.
 The queue-pair and RDMA-family counts are logged for information and do not affect the decision:

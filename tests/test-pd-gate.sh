@@ -39,6 +39,9 @@ case "$1" in
     printf '%s\n' "${FAKE_PD_OUTPUT:-AppleThunderboltRDMAProtectionDomain = 0}"
     exit "${FAKE_PD_RC:-0}"
     ;;
+  AppleThunderboltRDMAPort)
+    printf '%s\n' "${FAKE_PORT_OUTPUT:-AppleThunderboltRDMAPort = 0}"
+    ;;
   AppleThunderboltRDMAQueuePair)
     printf '%s\n' "${FAKE_QP_OUTPUT:-AppleThunderboltRDMAQueuePair = 0}"
     exit "${FAKE_QP_RC:-0}"
@@ -103,6 +106,7 @@ reset() {
   export FAKE_PD_OUTPUT='AppleThunderboltRDMAProtectionDomain = 0'
   export FAKE_PD_RC=0
   export FAKE_PD_NUL=0
+  export FAKE_PORT_OUTPUT='AppleThunderboltRDMAPort = 0'
   export FAKE_QP_OUTPUT='AppleThunderboltRDMAQueuePair = 0'
   export FAKE_QP_RC=0
   export FAKE_UC_OUTPUT='IORDMAFamilyUC = 0'
@@ -155,6 +159,31 @@ reset
 export FAKE_PD_OUTPUT='AppleThunderboltRDMAProtectionDomain = 4'
 run_gate
 assert_gate 'held=4 still passes' 0 pd-reserve-available 4 0 PASS
+
+echo "the kernel's own domain per port is not held:"
+reset
+export FAKE_PD_OUTPUT='AppleThunderboltRDMAProtectionDomain = 3'
+export FAKE_PORT_OUTPUT='AppleThunderboltRDMAPort = 3'
+run_gate
+assert_gate 'one domain per port is held=0' 0 pd-reserve-available 0 0 PASS
+
+reset
+export FAKE_PD_OUTPUT='AppleThunderboltRDMAProtectionDomain = 8'
+export FAKE_PORT_OUTPUT='AppleThunderboltRDMAPort = 3'
+run_gate
+assert_gate 'five domains beyond the ports reach the reserve' 1 pd-reserve 5 1 REFUSE
+
+reset
+export FAKE_PD_OUTPUT='AppleThunderboltRDMAProtectionDomain = 3'
+export FAKE_PORT_OUTPUT='<no such class>'
+run_gate
+assert_gate 'unreadable port count refuses' 1 pd-count-unreadable '?' 0 REFUSE
+
+reset
+export FAKE_PD_OUTPUT='AppleThunderboltRDMAProtectionDomain = 2'
+export FAKE_PORT_OUTPUT='AppleThunderboltRDMAPort = 3'
+run_gate
+assert_gate 'fewer domains than ports refuses' 1 pd-count-unreadable '?' 0 REFUSE
 
 echo 'rank and device probes fail closed:'
 reset
@@ -334,13 +363,13 @@ export CLUSTER_PD_DEVICE_BUDGET=0011
 export CLUSTER_PD_RESERVE=0005
 export FAKE_MAX_PD=0011
 run_gate
-assert_gate 'leading-zero decimals pass as decimal values' 0 pd-reserve-available 0003 0 PASS
+assert_gate 'leading-zero decimals pass as decimal values' 0 pd-reserve-available 3 0 PASS
 
 reset
 export FAKE_PD_OUTPUT='AppleThunderboltRDMAProtectionDomain = 0012'
 export CLUSTER_PD_DEVICE_BUDGET=0011
 run_gate
-assert_gate 'held greater than budget is unreadable' 1 pd-count-unreadable 0012 0 REFUSE
+assert_gate 'held greater than budget is unreadable' 1 pd-count-unreadable 12 0 REFUSE
 
 reset
 long_raw="$(printf '%0201d' 0)"

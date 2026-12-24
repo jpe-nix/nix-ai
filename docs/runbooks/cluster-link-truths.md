@@ -34,11 +34,12 @@ Use the lifecycle log to correlate these measurements with the gate that read th
 - `cluster-detach` verifies standalone restoration with a real completion. A probe URL or restore hook that is missing or fails makes teardown report failure.
 - The coordinator join quiesces configured standalone serving before starting the cluster. Arrange any required failover before joining.
 - Teardown asks launchd to stop the rank and verifies process absence.
-  SIGKILL is the last resort; a stopped process does not prove the kernel PD count is zero or that unreclaimed Metal memory is gone.
+  SIGKILL is the last resort; a stopped process does not prove the held PD count is zero or that unreclaimed Metal memory is gone.
 
 ## 6. Kernel PD count and the start reserve
 
-The join gate uses the kernel's current `AppleThunderboltRDMAProtectionDomain` count.
+The join gate uses the kernel's current `AppleThunderboltRDMAProtectionDomain` count minus its `AppleThunderboltRDMAPort` count,
+because the kernel keeps one domain for each port.
 It first proves no matching rank process is alive, verifies the device's configured `max_pd` budget, then reads the count.
 It refuses if the count is unreadable or if the next rank would reach the reserved threshold.
 The gate runs at J1 and again at J9.
