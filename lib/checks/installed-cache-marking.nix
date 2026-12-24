@@ -32,8 +32,8 @@
     printf -- '---\nname: promoted\ndisable-model-invocation: true\n---\n\nb\n' \
       > $root/mkt/plug/1.0.0/skills/promoted/SKILL.md
 
-    # A cache copy made from the store is mode 0444. A keep-list promotion must
-    # still unmark it, while marking stays limited to files that are writable.
+    # A cache copy made from the store is mode 0444. It must still be marked,
+    # and a keep-list promotion must still unmark it.
     mkdir -p $root/mkt/plug/1.0.0/skills/{promoted-readonly,plain-readonly}
     printf -- '---\nname: promoted-readonly\ndisable-model-invocation: true\n---\n\nb\n' \
       > $root/mkt/plug/1.0.0/skills/promoted-readonly/SKILL.md
@@ -72,7 +72,7 @@
     check keepme 0            # keep-listed stays listed
     check promoted 0          # promoted into the keep-list: unmarked again
     check promoted-readonly 0 # same, for a read-only (0444) cache copy
-    check plain-readonly 0    # an unmarked read-only copy is not marked
+    check plain-readonly 1    # an unmarked read-only copy is marked as well
 
     # The symlink target must be untouched.
     if ${pkgs.gnugrep}/bin/grep -q disable-model-invocation \

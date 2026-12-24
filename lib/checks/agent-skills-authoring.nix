@@ -11,7 +11,7 @@ let
   cfg = hmConfig.config.programs.agentSkills;
   sharedCfg = hmConfigAgentSkillsShared.config.programs.agentSkills;
   pluginDevInput = marketplaceInputs.${sources.claude-plugins-official.input};
-  pluginDevSkillsPath = "${pluginDevInput}/plugins/plugin-dev/skills";
+  pluginDevSkillsPath = "${pluginDevInput}/skills";
   pluginDevSkills = builtins.attrNames (
     pkgs.lib.filterAttrs (
       name: type: type == "directory" && builtins.pathExists "${pluginDevSkillsPath}/${name}/SKILL.md"
@@ -36,12 +36,17 @@ in
   agent-skills-authoring-delivery =
     let
       plugins = hmConfig.config.programs.claude.plugins.enabled;
+      marketplaces = hmConfig.config.programs.claude.plugins.marketplaces;
       anthropicSkills = builtins.filter (
         skill: pkgs.lib.hasPrefix "${marketplaceInputs.anthropic-agent-skills}/" (toString skill.source)
       ) cfg.fromFlakeInputs;
     in
-    assert plugins."plugin-dev@claude-plugins-official";
-    assert plugins."example-skills@anthropic-agent-skills";
+    assert builtins.all (name: marketplaces.${name}.flakeInput == null) [
+      "anthropic-agent-skills"
+      "claude-plugins-official"
+    ];
+    assert !plugins."plugin-dev@claude-plugins-official";
+    assert !plugins."example-skills@anthropic-agent-skills";
     assert !plugins."document-skills@anthropic-agent-skills";
     assert !plugins."claude-api@anthropic-agent-skills";
     assert anthropicSkills == [ ];
@@ -53,6 +58,5 @@ in
       authoringSources // langfuseSources
     );
     assert matchesSources ".claude/skills" cfg.deployedSkillPaths langfuseSources;
-    assert cfg.deployedSkillPaths ? ".codex/skills/plugin-dev-create-plugin";
     helpers.mkMarker "check-agent-skills-authoring-delivery" "Authoring and Langfuse skill directories delivered from official inputs";
 }

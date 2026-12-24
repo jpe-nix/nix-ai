@@ -77,6 +77,7 @@ in
         inherit lib;
         inherit (config.home) homeDirectory;
         inherit (pkgs.stdenv.hostPlatform) isDarwin;
+        gitDir = config.userConfig.paths.git;
       };
       description = "Writable directories in Codex's workspace-write sandbox, alongside its active XDG config directory.";
     };
@@ -86,7 +87,7 @@ in
       default = null;
       description = ''
         Default exact Codex model slug. Leave null to resolve it from `modelFamily`.
-        The OpenAI model selection follows AGENTS.md, "Delegation routing".
+        The OpenAI model selection follows delegation-routing.md.
       '';
     };
 
@@ -96,7 +97,7 @@ in
       description = ''
         The OpenAI model family whose newest listed model is written to config.toml at activation when `model` is null.
         Codex accepts exact model slugs only, so the slug comes from its own model cache and none is written here.
-        See AGENTS.md, "Delegation routing".
+        See delegation-routing.md.
       '';
     };
 
@@ -110,7 +111,7 @@ in
       type = reasoningEffort;
       default = "xhigh";
       description = ''
-        Default OpenAI reasoning effort for Codex. See AGENTS.md, "Delegation routing".
+        Default OpenAI reasoning effort for Codex. See delegation-routing.md.
       '';
     };
 
@@ -124,7 +125,7 @@ in
       type = reasoningEffort;
       default = "xhigh";
       description = ''
-        Default OpenAI reasoning effort for plan mode. See AGENTS.md, "Delegation routing".
+        Default OpenAI reasoning effort for plan mode. See delegation-routing.md.
       '';
     };
 

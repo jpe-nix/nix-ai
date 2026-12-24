@@ -14,8 +14,8 @@
 # Deliberately narrow:
 #   - Only regular files in a writable directory. Store paths are already marked
 #     at source and sit in read-only directories; skipping them keeps this from
-#     fighting the derivation. Marking also needs a writable file; unmarking a
-#     keep-listed skill does not, so a read-only cache copy still converges.
+#     fighting the derivation. Replacing a file needs a writable directory, not
+#     a writable file, so read-only cache copies are marked and unmarked too.
 #   - Only the frontmatter block is inspected, so a skill whose *body*
 #     documents the key is still marked (the bug fixed in #2066).
 #   - KEEP_LISTED names are never touched.
@@ -68,8 +68,6 @@ while IFS= read -r -d '' f; do
       ;;
   esac
 
-  # Marking only touches files that are themselves writable.
-  [ -w "$f" ] || continue
   [ "$(head -n 1 "$f")" = "---" ] || continue
 
   # Frontmatter block only — a body mention must not suppress marking.
@@ -82,7 +80,7 @@ while IFS= read -r -d '' f; do
 
   tmp="$f.mi.$$"
   if awk 'NR==1 { print; print "disable-model-invocation: true"; next } { print }' \
-       "$f" >"$tmp" 2>/dev/null && mv "$tmp" "$f"; then
+       "$f" >"$tmp" 2>/dev/null && mv -f "$tmp" "$f"; then
     marked=$((marked + 1))
   else
     rm -f "$tmp"

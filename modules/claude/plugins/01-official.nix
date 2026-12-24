@@ -26,7 +26,7 @@
 #       slack-gif-creator, theme-factory, web-artifacts-builder,
 #       webapp-testing, xlsx). Enabling more than one = duplicate
 #       registrations for zero added coverage. Verified 2026-05-27 on
-#       disk against the cache checkouts. Keep ONE; disable the rest.
+#       disk against the cache checkouts. Keep at most one on.
 
 _:
 
@@ -36,8 +36,8 @@ _:
     # claude-plugins-official — Anthropic-authored core plugins
     # ========================================================================
 
-    # Git Workflow (essential)
-    "commit-commands@claude-plugins-official" = true;
+    # Off: the github-workflows skills ship and prune-branches do this job.
+    "commit-commands@claude-plugins-official" = false;
 
     # Code Review (essential) — Tier 1 keepers; supersedes Tier 4 duplicates
     # in 04-community.nix (codebase-cleanup, tdd-workflows, code-refactoring all ship
@@ -46,15 +46,14 @@ _:
     "code-review@claude-plugins-official" = false;
     "pr-review-toolkit@claude-plugins-official" = false;
 
-    # Feature Development — provides feature-dev:code-reviewer (high-confidence
-    # filter variant, complementary to pr-review-toolkit:code-reviewer).
-    "feature-dev@claude-plugins-official" = true;
+    # Off: the agentops review skill does this job.
+    "feature-dev@claude-plugins-official" = false;
 
     # Security guidance: disabled
     "security-guidance@claude-plugins-official" = false;
 
-    # Plugin Development (user maintains claude-code-plugins repo)
-    "plugin-dev@claude-plugins-official" = true;
+    # Off everywhere; a repository that builds plugins imports the plugins pack (packs.nix).
+    "plugin-dev@claude-plugins-official" = false;
     # Disabled: its four per-tool-call hooks only read rule files in the session cwd;
     # the rules now run as content-guards credential-guard.
     "hookify@claude-plugins-official" = false;
@@ -104,9 +103,9 @@ _:
     # the manifest's per-plugin skill array. See the marketplace
     # comment above for the full list and verification details.
     # Enabling more than one yields duplicate registrations for zero
-    # added coverage. Keep ONE; disable the rest.
+    # added coverage. Keep at most one on.
     #
-    # example-skills supplies skill-creator and mcp-builder. The plugin option
+    # All three are off: each adds the same 17 skills to every session. The plugin option
     # selects whole bundles; shared harnesses select individual sources in
     # ../../agent-skills/default.nix.
     # ========================================================================
@@ -114,10 +113,9 @@ _:
     # Office-document bundle remains disabled.
     "document-skills@anthropic-agent-skills" = false;
 
-    "example-skills@anthropic-agent-skills" = true;
+    "example-skills@anthropic-agent-skills" = false;
 
-    # DISABLED — duplicates example-skills. The claude-api skill is
-    # still reachable through the enabled bundle.
+    # Off: same skills as the other two bundles.
     "claude-api@anthropic-agent-skills" = false;
   };
 }

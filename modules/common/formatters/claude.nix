@@ -16,7 +16,11 @@ let
 
   # Claude-specific helper: Get tool-specific deny permissions.
   #
-  # Deliberately empty: the shared `denyPatterns` are NOT rendered as
+  # The user-wide skill folders are deployed by Nix, so a skill changes in its
+  # source repository. An `Edit()` rule also refuses the Write tool, a redirect
+  # and `cp` into the folder, and starts no process.
+  #
+  # Deliberately absent: the shared `denyPatterns` are NOT rendered as
   # `Read(<glob>)` rules for Claude Code. Once any `Read()` deny rule exists,
   # Claude Code must statically prove that every shell command cannot reach a
   # denied path before auto-approving it. A command whose working directory is
@@ -31,7 +35,11 @@ let
   # auto-mode classifier, not this list. Every other harness formatter
   # (gemini, opencode, qwen) still consumes `denyPatterns` from the
   # shared data, so the patterns remain in force for those CLIs.
-  getClaudeDenyPermissions = _permissions: [ ];
+  getClaudeDenyPermissions = _permissions: [
+    "Edit(~/.claude/skills/**)"
+    "Edit(~/.codex/skills/**)"
+    "Edit(~/.gemini/skills/**)"
+  ];
 
 in
 rec {

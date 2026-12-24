@@ -33,15 +33,10 @@
 # prefer a role alias over a physical id — so (2) is the condition real callers
 # depend on, and it was the unchecked one.
 #
-# (2) IS DELIBERATELY NOT CHECKED LOCALLY, for two independent reasons:
-#
-#   * llama-swap's aliases are GENERATED from this same role map, so a local
-#     role name cannot drift from it by construction. Checking it would compare
-#     the role map against itself and prove nothing.
-#   * llama-swap's /v1/models lists only physical ids and never its aliases, so
-#     that source cannot answer the question anyway. Reading absence there as
-#     "unroutable" reports all eight roles broken on a host serving them
-#     perfectly — a false alarm this check briefly had.
+# THE LOCAL ENDPOINT LISTS PHYSICAL IDS OR ROLE NAMES, and either one proves the
+# role resolves there: a role counts as present locally when its model id or its
+# own name is listed. The separate column for role names stays a question for
+# the router only.
 #
 # The router is the only endpoint keeping its own hand-maintained routing table,
 # which makes it the only place the two can disagree.
@@ -69,7 +64,9 @@ REGISTRY="${AI_STACK_REGISTRY:-$HOME/.config/ai-stack/registry.json}"
 
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 
-fetch() { curl -sS --max-time 45 --retry 2 --retry-delay 5 --retry-all-errors "$@"; }
+# -f fails the call on an HTTP error answer, so an endpoint that answers with an
+# error status lands in the same branch as one that cannot be reached at all.
+fetch() { curl -fsS --max-time 45 --retry 2 --retry-delay 5 --retry-all-errors "$@"; }
 
 local_ep=$(python3 -c 'import json,sys,os;print(json.load(open(sys.argv[1]))["endpoints"].get("mlx_local",""))' "$REGISTRY")
 router_ep=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["endpoints"].get("router",""))' "$REGISTRY")
@@ -107,8 +104,8 @@ def served(path, kind):
 
     Both endpoints publish aliases and physical ids in the same namespace, and
     that is deliberate: the question asked here is only ever "does this name
-    resolve", so a name is a name. llama-swap lists its generated aliases as
-    ids in /v1/models; the router lists each route's addressable `model_name`.
+    resolve", so a name is a name. /v1/models lists the ids or names an endpoint
+    answers to; the router lists each route's addressable `model_name`.
     """
     try:
         d = json.load(open(path))
@@ -156,10 +153,10 @@ dead, split, unrouted = [], [], []
 
 print("%-16s %-46s %-13s %s" % ("role", "model", "model[loc/rtr]", "name@rtr"))
 for role, model in sorted(roles.items()):
-    ml = mark(model in local_names, local_ok)
+    ml = mark(model in local_names or role in local_names, local_ok)
     mr = mark(model in router_names, router_ok)
-    # Role-name addressability is a router-only question — see the header for
-    # why the local endpoint is exempt rather than merely unchecked.
+    # Role-name addressability is a router-only question: locally, a listed role
+    # name already counts as the role resolving and feeds `ml` above.
     nr = mark(role in router_names, router_ok)
     print("%-16s %-46s %-13s %s" % (role, model, "%s/%s" % (ml, mr), nr))
 
@@ -195,9 +192,9 @@ if unrouted:
     print("even though the underlying model is served:")
     for role in unrouted:
         print("  %s" % role)
-    print("  Add a route whose model_name is the role name. llama-swap generates")
-    print("  its aliases from this same role map, so it already resolves them; the")
-    print("  router keeps its own table, which is the one that drifts.")
+    print("  Add a route whose model_name is the role name. The local endpoint")
+    print("  generates its names from this same role map; the router keeps its own")
+    print("  table, which is the one that drifts.")
     print()
 
 if dead or split or unrouted:

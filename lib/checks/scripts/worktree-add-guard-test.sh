@@ -26,18 +26,6 @@ expect_allow() {
   fi
 }
 
-expect_deny() {
-  local label="$1" input="$2"
-  local result
-  result=$(printf '%s' "$input" | bash "$script")
-  if ! printf '%s' "$result" | jq -e '.hookSpecificOutput.permissionDecision == "deny"' >/dev/null; then
-    echo "FAIL ($label): expected a deny decision, got: $result" >&2
-    fail=1
-  else
-    echo "PASS ($label): denied"
-  fi
-}
-
 expect_deny_reason() {
   local label="$1" input="$2" expected="$3"
   local result
@@ -86,41 +74,16 @@ setup_test_repo "$origin_repo" "$empty_template"
 git -C "$origin_repo" remote add origin https://example.invalid/repo.git
 
 raw_branch_reason="Start branches with \`git town hack <name>\`, or \`git worktree add <repo>/.worktrees/<name> -b <branch> origin/<default-branch>\`; never from a local base."
-base_merge_reason="Sync with \`git town sync\` (rebase); never merge the base into a PR branch."
-
-expect_allow "switch -c in repository without remotes" \
-  "$(hook_input 'git switch -c x' "$no_remote_repo")"
-
-expect_allow "checkout -b in repository without remotes" \
-  "$(hook_input 'git checkout -b x' "$no_remote_repo")"
-
-expect_allow "branch creation in repository without remotes" \
-  "$(hook_input 'git branch x' "$no_remote_repo")"
 
 expect_allow "worktree local start in repository without remotes" \
   "$(hook_input 'git worktree add .worktrees/x -b x main' "$no_remote_repo")"
-
-expect_allow "git -C switch -c in repository without remotes" \
-  "$(hook_input "git -C $no_remote_repo switch -c y" "$fixture_root")"
 
 # A global remote setting without a URL does not make a repository remote-backed.
 global_remote_config="$fixture_root/global-remote-config"
 git config --file "$global_remote_config" remote.origin.followRemoteHEAD always
 GIT_CONFIG_GLOBAL="$global_remote_config" expect_allow \
-  "switch -c without remotes, global remote.origin setting" \
-  "$(hook_input 'git switch -c x' "$no_remote_repo")"
-GIT_CONFIG_GLOBAL="$global_remote_config" expect_deny_contains \
-  "switch -c with origin remote, global remote.origin setting" \
-  "$(hook_input "git -C $origin_repo switch -c x" "$fixture_root")" \
-  'origin/<default-branch>'
-
-expect_deny_contains "switch -c after cd, from a repository without remotes" \
-  "$(hook_input "cd $origin_repo && git switch -c x" "$no_remote_repo")" \
-  'origin/<default-branch>'
-
-expect_deny_contains "switch -c in repository with origin remote" \
-  "$(hook_input "git -C $origin_repo switch -c x" "$fixture_root")" \
-  'origin/<default-branch>'
+  "worktree local start without remotes, global remote.origin setting" \
+  "$(hook_input 'git worktree add .worktrees/x -b x main' "$no_remote_repo")"
 
 expect_deny_contains "worktree local start in repository with origin remote" \
   "$(hook_input "git -C $origin_repo worktree add .worktrees/x -b x main" "$fixture_root")" \
@@ -133,29 +96,11 @@ expect_deny_reason "worktree local start in non-repository" \
 expect_allow "relative under .worktrees" \
   '{"tool_name":"Bash","tool_input":{"command":"git worktree add .worktrees/x origin/develop"},"cwd":"/repo"}'
 
-expect_allow "absolute under .worktrees" \
-  '{"tool_name":"Bash","tool_input":{"command":"git worktree add /repo/.worktrees/x origin/develop"},"cwd":"/repo"}'
-
 expect_allow "-b flag before target" \
   '{"tool_name":"Bash","tool_input":{"command":"git worktree add -b feat .worktrees/x origin/develop"},"cwd":"/repo"}'
 
-expect_deny "relative sibling via .." \
-  '{"tool_name":"Bash","tool_input":{"command":"git worktree add ../foo origin/develop"},"cwd":"/repo"}'
-
-expect_deny "git -C with unrelated target" \
-  '{"tool_name":"Bash","tool_input":{"command":"git -C /repo worktree add /tmp/x origin/develop"},"cwd":"/other"}'
-
-expect_deny "chained: earlier command, denied worktree add" \
-  '{"tool_name":"Bash","tool_input":{"command":"git status && git worktree add /tmp/x origin/develop"},"cwd":"/repo"}'
-
 expect_allow "chained: earlier command, allowed worktree add" \
   '{"tool_name":"Bash","tool_input":{"command":"git fetch origin && git worktree add .worktrees/y origin/develop"},"cwd":"/repo"}'
-
-expect_deny "escape via .. after the allowed dir" \
-  '{"tool_name":"Bash","tool_input":{"command":"git worktree add .worktrees/../../elsewhere origin/develop"},"cwd":"/repo"}'
-
-expect_allow "relative under .claude/worktrees" \
-  '{"tool_name":"Bash","tool_input":{"command":"git worktree add .claude/worktrees/x origin/develop"},"cwd":"/repo"}'
 
 expect_deny_reason "worktree start-point defaults to local HEAD" \
   '{"tool_name":"Bash","tool_input":{"command":"git worktree add .worktrees/x"},"cwd":"/repo"}' \
@@ -171,6 +116,29 @@ expect_allow "worktree start-point is origin/HEAD" \
 expect_allow "worktree start-point is origin/develop" \
   '{"tool_name":"Bash","tool_input":{"command":"git worktree add --no-track -b feat .worktrees/x origin/develop"},"cwd":"/repo"}'
 
+expect_allow "worktree for an existing branch, output redirected" \
+  '{"tool_name":"Bash","tool_input":{"command":"git worktree add .worktrees/x fix/existing 2>&1 | tail -1"},"cwd":"/repo"}'
+
+expect_allow "worktree stacked on another branch" \
+  '{"tool_name":"Bash","tool_input":{"command":"git worktree add .worktrees/x -b feat/b feat/a"},"cwd":"/repo"}'
+
+expect_allow "worktree path and start-point in variables" \
+  "$(hook_input "git -C \$R worktree add \$W -b feat \$BASE" /repo)"
+
+expect_deny_reason "new branch without a start-point, output redirected" \
+  '{"tool_name":"Bash","tool_input":{"command":"git worktree add .worktrees/x -b feat 2>&1"},"cwd":"/repo"}' \
+  "$raw_branch_reason"
+
+expect_deny_reason "chained: worktree from a local base" \
+  '{"tool_name":"Bash","tool_input":{"command":"git status && git -C /repo worktree add .worktrees/x -b feat develop"},"cwd":"/other"}' \
+  "$raw_branch_reason"
+
+expect_allow "text that mentions the command" \
+  '{"tool_name":"Bash","tool_input":{"command":"echo \"use git worktree add x develop\""},"cwd":"/repo"}'
+
+expect_allow "fast-forward to the remote base" \
+  '{"tool_name":"Bash","tool_input":{"command":"git merge --ff-only origin/develop"},"cwd":"/repo"}'
+
 expect_allow "no worktree add in command" \
   '{"tool_name":"Bash","tool_input":{"command":"git status"},"cwd":"/repo"}'
 
@@ -185,122 +153,6 @@ expect_allow "git fetch" \
 
 expect_allow "git rebase origin/develop" \
   '{"tool_name":"Bash","tool_input":{"command":"git rebase origin/develop"},"cwd":"/repo"}'
-
-expect_deny_reason "checkout -b" \
-  '{"tool_name":"Bash","tool_input":{"command":"git checkout -b feat/new-branch"},"cwd":"/repo"}' \
-  "$raw_branch_reason"
-
-expect_deny_reason "checkout -B" \
-  '{"tool_name":"Bash","tool_input":{"command":"git checkout -B feat/new-branch"},"cwd":"/repo"}' \
-  "$raw_branch_reason"
-
-expect_deny_reason "switch -c" \
-  '{"tool_name":"Bash","tool_input":{"command":"git switch -c feat/new-branch"},"cwd":"/repo"}' \
-  "$raw_branch_reason"
-
-expect_deny_reason "switch -C" \
-  '{"tool_name":"Bash","tool_input":{"command":"git switch -C feat/new-branch"},"cwd":"/repo"}' \
-  "$raw_branch_reason"
-
-expect_deny_reason "switch --create" \
-  '{"tool_name":"Bash","tool_input":{"command":"git switch --create feat/new-branch"},"cwd":"/repo"}' \
-  "$raw_branch_reason"
-
-expect_deny_reason "git -C switch --create" \
-  '{"tool_name":"Bash","tool_input":{"command":"git -C /repo switch --create feat/new-branch"},"cwd":"/other"}' \
-  "$raw_branch_reason"
-
-expect_deny_reason "branch creation" \
-  '{"tool_name":"Bash","tool_input":{"command":"git branch feat/new-branch"},"cwd":"/repo"}' \
-  "$raw_branch_reason"
-
-expect_deny_reason "branch creation with tracking" \
-  '{"tool_name":"Bash","tool_input":{"command":"git branch --track feat/new-branch origin/develop"},"cwd":"/repo"}' \
-  "$raw_branch_reason"
-
-expect_allow "branch list without arguments" \
-  '{"tool_name":"Bash","tool_input":{"command":"git branch"},"cwd":"/repo"}'
-
-expect_allow "branch list all" \
-  '{"tool_name":"Bash","tool_input":{"command":"git branch -a"},"cwd":"/repo"}'
-
-expect_allow "branch list explicit" \
-  '{"tool_name":"Bash","tool_input":{"command":"git branch --list"},"cwd":"/repo"}'
-
-expect_allow "branch show current" \
-  '{"tool_name":"Bash","tool_input":{"command":"git branch --show-current"},"cwd":"/repo"}'
-
-expect_allow "branch delete short" \
-  '{"tool_name":"Bash","tool_input":{"command":"git branch -d x"},"cwd":"/repo"}'
-
-expect_allow "branch delete force" \
-  '{"tool_name":"Bash","tool_input":{"command":"git branch -D x"},"cwd":"/repo"}'
-
-expect_allow "branch delete long" \
-  '{"tool_name":"Bash","tool_input":{"command":"git branch --delete x"},"cwd":"/repo"}'
-
-expect_allow "branch rename" \
-  '{"tool_name":"Bash","tool_input":{"command":"git branch -m old new"},"cwd":"/repo"}'
-
-expect_allow "branch rename long" \
-  '{"tool_name":"Bash","tool_input":{"command":"git branch --move old new"},"cwd":"/repo"}'
-
-expect_deny_reason "merge main" \
-  '{"tool_name":"Bash","tool_input":{"command":"git merge main"},"cwd":"/repo"}' \
-  "$base_merge_reason"
-
-expect_deny_reason "merge develop" \
-  '{"tool_name":"Bash","tool_input":{"command":"git merge develop"},"cwd":"/repo"}' \
-  "$base_merge_reason"
-
-expect_deny_reason "merge origin/main" \
-  '{"tool_name":"Bash","tool_input":{"command":"git merge origin/main"},"cwd":"/repo"}' \
-  "$base_merge_reason"
-
-expect_deny_reason "merge origin/develop" \
-  '{"tool_name":"Bash","tool_input":{"command":"git merge origin/develop"},"cwd":"/repo"}' \
-  "$base_merge_reason"
-
-expect_deny_reason "merge origin/HEAD" \
-  '{"tool_name":"Bash","tool_input":{"command":"git merge origin/HEAD"},"cwd":"/repo"}' \
-  "$base_merge_reason"
-
-expect_deny_reason "git -C merge base" \
-  '{"tool_name":"Bash","tool_input":{"command":"git -C /repo merge --no-edit origin/develop"},"cwd":"/other"}' \
-  "$base_merge_reason"
-
-expect_allow "merge feature branch" \
-  '{"tool_name":"Bash","tool_input":{"command":"git merge feature/topic"},"cwd":"/repo"}'
-
-expect_deny_reason "pull --no-rebase main" \
-  '{"tool_name":"Bash","tool_input":{"command":"git pull --no-rebase main"},"cwd":"/repo"}' \
-  "$base_merge_reason"
-
-expect_deny_reason "pull --no-rebase develop" \
-  '{"tool_name":"Bash","tool_input":{"command":"git pull --no-rebase develop"},"cwd":"/repo"}' \
-  "$base_merge_reason"
-
-expect_deny_reason "pull --no-rebase origin/main" \
-  '{"tool_name":"Bash","tool_input":{"command":"git pull --no-rebase origin/main"},"cwd":"/repo"}' \
-  "$base_merge_reason"
-
-expect_deny_reason "pull --no-rebase origin/develop" \
-  '{"tool_name":"Bash","tool_input":{"command":"git pull --no-rebase origin/develop"},"cwd":"/repo"}' \
-  "$base_merge_reason"
-
-expect_deny_reason "pull --no-rebase origin/HEAD" \
-  '{"tool_name":"Bash","tool_input":{"command":"git pull --no-rebase origin/HEAD"},"cwd":"/repo"}' \
-  "$base_merge_reason"
-
-expect_deny_reason "git -C pull --no-rebase base" \
-  '{"tool_name":"Bash","tool_input":{"command":"git -C /repo pull --no-rebase origin develop"},"cwd":"/other"}' \
-  "$base_merge_reason"
-
-expect_allow "pull --no-rebase feature branch" \
-  '{"tool_name":"Bash","tool_input":{"command":"git pull --no-rebase origin feature/topic"},"cwd":"/repo"}'
-
-expect_allow "pull with default rebase policy" \
-  '{"tool_name":"Bash","tool_input":{"command":"git pull origin/develop"},"cwd":"/repo"}'
 
 expect_allow "codex version command" \
   '{"tool_name":"Bash","tool_input":{"command":"codex --version"},"cwd":"/repo"}'

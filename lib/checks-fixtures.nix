@@ -233,9 +233,8 @@ rec {
         clusterMode = {
           enable = true;
           role = "coordinator";
-          modelCatalogKey = "glm47-reap50";
-          # glm4_moe is pipeline-only; the clusterMode assertions now reject
-          # tensor-parallel on it, so this fixture must name the real mode.
+          # No catalog entry is cluster-eligible, so the fixture names its model directly.
+          model = "example/cluster-model";
           shardingMode = "pipeline";
           shardMemoryMb = 1;
           wiredLimitMb = 90000;

@@ -13,11 +13,12 @@
 #     consumer-facing and the delegation skills tell every agent to prefer a
 #     role alias over a physical id, so this is the condition callers depend on.
 #
-# (B) THE LOCAL ENDPOINT MUST NOT BE BLAMED FOR NOT LISTING ALIASES. llama-swap
-#     resolves its aliases but /v1/models enumerates only physical ids. An
-#     earlier draft of this check read that absence as unroutable and reported
-#     all eight roles broken on a host serving them perfectly. A false alarm
-#     gets a checker muted, and a muted checker is worse than none.
+# (B) THE LOCAL ENDPOINT MUST NOT BE BLAMED FOR THE SHAPE OF ITS LISTING. A
+#     local /v1/models enumerates physical ids or role names; a role counts as
+#     present locally when its model id or its own name is listed, and only a
+#     role listed under neither is drift. Reading the other shape's absence as
+#     unroutable reports every role broken on a host serving them perfectly. A
+#     false alarm gets a checker muted, and a muted checker is worse than none.
 #
 # (C) "COULD NOT CHECK" IS NEVER "NO DRIFT". With no endpoint answering, a run
 #     has verified nothing; printing an all-clear for it is the same false green
@@ -52,10 +53,11 @@ printf 'stub-token' > "$work/token"
 export LLM_ROUTER_TOKEN_FILE="$work/token"
 
 # ---- stub endpoint --------------------------------------------------------
-# Serves both shapes the check reads: /v1/models the way llama-swap does (bare
-# physical ids, no aliases) and /v1/model/info the way the router does
-# (addressable model_name plus the provider-prefixed upstream). Response bodies
-# are read from files per request so one stub covers every case below.
+# Serves both shapes the check reads: /v1/models the way a local endpoint does
+# (physical ids or role names, whichever the fixture lists) and /v1/model/info
+# the way the router does (addressable model_name plus the provider-prefixed
+# upstream). Response bodies are read from files per request so one stub covers
+# every case below, and a switch file turns any path it names into a 400 answer.
 cat > "$work/stub.py" <<'PY'
 import http.server, pathlib, socketserver, sys
 
@@ -74,6 +76,18 @@ class Server(http.server.HTTPServer):
 
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
+        # A switch file naming request paths makes the stub answer those with
+        # status 400 and a text body, the way an endpoint answers a request it
+        # refuses instead of serving the listing.
+        switch = root / "fail-paths"
+        if switch.exists() and self.path in switch.read_text().split():
+            body = b"Bad Request: no such model\n"
+            self.send_response(400)
+            self.send_header("content-type", "text/plain")
+            self.send_header("content-length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         name = {"/v1/models": "models.json", "/v1/model/info": "info.json"}.get(self.path)
         payload = root / name if name else None
         if payload is None or not payload.exists():
@@ -137,7 +151,8 @@ json.dump(d, open(path, "w"))
 PY
 }
 
-# llama-swap shape: physical ids only, never aliases.
+# /v1/models shape: one entry per name the endpoint answers to, a physical id or
+# a role name.
 write_models() {
   python3 - "$work/models.json" "$@" <<'PY'
 import json, sys
@@ -155,6 +170,11 @@ json.dump({"data": [{"model_name": n,
                      "litellm_params": {"model": "openai/" + n}} for n in names]},
           open(out, "w"))
 PY
+}
+
+# Names the request paths the stub answers with status 400 and a text body.
+fail_paths() {
+  printf '%s\n' "$@" > "$work/fail-paths"
 }
 
 run_check() {
@@ -241,6 +261,57 @@ check "reports the one-endpoint heading" "yes" \
 echo "(F) missing registry"
 run_check "$work/does-not-exist.json"
 check "exit status" "2" "$rc"
+
+# ---- (G) local listing role names instead of ids -------------------------
+# The local endpoint lists the five role names and never the physical id, and
+# the router addresses every role. Each role still resolves locally, by its own
+# name, so nothing is drifting.
+echo "(G) local lists role names, router serves everything"
+write_registry "$work/reg-g.json" $ROLES
+set_endpoints "$work/reg-g.json" "http://127.0.0.1:$port/v1" "http://127.0.0.1:$port/v1"
+write_models $ROLES
+write_info "$THE_MODEL" $ROLES
+run_check "$work/reg-g.json"
+check "exit status" "0" "$rc"
+check "declares no drift" "yes" \
+  "$(grep -q 'no drift' "$work/out.txt" && echo yes || echo no)"
+check "no role missing from local" "yes" \
+  "$(grep -qF '(missing from local)' "$work/out.txt" && echo no || echo yes)"
+
+# ---- (H) one role listed under neither name locally ----------------------
+# Four role names are listed locally and `ocr` is not, and the physical id is
+# listed nowhere. Exactly `ocr` must be reported missing from local; a checker
+# that blamed the shape of the listing would name all five.
+echo "(H) one role absent from the local listing"
+write_registry "$work/reg-h.json" $ROLES
+set_endpoints "$work/reg-h.json" "http://127.0.0.1:$port/v1" "http://127.0.0.1:$port/v1"
+write_models "small" "medium" "large" "embed"
+write_info "$THE_MODEL" $ROLES
+run_check "$work/reg-h.json"
+check "exit status" "1" "$rc"
+missing_local="$( { sed -n '/MODEL RESOLVES AT ONLY ONE ENDPOINT/,/^$/p' "$work/out.txt" \
+  | grep -F '(missing from local)' | awk '{print $1}' | sort | tr '\n' ','; } || true )"
+check "exactly the role absent from the local listing" "ocr," "$missing_local"
+
+# ---- (I) local answers with an HTTP error --------------------------------
+# An error answer means the listing could not be read, not that it is empty: the
+# local column reads UNREACHABLE and no role is called missing from local. The
+# router still answers, so the run compares everything it could read.
+echo "(I) local endpoint answers 400"
+fail_paths "/v1/models"
+write_registry "$work/reg-i.json" $ROLES
+set_endpoints "$work/reg-i.json" "http://127.0.0.1:$port/v1" "http://127.0.0.1:$port/v1"
+write_models "$THE_MODEL"
+write_info "$THE_MODEL" $ROLES
+run_check "$work/reg-i.json"
+rm -f "$work/fail-paths"
+check "exit status" "0" "$rc"
+check "reports the local endpoint unreachable" "yes" \
+  "$(grep -q 'local=UNREACHABLE' "$work/out.txt" && echo yes || echo no)"
+check "no role missing from local" "yes" \
+  "$(grep -qF '(missing from local)' "$work/out.txt" && echo no || echo yes)"
+check "still compares the router" "yes" \
+  "$(grep -q 'router=reachable' "$work/out.txt" && echo yes || echo no)"
 
 if [ "$fail" -ne 0 ]; then
   echo "FAILED"

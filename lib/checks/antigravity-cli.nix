@@ -303,7 +303,7 @@ in
         touch "$out"
       '';
 
-  antigravity-cli-settings-json = builtins.seq hmConfig.activationPackage (
+  antigravity-cli-settings-json = builtins.seq hmConfig.activationPackage.drvPath (
     helpers.mkMarker "check-antigravity-cli-settings-json" "Antigravity settings activation package evaluates successfully"
   );
 

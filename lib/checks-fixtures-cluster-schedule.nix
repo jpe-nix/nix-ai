@@ -5,9 +5,6 @@
 { mkHmConfig }:
 let
   localMlxCatalog = import ../modules/mlx/catalog-data.nix;
-  clusterKey = builtins.head (
-    builtins.filter (key: localMlxCatalog.${key}.cluster or false) (builtins.attrNames localMlxCatalog)
-  );
   mkMlxRoleModel =
     key:
     let
@@ -54,9 +51,7 @@ let
       clusterMode = {
         enable = true;
         inherit role;
-        # The one cluster-eligible catalog entry, chosen the way options-cluster.nix
-        # builds the option's enum. Its architecture is pipeline-only.
-        modelCatalogKey = clusterKey;
+        model = "example/cluster-model";
         shardingMode = "pipeline";
         shardMemoryMb = 1;
         wiredLimitMb = 90000;

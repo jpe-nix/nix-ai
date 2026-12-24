@@ -27,6 +27,7 @@
   # Architecture diagrams grounded in the repo's manifests and IaC.
   diagrams = {
     "engineer-design-diagram@claude-code-plugins-plus" = true;
+    "next-ai-drawio@claude-community" = true;
   };
 
   # Building MCP servers / Agent SDK apps.
@@ -38,6 +39,17 @@
   # Legacy / mainframe modernization (COBOL, .NET-Framework uplift, etc.).
   modernization = {
     "code-modernization@claude-plugins-official" = true;
+  };
+
+  # Building, testing and configuring Claude Code plugins.
+  plugins = {
+    "plugin-dev@claude-plugins-official" = true;
+    "hookify@claude-plugins-official" = true;
+  };
+
+  # Writing skills and agent instruction files.
+  authoring = {
+    "claude-md-management@claude-plugins-official" = true;
   };
 
   # Generic dev-ops / issue-analysis tooling.

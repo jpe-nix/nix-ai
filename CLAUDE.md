@@ -57,11 +57,16 @@ inputs.nix-ai.inputs.home-manager.follows = "home-manager";
 ### Instruction delivery (single pipe)
 
 home-manager is the single canonical delivery pipe for agent instructions from
-the `ai-llm-prompts` catalog's `instructions` package. It delivers the always-on
-core (`soul.md`) plus the
-path-scoped tier rules flat to `~/.claude/rules/`; Claude Code's native loader
-then honors each file's `paths:` frontmatter (present = path-scoped, absent =
-always-on). The `on-demand/` tier is a subdir that discovery skips by design —
+the `ai-llm-prompts` catalog's `instructions` package, in three layers:
+
+1. The shared core, the same for every tool (`lib/core-instruction-files.nix`).
+2. `programs.agentInstructions.localContextFiles`, for trusted tools only.
+3. The tool's own short files (`lib/tool-instruction-files.nix`).
+
+`checks.agent-instruction-layers` limits each layer's size and fails when a line
+stands in two layers. Claude Code gets the core without `soul.md`, in `~/.claude/CLAUDE.md`;
+only the path-scoped rules go flat to `~/.claude/rules/`, where its native loader
+honors each file's `paths:` frontmatter. The `on-demand/` tier is a subdir that discovery skips by design —
 read by path when needed, never delivered. The one sanctioned fallback for a
 non-Nix machine is cloning the `ai-llm-prompts` catalog and reading
 `auto-ai-agent/instructions/AGENTS.md` + `auto-ai-agent/instructions/agentsmd/rules/`

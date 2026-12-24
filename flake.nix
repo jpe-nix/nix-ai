@@ -202,6 +202,12 @@
       flake = false;
     };
 
+    # Superpowers skills, picked by name in modules/agent-skills/sources.nix.
+    superpowers-skills = {
+      url = "github:obra/superpowers/v7.1.0";
+      flake = false;
+    };
+
     # find-skills: search the open skills ecosystem. Cross-tool only.
     find-skills-src = {
       url = "github:vercel-labs/skills";
@@ -247,7 +253,7 @@
     # validate, codex-exec, agy-native, skill-eval and more). Dual-channel:
     # the Claude plugin and the cross-harness skill root read the same tree.
     agentops = {
-      url = "github:boshu2/agentops/v3.12.0";
+      url = "github:boshu2/agentops/v3.13.1";
       flake = false;
     };
 

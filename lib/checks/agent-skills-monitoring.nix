@@ -16,6 +16,7 @@ let
   codexAgentsMd = home.file.".codex/AGENTS.md".source;
   agyCliAgentsMd = home.file.".gemini/antigravity-cli/AGENTS.md".source;
   agyIdeAgentsMd = home.file.".gemini/AGENTS.md".source;
+  inherit (hmConfig.config.programs.agentInstructions) trustedAgentsMd;
   sharedInstruction = import ../shared-agent-instructions.nix {
     inherit pkgs instructions;
   };
@@ -33,9 +34,9 @@ in
     assert builtins.elem ".gemini/antigravity-cli/skills" homeFileNames;
     assert builtins.elem ".zcode/skills" homeFileNames;
     assert toString sharedAgentsMd == toString sharedInstruction;
-    assert toString codexAgentsMd == toString sharedInstruction;
-    assert toString agyCliAgentsMd == toString sharedInstruction;
-    assert toString agyIdeAgentsMd == toString sharedInstruction;
+    assert toString codexAgentsMd == toString trustedAgentsMd.codex;
+    assert toString agyCliAgentsMd == toString trustedAgentsMd.antigravity;
+    assert toString agyIdeAgentsMd == toString trustedAgentsMd.antigravity;
     assert lib.hasInfix "- monitoring-first" skillIndex;
     assert builtins.pathExists "${skillDir}/SKILL.md";
     pkgs.runCommand "check-agent-skills-monitoring-first" { } ''
@@ -48,6 +49,34 @@ in
       delivered_count=$(grep -Fc 'Check system state with monitoring first;' "${sharedInstruction}" || true)
       if [ "$delivered_count" -ne 1 ]; then
         echo "expected exactly one monitoring-first line in shared AGENTS.md, found $delivered_count" >&2
+        exit 1
+      fi
+      touch "$out"
+    '';
+
+  # The core and each tool file keep their size limit, and no line of 40+ characters stands twice.
+  agent-instruction-layers =
+    let
+      paths = map (file: "${instructions.pkg}/${file}");
+      core = toString (paths (import ../core-instruction-files.nix));
+      tools = toString (
+        paths (
+          map (file: "agentsmd/${file}.md") (
+            lib.unique (
+              [ "claude-code" ] ++ lib.concatLists (lib.attrValues (import ../tool-instruction-files.nix))
+            )
+          )
+        )
+      );
+    in
+    pkgs.runCommand "check-agent-instruction-layers" { } ''
+      test "$(cat ${core} | wc -c)" -le 14000
+      for file in ${tools}; do test "$(wc -c < "$file")" -le 2500; done
+      if grep -q '^# Soul' ${home.file.".claude/CLAUDE.md".source}; then exit 1; fi
+      grep -q '^# Operating core' ${home.file.".claude/CLAUDE.md".source}
+      repeats=$(cat ${core} ${tools} | sed 's/^ *//' | grep -E '.{40}' | sort | uniq -d)
+      if [ -n "$repeats" ]; then
+        printf 'repeated lines:\n%s\n' "$repeats" >&2
         exit 1
       fi
       touch "$out"
@@ -95,12 +124,13 @@ in
           untrusted.home.file.".zcode/AGENTS.md".source
         ]
       }; do test "$(readlink "$f")" = ${lib.escapeShellArg expectedPublic}; done
-      ! grep -Fq ${lib.escapeShellArg marker} ${
-        lib.escapeShellArg (toString trusted.home.file.".agents/AGENTS.md".source)
-      }
-      ! grep -Fq ${lib.escapeShellArg marker} ${
-        lib.escapeShellArg (toString untrusted.home.file.".agents/AGENTS.md".source)
-      }
+      # A leading "!" would not stop the build under errexit.
+      if grep -Fq ${lib.escapeShellArg marker} ${
+        lib.concatMapStringsSep " " (p: lib.escapeShellArg (toString p)) [
+          trusted.home.file.".agents/AGENTS.md".source
+          untrusted.home.file.".agents/AGENTS.md".source
+        ]
+      }; then exit 1; fi
       touch "$out"
     '';
 }
