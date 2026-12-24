@@ -1,5 +1,13 @@
 # Changelog
 
+## [8.88.0](https://github.com/jpe-nix/nix-ai/compare/v8.87.0...v8.88.0) (2026-12-24)
+
+
+### Features
+
+* **herdr:** notices without screen text and silent folders in hail ([#3533](https://github.com/jpe-nix/nix-ai/issues/3533)) ([5923073](https://github.com/jpe-nix/nix-ai/commit/5923073166f16339a440ad140cd57f813866b2b4))
+* **skills:** link Cribl skills in more organizations and in plain folders ([#3538](https://github.com/jpe-nix/nix-ai/issues/3538)) ([f9de280](https://github.com/jpe-nix/nix-ai/commit/f9de2804474bf27aaeaf004b025f442dfb42f9d3))
+
 ## [8.87.0](https://github.com/jpe-nix/nix-ai/compare/v8.86.2...v8.87.0) (2026-12-24)
 
 
