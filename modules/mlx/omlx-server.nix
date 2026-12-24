@@ -57,6 +57,4 @@ in
       ${pkgs.lib.optionalString (memoryGuardGb != null) "--memory-guard-gb ${toString memoryGuardGb}"} \
       "$@"
   '';
-
-  launchScriptBasename = "omlx-model-server";
 }

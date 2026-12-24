@@ -1,29 +1,7 @@
-# MLX Module — Clustered Mode (two-Mac JACCL distributed serving)
-#
-# In clustered mode, one Thunderbolt 5 cable turns two Macs into a single MLX
-# pipeline-parallel cluster serving a frontier-class model that neither
-# machine can hold alone. Operators use cluster-join and cluster-detach; the
-# rank itself remains launchd-owned.
-#
-# Serving stack is first-party mlx-lm: `mlx_lm.server` on every rank — rank 0
-# (coordinator) binds the OpenAI-compatible HTTP endpoint, all ranks
-# participate in generation. Distributed init is driven by the documented
-# environment contract (MLX_RANK / MLX_JACCL_COORDINATOR / MLX_IBV_DEVICES).
-# Sharding mode is per-model (`shardingMode`): tensor parallelism is mlx-lm's
-# default and what almost every architecture implements, so --pipeline is
-# opt-in, not a constant.
-#
-# The env contract is DECLARATIVE except the one value that names a physical
-# port. The rendezvous address is the coordinator's static link IPv4 (JACCL's
-# parser is IPv4-only: every IPv6 form, including [::1]:port, failed with
-# "Can't parse address" — validated 2026-07-11), which nix-darwin's
-# cluster-link prep pins on every Thunderbolt port at activation. The ibv
-# device matrix is written at rank start by ./scripts/cluster-rank-launch.sh
-# from the locally-discovered Thunderbolt device, so moving the cable to
-# another port no longer wedges the mesh; `rdmaDevice` remains the override
-# for when discovery is wrong. RDMA prerequisite: `rdma_ctl enable` on BOTH
-# Macs (done 2026-07-16).
-#
+# Two-Mac cluster mode. `mac-cluster on` activates the Home Manager profile "cluster" on both Macs: the
+# normal model servers and the listed agents are off, and the coordinator runs one oMLX server for both.
+# Home Manager stops and starts the agents; oMLX splits the model, starts the ranks and checks versions.
+# The system configuration links the normal generation to /etc/mac-cluster/home.
 {
   config,
   lib,
@@ -32,190 +10,96 @@
   ...
 }:
 let
-  inherit (mlxShared)
-    cfg
-    residentAgentLabels
-    watchdogAgentLabel
-    uvPythonVersion
-    modelServerProcessPattern
-    ;
+  inherit (mlxShared) cfg apiUrl;
   ncfg = cfg.clusterMode;
-  # Cluster override if set, else the module-wide convention
-  # (./options-launch.nix). Resolved once, here, so both agents
-  # cannot disagree about how they are launched.
-  appleInterp = if ncfg.appleInterpreter != null then ncfg.appleInterpreter else cfg.appleInterpreter;
-  versions = import ../../lib/versions.nix;
+  inherit (import ./serving-label.nix { inherit lib; }) isServingLabel;
+  inherit (config.home) homeDirectory;
+  stateDir = "Library/Application Support/mlx-cluster";
 
-  rankLabel = "dev.mlx-cluster.rank";
-  logDir = "${config.home.homeDirectory}/Library/Logs/mlx-cluster";
-  stateFile = "${config.home.homeDirectory}/Library/Application Support/mlx-cluster/link-state";
-  stateDir = "${config.home.homeDirectory}/Library/Application Support/mlx-cluster";
-  # Written by the rank launcher at start (not a nix-managed file — its content
-  # depends on which physical Thunderbolt port has the cable).
-  ibvMatrixFile = "${config.home.homeDirectory}/Library/Application Support/mlx-cluster/ibv-matrix.json";
-  launchAgentsDir = "${config.home.homeDirectory}/Library/LaunchAgents";
-  rankErrorLog = "${logDir}/cluster-rank.error.log";
-
-  isCoordinator = ncfg.role == "coordinator";
-  staticPeerIp = if isCoordinator then ncfg.staticLinkIps.worker else ncfg.staticLinkIps.coordinator;
-  staticSelfIp = if isCoordinator then ncfg.staticLinkIps.coordinator else ncfg.staticLinkIps.worker;
-
-  # Rank server argv lives in ./cluster-rank-args.nix (split out for the
-  # per-file byte cap), same pattern as ./cluster-cli-env.nix below.
-  clusterRankArgs = import ./cluster-rank-args.nix {
-    inherit
-      lib
-      pkgs
-      ncfg
-      uvPythonVersion
-      versions
-      ;
+  # The system rebuild gate, the maintenance window and the model-server preflight read these two files.
+  stateFiles = clustered: {
+    "${stateDir}/link-state".text = if clustered then "up" else "down";
+    "${stateDir}/peer-state.json".text = builtins.toJSON { armed = clustered; };
   };
 
-  # Which shell layers each cluster script is assembled from, and why each
-  # consumer gets exactly the layers it calls, lives in ./cluster-script-layers.nix.
-  scriptLayers = import ./cluster-script-layers.nix;
+  # shortcut: built by hand on both Macs, because no oMLX release is compiled for MLX 0.33, the first version that
+  # frees locked memory after a stop. Use the pinned release here when it is.
+  omlx = "${homeDirectory}/.omlx-cluster/venv";
 
-  # Thin wrapper in front of the rank: discovers the RDMA device, writes the
-  # ibv matrix, execs clusterRankArgs. Everything else stays baked at eval.
-  clusterRankLaunchPkg = pkgs.writeShellApplication {
-    name = "mlx-cluster-rank-launch";
-    runtimeInputs = with pkgs; [
-      coreutils
-      gawk
-      gnugrep
-      gnused
-    ];
-    text = builtins.readFile ./scripts/cluster-rank-launch.sh;
-  };
-
-  # Lifecycle-command builder lives in ./cluster-cli-builder.nix (split out for
-  # the per-file size cap, same as ./cluster-cli-env.nix below).
-  mkClusterCli = import ./cluster-cli-builder.nix { inherit lib pkgs; };
-
-  # Lifecycle-command env contract lives in ./cluster-cli-env.nix (split out
-  # for the per-file size cap); the packages that consume it stay here.
-  clusterCliEnv = import ./cluster-cli-env.nix {
-    inherit
-      config
-      lib
-      ncfg
-      cfg
-      isCoordinator
-      staticSelfIp
-      staticPeerIp
-      rankLabel
-      launchAgentsDir
-      residentAgentLabels
-      watchdogAgentLabel
-      stateFile
-      stateDir
-      modelServerProcessPattern
-      ;
-    inherit (mlxShared) clusterSoftwareJson;
-  };
-
-  # Both lifecycle commands consume the shared link-prep primitives (each used to
-  # carry its own copy of iface_holding_self_ip), so each is built from the layers
-  # it uses plus its own body. Those layer sets, including the kernel PD count
-  # and teardown helpers, live in ./cluster-script-layers.nix.
-  clusterJoinPkg = mkClusterCli "cluster-join" scriptLayers.join clusterCliEnv.clusterJoinEnv;
-  clusterDetachPkg = mkClusterCli "cluster-detach" scriptLayers.detach clusterCliEnv.clusterDetachEnv;
-
-  # The schedule agents (off unless programs.mlx.clusterMode.schedule.enable) live
-  # in ./cluster-schedule.nix, split out for the per-file size cap.
-  scheduleAgents = import ./cluster-schedule.nix {
-    inherit
-      lib
-      config
-      mlxShared
-      mkClusterCli
-      scriptLayers
-      clusterCliEnv
-      clusterJoinPkg
-      clusterDetachPkg
-      ;
-  };
-
+  stopped = lib.filterAttrs (
+    _: agent:
+    isServingLabel agent.config.Label || lib.elem agent.config.Label ncfg.quiesce.launchdLabels
+  ) config.launchd.agents;
 in
 {
-  # Clustered-mode option DECLARATIONS live in ./options-cluster.nix (split out
-  # for the per-file size cap; option paths are unchanged — the module system
-  # merges them with the staticLinkIps option below and the config block).
-  # staticLinkIps stays here so the synthetic point-to-point link defaults sit
-  # beside the config that consumes them.
-  options.programs.mlx.clusterMode = {
-    staticLinkIps = lib.mkOption {
-      type = lib.types.attrsOf lib.types.str;
-      default = {
-        # Synthetic point-to-point net for the Thunderbolt cable itself —
-        # module-defined defaults, not site topology. Must match the
-        # nix-darwin clusterLinkPrep.linkIps defaults; override only on
-        # subnet clash.
-        coordinator = "192.168.208.1";
-        worker = "192.168.208.2";
-      };
-      description = "Link addresses of the two cable ends (pinned on the Thunderbolt ports by nix-darwin at activation).";
-    };
-  };
-
   config = lib.mkIf (cfg.enable && ncfg.enable) {
-    # Invariants live in ./cluster-assertions.nix (split out for the byte cap).
-    assertions = import ./cluster-assertions.nix { inherit ncfg cfg; };
-
-    # Lifecycle commands on PATH on both nodes. Shipped only when clusterMode
-    # is enabled.
-    home.packages = [
-      clusterJoinPkg
-      clusterDetachPkg
+    assertions = [
+      {
+        assertion = lib.all (
+          label: lib.any (agent: agent.config.Label == label) (lib.attrValues config.launchd.agents)
+        ) ncfg.quiesce.launchdLabels;
+        message = "programs.mlx.clusterMode.quiesce.launchdLabels: every label must belong to a Home Manager launchd agent.";
+      }
     ];
 
-    launchd.agents = {
-      # The rank itself. Started/stopped exclusively by cluster-join/detach —
-      # RunAtLoad=false + KeepAlive=false means an unplugged cable and
-      # rebuilds leave it idle. Interactive QoS: Background clamps Metal
-      # decode throughput (same lesson as the normal-mode server agent).
-      mlx-cluster-rank = {
-        enable = true;
-        config = {
-          Label = rankLabel;
-          # Apple's interpreter, like the peer-state responder: a Nix binary's
-          # signing identity is its content hash, so
-          # a Local Network grant dies on the next rebuild. Worst here — the
-          # rank alone opens the jaccl rendezvous, and each denied start burns
-          # a boot-scoped protection domain. See programs.mlx.appleInterpreter.
-          ProgramArguments =
-            lib.optional (appleInterp != null) appleInterp
-            ++ [ (lib.getExe clusterRankLaunchPkg) ]
-            ++ clusterRankArgs;
-          RunAtLoad = false;
-          KeepAlive = false;
-          ThrottleInterval = 60;
-          ProcessType = "Interactive";
-          AbandonProcessGroup = false;
-          EnvironmentVariables = {
-            HF_HOME = cfg.huggingFaceHome;
-            MLX_RANK = if isCoordinator then "0" else "1";
-            MLX_JACCL_COORDINATOR = "${ncfg.staticLinkIps.coordinator}:${toString ncfg.rendezvousPort}";
-            # The launcher rewrites this file from the discovered device and
-            # re-exports the variable; setting it here keeps the contract
-            # visible and gives mlx a valid path if the launcher is bypassed.
-            MLX_IBV_DEVICES = ibvMatrixFile;
-            CLUSTER_IBV_MATRIX_FILE = ibvMatrixFile;
-            CLUSTER_STATE_DIR = stateDir;
-            CLUSTER_RDMA_DEVICE = ncfg.rdmaDevice;
-          }
-          // lib.optionalAttrs ncfg.fastMetalSync {
-            # Faster GPU/CPU synchronization for distributed decode — and the
-            # reason a GPU failure hangs instead of raising (see fastMetalSync).
-            MLX_METAL_FAST_SYNCH = "1";
-          };
-          StandardOutPath = "${logDir}/cluster-rank.log";
-          StandardErrorPath = rankErrorLog;
+    home.packages = [
+      (pkgs.writeShellApplication {
+        name = "mac-cluster";
+        runtimeInputs = [ pkgs.jq ];
+        runtimeEnv = {
+          PEER = ncfg.peerSsh;
+          OMLX = omlx;
+          RDMA_LIMIT = ncfg.rdma.limit;
+          RDMA_RESERVE = ncfg.rdma.reserve;
+          CLUSTER_WIRED_MB = ncfg.wiredLimitMb;
+          NORMAL_WIRED_MB = ncfg.standaloneWiredLimitMb;
+          NORMAL_API = apiUrl;
+          QUIT_APPS = lib.concatStringsSep " " ncfg.quiesce.apps;
         };
-      };
+        text = builtins.readFile ./scripts/mac-cluster.sh;
+      })
+    ];
 
-    }
-    // scheduleAgents;
+    home.file = stateFiles false;
+
+    specialisation.cluster.configuration = {
+      home.file = lib.mapAttrs (_: lib.mkForce) (stateFiles true);
+      launchd.agents =
+        lib.mapAttrs (_: _: { enable = lib.mkForce false; }) stopped
+        // lib.optionalAttrs (ncfg.role == "coordinator") {
+          mlx-cluster-rank = {
+            enable = true;
+            config = {
+              Label = "dev.mlx-cluster.rank";
+              ProgramArguments = lib.optional (cfg.appleInterpreter != null) cfg.appleInterpreter ++ [
+                "${omlx}/bin/omlx"
+                "serve"
+                "--base-path"
+                "${homeDirectory}/.omlx-cluster"
+                "--model-dir"
+                "${cfg.huggingFaceHome}/hub"
+                "--hf-cache"
+                "--host"
+                "127.0.0.1"
+                "--port"
+                "11440"
+                "--max-concurrent-requests"
+                "4"
+                "--headless"
+              ];
+              EnvironmentVariables = {
+                HF_HOME = cfg.huggingFaceHome;
+                OMLX_DISTRIBUTED_REQUEST_READ_TIMEOUT = "7200";
+              };
+              RunAtLoad = true;
+              # A killed rank loses an RDMA domain, so a stop gets time to end cleanly.
+              ExitTimeOut = 120;
+              ProcessType = "Interactive";
+              StandardOutPath = "${homeDirectory}/Library/Logs/mlx-cluster/omlx.log";
+              StandardErrorPath = "${homeDirectory}/Library/Logs/mlx-cluster/omlx.error.log";
+            };
+          };
+        };
+    };
   };
 }

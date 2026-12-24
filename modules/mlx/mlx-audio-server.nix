@@ -16,6 +16,4 @@ in
     export PATH="${pkgs.lib.getBin pkgs.ffmpeg}/bin:$PATH"
     exec ${pkgs.uv}/bin/uvx --python ${uvPythonVersion} --exclude-newer-package 'mlx-audio=3 days' --from "${mlxAudioInstallSpec}" python -m mlx_audio.server "$@"
   '';
-
-  launchScriptBasename = name;
 }

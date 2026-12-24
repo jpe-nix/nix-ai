@@ -18,7 +18,4 @@
   nativePkg = pkgs.writeShellScriptBin "mlx-vlm-native-server" ''
     exec ${pkgs.uv}/bin/uvx --python ${uvPythonVersion} --from "${mlxVlmInstallSpec}" python -m mlx_vlm.server "$@"
   '';
-
-  launchScriptBasename = builtins.baseNameOf (toString ./scripts/mlx-vlm-adapter.py);
-  nativeLaunchScriptBasename = "mlx-vlm-native-server";
 }

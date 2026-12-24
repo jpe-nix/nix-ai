@@ -197,8 +197,7 @@ rec {
   ];
 
   # Fourth evaluation exercising programs.mlx.clusterMode as the coordinator
-  # (lib/checks/mlx-cluster.nix): rank env contract, watcher wiring, and the
-  # catalog-rendered resident stop list.
+  # (lib/checks/mlx-cluster.nix).
   hmConfigCluster = mkHmConfig [
     {
       programs.mlx = {
@@ -233,10 +232,8 @@ rec {
         clusterMode = {
           enable = true;
           role = "coordinator";
-          # No catalog entry is cluster-eligible, so the fixture names its model directly.
-          model = "example/cluster-model";
-          shardingMode = "pipeline";
-          shardMemoryMb = 1;
+          peerSsh = "user@peer.example.invalid";
+          quiesce.launchdLabels = [ "dev.litellm-local" ];
           wiredLimitMb = 90000;
           standaloneWiredLimitMb = 118000;
         };
