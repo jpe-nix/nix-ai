@@ -109,6 +109,6 @@
     # this pin documents the expected version so consumers can sanity-check
     # what brew has.
     # renovate: datasource=pypi depName=langgraph-cli
-    langgraph-cli = "0.4.31";
+    langgraph-cli = "0.5.2";
   };
 }
