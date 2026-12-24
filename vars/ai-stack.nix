@@ -86,19 +86,8 @@
 
   # CLI tool version pins. Renovate updates each entry via the comment
   # hint immediately above it. Used as Renovate-tracked sources of truth
-  # for non-nix-managed tools (currently: brew formulae) and as
-  # informational pins for tools managed by this flake's own derivations
-  # (currently: cecli, where modules/cecli/package.nix has its own
-  # renovate-managed version constant).
+  # for non-nix-managed tools (currently: brew formulae).
   cliVersions = {
-    # cecli — actively maintained Aider fork. PyPI distribution name is
-    # `cecli-dev`; entry-point binary is `cecli`. Built locally via
-    # modules/cecli/package.nix (buildPythonApplication). This pin is
-    # informational only — package.nix has its own renovate-managed
-    # version constant.
-    # renovate: datasource=pypi depName=cecli-dev
-    cecli = "1.15.0";
-
     # Qwen Code — Alibaba's terminal coding agent. Brew-installed via
     # nix-darwin's homebrew.brews; this pin documents the expected
     # version so consumers can sanity-check what brew has.
