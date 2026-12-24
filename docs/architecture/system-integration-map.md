@@ -27,7 +27,6 @@ graph TD
     end
 
     CC -->|stdio MCP| FAB_MCP["fabric-mcp"]
-    CC -->|HTTP MCP| CRIBL["Cribl MCP\n:30030"]
 
     CC -->|Anthropic API| LL["Local LiteLLM proxy\n:4100 (loopback)"]
     CDX -->|per-alias profile only| LL
@@ -144,7 +143,7 @@ capability replaces a local process per harness.
 
 ### Disabled Or Excluded Catalog Servers
 
-`brave-search`, `cloudflare`, `cribl`, `docker`, `everything`, `exa`, `fetch`,
+`brave-search`, `cloudflare`, `docker`, `everything`, `exa`, `fetch`,
 `filesystem`, `firecrawl`, `git`, `github`, `google-maps`, `google-workspace`,
 `monarch`, `postgresql`, `puppeteer`, `sentry`, `slack`, `sqlite`, `terraform`,
 and `unifi` stay out of the global cross-agent profile by default. Enable by
@@ -158,7 +157,6 @@ and adding any required runtime secret injection.
 | 4100 | Local LiteLLM proxy (loopback only) | HTTP (Anthropic + OpenAI-compatible) | `modules/litellm-local/` |
 | `servicePort` | Resident MLX model servers, one port per entry in `modules/mlx/catalog-data*.nix` | HTTP (OpenAI-compatible) | `modules/mlx/` |
 | 8180 | Fabric REST API (opt-in) | HTTP + Swagger UI | `modules/fabric/` |
-| 30030 | Cribl MCP | HTTP | `orbstack-kubernetes` repo |
 
 OTLP collector endpoints are **not** listed here. They are site-specific and
 carry no default: set `userConfig.telemetry.otlpEndpoint` (Claude Code) and

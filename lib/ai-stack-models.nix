@@ -16,7 +16,7 @@
 #
 # (the flake output supplies `roleMap`; in-repo callers pass it themselves)
 #
-# Non-Nix consumers (orbstack-kubernetes, ansible, shell scripts) should
+# Non-Nix consumers (ansible, shell scripts) should
 # read ~/.config/ai-stack/registry.json instead — that file is written
 # from the configured `services.aiStack.models` (already populated) by
 # home-manager activation.

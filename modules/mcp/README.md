@@ -40,9 +40,9 @@ Connect to a running HTTP server using SSE or HTTP transport:
 
 ```nix
 # SSE server
-cribl = {
+my-sse-server = {
   type = "sse";
-  url = "http://localhost:30030/mcp";
+  url = "http://localhost:8081/sse";
 };
 
 # HTTP server with custom headers
@@ -270,7 +270,7 @@ jq '.mcpServers | keys' ~/.qwen/settings.json
 
 ### SSE server shows connection error
 
-Expected when the remote server is not running (e.g., OrbStack k8s is stopped).
+Expected when the remote server is not running.
 The server definition is still deployed — it will connect when the server is available.
 
 ### "command not found" for a stdio server

@@ -211,14 +211,6 @@
   };
 
   # ================================================================
-  # Cribl MCP - OrbStack kubernetes-monitoring stack
-  # ================================================================
-  cribl = {
-    type = "http";
-    url = "http://localhost:30030/mcp";
-  };
-
-  # ================================================================
   # Splunkbase MCP - search and browse public Splunkbase apps
   # ================================================================
   # Source: https://dev.splunk.com/enterprise/reference/splunkbase/splunkbase-mcp
