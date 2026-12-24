@@ -11,8 +11,7 @@
 # maxResidentWorkers and suppressWiredLimit — the residency-budget invariant.
 # Official mlx_lm additionally receives a prompt-cache byte limit. launchd
 # HardResourceLimits is absent: it would cap llama-swap, not its model-server
-# children. autoUnloadIdleSeconds is a worker flag mlx_lm does not have; idle unload
-# comes from llama-swap's ttl.
+# children.
 #
 # MODEL SWITCHING (llama-swap proxy):
 # llama-swap sits on the API port and manages the official mlx_lm.server as
@@ -36,33 +35,6 @@
       description = "Serving implementations permitted to run. Official mlx-lm is enabled by default.";
     };
 
-    singleModel = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
-      default = null;
-      example = "mlx-community/<the-one-model-to-serve>";
-      description = ''
-        Single-model mode: physical model id (must be a key of the compiled
-        models registry) that becomes the ONLY servable model, resident with
-        ttl=0. Every alias — every logical role AND every other model's own
-        physical id — routes to it, so any caller naming any known model
-        gets this one. Every other compiled model/group is preserved but
-        emitted under disabledModels/disabledGroups instead of
-        models/groups (llama-swap ignores those keys); move an entry back
-        under models to re-enable it. null (default) serves the full
-        multi-model registry as normal.
-      '';
-    };
-
-    alwaysAvailableModels = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
-      default = [ ];
-      description = ''
-        Registry model ids that stay servable in singleModel mode (on-demand
-        swap tier beside the pinned resident; no alias onto its roles). No
-        effect when singleModel is null; unknown ids are ignored.
-      '';
-    };
-
     modelServerBackend = lib.mkOption {
       type = lib.types.enum [
         "mlx-lm"
@@ -77,17 +49,6 @@
     # memoryHardLimitGb, maxResidentWorkers and suppressWiredLimit live in
     # ./options-residency.nix — they form the residency-budget invariant and are
     # only safe to change together.
-
-    # autoUnloadIdleSeconds — Worker-side idle self-unload (--auto-unload-idle-seconds).
-    # Defense in depth alongside llama-swap's proxy.idleTtl: the worker frees its
-    # own model weights after this many idle seconds even if the proxy loses
-    # track of it (upstream lifecycle race, see nix-ai#801). Keep LONGER than
-    # proxy.idleTtl so the proxy remains the primary eviction path.
-    autoUnloadIdleSeconds = lib.mkOption {
-      type = lib.types.ints.unsigned;
-      default = 1800;
-      description = "Worker self-unloads its model after this many idle seconds. 0 = disabled. No current backend reads it; llama-swap ttl unloads workers. Keep greater than proxy.idleTtl; this is the failsafe when the proxy cannot evict.";
-    };
 
     processType = lib.mkOption {
       type = lib.types.enum [
@@ -142,21 +103,11 @@
               default = [ ];
               description = "Alternative model names that route to this model";
             };
-            filters = lib.mkOption {
-              type = lib.types.attrs;
-              default = { };
-              description = ''
-                Per-model llama-swap filters. Merged on top of
-                programs.mlx.proxy.defaultFilters, so this model entry can
-                tighten, loosen, or fully replace the global filter.
-                See modules/mlx/options-filters.nix for the schema.
-              '';
-            };
           };
         }
       );
       default = { };
-      description = "Additional non-resident models available for on-demand switching via llama-swap proxy. These form the swap tier; they are loaded only when requested and can carry their own TTLs, aliases, filters, and serve-flag overrides.";
+      description = "Additional non-resident models available for on-demand switching via llama-swap proxy. These form the swap tier; they are loaded only when requested and can carry their own TTLs, aliases, and serve-flag overrides.";
     };
 
     # modelExtraArgs — extra selected-server arguments for REGISTRY models, keyed by
@@ -220,9 +171,8 @@
     };
 
     # modelFlagOverrides — per-physical-id overrides of the GLOBAL serve
-    # options. modelExtraArgs can only APPEND flags; it cannot retract a
-    # default-on boolean like pagedKvCache, whose --use-paged-cache flag has
-    # no CLI negation. Keys must name serve options the command builder
+    # options. modelExtraArgs can only APPEND flags; it cannot replace a
+    # global value. Keys must name serve options the command builder
     # actually reads (overridableFlags in modules/mlx/model-server-cmd.nix) — any
     # other key fails the eval instead of silently keeping the global value.
     modelFlagOverrides = lib.mkOption {
@@ -240,13 +190,10 @@
       );
       example = lib.literalExpression ''
         {
-          "mlx-community/<sliding-window-model>" = {
-            pagedKvCache = false;
-            enablePrefixCaching = false;
-          };
+          "mlx-community/<large-context-model>".cacheMemoryMb = 16384;
         }
       '';
-      description = "Per-physical-model overrides of programs.mlx serve options (e.g. pagedKvCache, enablePrefixCaching), merged over the global values when building that model's command.";
+      description = "Per-physical-model overrides of programs.mlx serve options (e.g. cacheMemoryMb), merged over the global values when building that model's command.";
     };
 
     # preload — models the warmup agent (mlx-warmup.py, via

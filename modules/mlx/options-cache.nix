@@ -2,7 +2,7 @@
 # MLX Module — KV cache and prefill options
 #
 # Sizing target: M4 Max 128 GB. The mlx-lm builder reads cacheMemoryMb and
-# prefillBatchSize; the paged-cache keys are catalog class-profile keys.
+# prefillBatchSize.
 #
 # The wired ceiling is per-host and set OUTSIDE this module, by nix-darwin's
 # system.appleSiliconTunables.wiredLimitMb. Every value here is sized against
@@ -50,37 +50,6 @@
       type = lib.types.nullOr lib.types.ints.positive;
       default = 12;
       description = "Per-worker MLX retained-buffer-cache cap in GB (MLX_BUFFER_CACHE_LIMIT). Null = MLX default, which hoards enough buffers on multi-resident hosts to trip Metal's buffer-count ceiling under concurrency.";
-    };
-
-    # enablePrefixCaching — Enable prefix sharing across requests (--enable-prefix-cache).
-    # Eliminates re-prefill of unchanged conversation context — the single
-    # biggest speed win for multi-turn tool-calling workloads.
-    # Pairs with pagedKvCache.
-    enablePrefixCaching = lib.mkOption {
-      type = lib.types.bool;
-      default = true;
-      description = "Enable prefix sharing across requests (--enable-prefix-cache).";
-    };
-
-    # pagedKvCache — Use paged KV cache (--use-paged-cache).
-    # Required for prefix sharing (enablePrefixCaching).
-    pagedKvCache = lib.mkOption {
-      type = lib.types.bool;
-      default = true;
-      description = "Use paged KV cache (--use-paged-cache). Required for prefix sharing.";
-    };
-
-    # pagedCacheBlockSize — tokens per paged-KV block (--paged-cache-block-size).
-    # The engine default (64) shatters long-session KV into enough per-block
-    # Metal buffers to trip MLX's buffer-COUNT ceiling ("[metal::malloc]
-    # Resource limit (499000) exceeded" — not a byte OOM). 256 validated with a
-    # 113K-token request 2026-07-09 (nix-darwin#1609). Null = engine default.
-    # Only meaningful with pagedKvCache; leave null for hybrid-attention
-    # families (qwen3_next) where larger blocks are unvalidated.
-    pagedCacheBlockSize = lib.mkOption {
-      type = lib.types.nullOr lib.types.ints.positive;
-      default = null;
-      description = "Tokens per paged-KV-cache block (--paged-cache-block-size). Null = engine default (64). Larger blocks reduce Metal buffer count on long contexts.";
     };
 
     # prefillBatchSize — Batch size for prompt prefill processing (--prefill-batch-size).

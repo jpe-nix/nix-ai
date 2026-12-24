@@ -29,8 +29,6 @@ rec {
     "cacheMemoryMb"
     "prefillBatchSize"
     "autoUnloadIdleSeconds"
-    "enablePrefixCaching"
-    "pagedKvCache"
     "pagedCacheBlockSize"
     "maxNumSeqs"
     "maxTokens"

@@ -140,23 +140,14 @@ Audio residents use a fixed 300 s request timeout (600 s pipe) because no
 throughput row exists yet. Their LiteLLM routes declare `model_info.mode`.
 Throughput and cache values are provisional until measured after activation.
 
-**Resident vs swap tiers**: a server-class host is the intelligence tier — it
+**Resident roster**: a server-class host is the intelligence tier — it
 optimises for answer quality, not throughput, so it keeps several models
 resident rather than swapping for speed. The live roster is the registry itself
 (`services.aiStack.models` plus the catalog entries in
-`modules/mlx/catalog-data*.nix`), never a list copied into prose. The resident
-registry comes from `services.aiStack.models`
-and the `preload` list. Server-class hosts keep several resident models warm by setting
-`groupSwap = false`, listing each resident role in `preload`, and disabling eviction
-for that tier (`proxy.idleTtl = 0`, `autoUnloadIdleSeconds = 0`). The separate
-`programs.mlx.models` map is the non-resident swap tier: those models are not
-preloaded, can carry their own TTLs and per-model flags, and are loaded only when
-requested. Runtime-discovered HF models are appended to the swap tier when that group
-exists. A small `mlx-warmup` LaunchAgent faults the resident preload list at boot with
-1-token requests so the first user request does not pay the cold-start page-in cost.
-Per-model serve flags that must differ from the globals ride `modelExtraArgs`
-(append-only) or `modelFlagOverrides` (replaces a global option value, e.g. turning
-`pagedKvCache` off for one model).
+`modules/mlx/catalog-data*.nix`), never a list copied into prose. Per-model serve
+flags that must differ from the globals ride `modelExtraArgs` (append-only) or
+`modelFlagOverrides` (replaces a global option value, e.g. `cacheMemoryMb` for
+one model).
 
 **MoE vs dense throughput** (M4 Max, 128GB): 122B MoE models achieve ~24 tok/s; dense models
 of similar parameter count (~123B) top out at ~6.6 tok/s. Prefer MoE for throughput-sensitive
