@@ -77,9 +77,6 @@
       fastModel = "glm-5.4[1m]";
       autoCompactWindow = "500000";
     };
-    # ZCode's bundled catalog has no GLM-5.4 entry; modules/zcode/configure-key.mjs
-    # registers the id as a personal model on the coding plan provider.
-    zcode.model = "glm-5.4";
     codex = {
       baseUrl = "https://api.z.ai/api/v1";
       model = "glm-5.4";

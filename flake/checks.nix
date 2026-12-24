@@ -70,7 +70,7 @@ in
 
       zcode-web-build = pkgs.runCommand "zcode-web-runtime-smoke" { } ''
         ${pkgs.python3}/bin/python ${../tests/zcode-web-smoke.py} \
-          ${self.packages.${system}.zcode-web} $out ${(import ../vars/ai-stack.nix).zai.zcode.model}
+          ${self.packages.${system}.zcode-web} $out
       '';
 
       # nix flake check only evaluates packages.<system>, so alias the
