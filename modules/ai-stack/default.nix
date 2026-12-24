@@ -4,7 +4,7 @@
 # IDs. Role names are stable and consumer-facing; physical model IDs change
 # whenever we re-benchmark or upstream ships a better quant.
 #
-# All consumers (llama-swap, fabric, zsh aliases) reference roles, not physical
+# All consumers (model servers, fabric, zsh aliases) reference roles, not physical
 # names. Swapping a role's model is then one Nix attr edit + a darwin-rebuild
 # switch — no consumer-side change is required.
 #
@@ -12,10 +12,10 @@
 # lib/ai-stack-models.nix) and are stable and consumer-facing. Add new roles
 # there; do not embed physical names in consumer modules.
 #
-# vars/ai-stack.nix is the data file (endpoints + nodeports). The
+# vars/ai-stack.nix is the data file (endpoints, router, Z.ai). The
 # home-manager activation below serializes it to ~/.config/ai-stack/registry.json
-# on every rebuild so non-Nix consumers (orbstack-kubernetes, ansible, shell
-# scripts) can read the same values via plain `jq`.
+# on every rebuild so non-Nix consumers (ansible, shell scripts) can read the
+# same values via plain `jq`.
 
 {
   config,
@@ -48,8 +48,7 @@ let
   # services.aiStack.defaultLocalModelId, and swaps in the effective endpoint
   # map (with the injected router). The JSON written to
   # ~/.config/ai-stack/registry.json contains the materialized values so
-  # non-Nix consumers (orbstack-kubernetes, ansible, shell scripts) read a
-  # complete registry.
+  # non-Nix consumers (ansible, shell scripts) read a complete registry.
   populatedRegistry = registryAttrs // {
     inherit (cfg) models;
     endpoints = effectiveEndpoints;
@@ -131,8 +130,7 @@ in
         // config.services.aiStack.roleOverrides
       '';
       description = ''
-        Role-name → physical model ID map. Each role becomes a first-class
-        llama-swap entry whose cmd runs the MLX model server for <physical>.
+        Role-name → physical model ID map.
 
         Default: every role resolves to `services.aiStack.defaultLocalModelId`
         (read via `lib/ai-stack-models.nix`), then

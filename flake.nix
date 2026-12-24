@@ -240,15 +240,6 @@
       flake = false;
     };
 
-    # Slack channel plugin for Claude Code (Socket Mode bridge, sender
-    # allowlist, permission relay). Pinned by full commit SHA, never a branch:
-    # third-party source. Wired only when programs.claude.slackChannel.enable
-    # is set (default off).
-    claude-channel-slack = {
-      url = "github:Seungwoo321/claude-channel-slack/47c2394530cb96160c9664184fc792977064ece8";
-      flake = false;
-    };
-
     # Engineering skills for coding agents (plan, orchestrate, doc, review,
     # validate, codex-exec, agy-native, skill-eval and more). Dual-channel:
     # the Claude plugin and the cross-harness skill root read the same tree.

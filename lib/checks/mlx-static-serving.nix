@@ -103,6 +103,10 @@ let
   '';
 in
 {
+  mlx-preflight-cluster-guard = pkgs.runCommand "check-mlx-preflight-cluster-guard" {
+    nativeBuildInputs = [ pkgs.jq ];
+  } "bash ${src}/tests/test-mlx-model-server-preflight.sh && touch $out";
+
   mlx-static-resident-agents =
     if
       builtins.length residentAgents == 2

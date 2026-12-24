@@ -23,7 +23,6 @@ let
     opencode = programs.opencode.enable or false;
     antigravity-cli = programs.antigravity-cli.enable or false;
     qwen-code = programs.qwen-code.enable or false;
-    cecli = programs.cecli.enable or false;
   };
 
   enabledAgents = lib.attrNames (lib.filterAttrs (_: v: v) managedAgents);

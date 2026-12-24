@@ -18,7 +18,7 @@ graph LR
 
     P1 -->|"writes to /nix/store/ (immutable)"| P2
     P2 -->|"merges into ~/.config/, ~/ (mutable)"| P3
-    P3 -->|"CLI tools refresh specific files"| P3
+    P3 -->|"tools write their own state"| P3
 ```
 
 ### Phase 1: Build Time (Nix Evaluation)
@@ -31,23 +31,13 @@ activation scripts via Nix store paths baked into the derivation at evaluation t
 
 **Examples:**
 
-- `modules/mlx/default.nix` → `pkgs.writeText "llama-swap-config.json"` (process management config)
 - `modules/claude-config.nix` (+ `nix-claude-code` flake input) → JSON derivation for settings merge
 - `modules/codex/settings.nix` → TOML derivation for config merge
 - `modules/qwen-code/settings.nix` → JSON derivation for config merge
 
-**Constraint**: The MLX model list in `llama-swap.json` is seeded from `programs.mlx.models`
-(declared in Nix). Models discovered at runtime by `mlx-discover` are added to the mutable
-copy only — the Nix-generated seed stays fixed until the next rebuild.
-
 ### Phase 2: Activation Time (darwin-rebuild switch)
 
-`home.activation` scripts run during `home-manager activate` with full system access. While
-they _can_ query live APIs, `llama-swap.json` specifically uses a **seed-and-extend** pattern:
-the activation script copies a Nix-generated seed, and the runtime `mlx-discover` tool handles
-dynamic local-model discovery — so model IDs never have to be baked into the Nix expression.
-The separate `mlx-warmup` LaunchAgent runs after the proxy is ready and faults the
-resident preload list into memory with 1-token requests.
+`home.activation` scripts run during `home-manager activate` with full system access.
 
 The dominant pattern is **deep-merge**: the activation script overlays Nix-managed keys
 onto the existing mutable file, preserving any keys Nix does not manage (auth tokens,
@@ -58,9 +48,8 @@ for why deep-merge is used instead of `home.file` symlinks.
 
 ### Phase 3: Runtime (Between Rebuilds)
 
-CLI tools refresh specific config files without requiring a full `darwin-rebuild switch`.
-These exist for configs that derive from live data that changes more frequently than
-the Nix config itself (locally available MLX models).
+The tools write their own state (login, session data, preferences set through their
+CLI) to the merged files. The next activation keeps those keys.
 
 ## Activation Scripts Reference
 
@@ -73,8 +62,6 @@ All `home.activation` entries and their targets:
 | `mergeAntigravitySettings` | `nix-agy` settings module + `modules/antigravity-cli-config.nix` | `~/.gemini/antigravity-cli/settings.json` | Native permissions, trusted workspaces |
 | `codexConfigMerge` | `modules/codex/settings.nix` | `~/.codex/config.toml` | Model, MCP servers, approval policy and reviewer |
 | `qwenCodeSettingsMerge` | `modules/qwen-code/settings.nix` | `~/.qwen/settings.json` | Local provider routing, MCP servers |
-| `seedLlamaSwapConfig` | `modules/mlx/launchd.nix` | `~/.config/mlx/llama-swap.json` | Copies Nix-generated seed; preserves runtime models |
-| `discoverMlxModels` | `modules/mlx/launchd.nix` | `~/.config/mlx/llama-swap.json` | Extends the seed with locally available MLX models (swap tier when configured) |
 
 ## Config File Patterns
 
@@ -85,7 +72,6 @@ consuming tool writes to its own config file at runtime.
 |---------|-----------|-----------|---------|
 | **Nix store symlink** | `home.file` | Tool is read-only toward config | Plugin dirs, shared skills, patterns, playbooks, copilot trusted folders |
 | **Activation deep-merge** | `home.activation` + shell script | Tool writes runtime state to config | `~/.claude.json`, `~/.gemini/antigravity-cli/settings.json`, `~/.codex/config.toml`, `~/.qwen/settings.json` |
-| **Activation seed + runtime extension** | `seed-config.py` + `mlx-discover` | Config is both Nix-seeded and runtime-extensible | `~/.config/mlx/llama-swap.json` |
 
 ### Why `home.file` Symlinks Break for Agent Settings
 
@@ -119,29 +105,16 @@ Activation overlays both `approval_policy` and `approvals_reviewer` onto
 `config.toml`. A runtime change to either key lasts until the next activation;
 set the Nix options for a persistent override. Runtime-only keys are preserved.
 
-## Runtime CLI Tools
-
-These tools refresh specific files between rebuilds:
-
-| Command | Refreshes | Trigger |
-|---------|-----------|---------|
-| `mlx-discover` | `~/.config/mlx/llama-swap.json` | After downloading a new model to `/Volumes/HuggingFace` |
-| `mlx-warmup` | resident model pages | After startup or when manually faulting the preload list |
-| `mlx-switch <model>` | triggers `mlx-discover` if needed | Hot-swap active MLX model without restart |
-| `mlx-default-model {set <key>\|clear\|show}` | the `default` alias in `~/.config/mlx/llama-swap.json`, plus `~/.config/mlx/default-model.override` | Re-point the `default` role at another catalog key with no rebuild; `--watch-config` reloads the proxy. Survives `darwin-rebuild`, and prints a banner on every activation while active. |
-
 ## Diagram: Full File Ownership Map
 
 ```mermaid
 graph TD
     subgraph BuildTime["Build Time — /nix/store/ (immutable)"]
-        NS1["llama-swap-config.json derivation"]
         NS2["agent settings derivations\nJSON/TOML"]
         NS3["plugin/skill/rule Nix store paths"]
     end
 
     subgraph Activation["Activation Time — darwin-rebuild switch"]
-        A1["seedLlamaSwapConfig\n→ ~/.config/mlx/llama-swap.json"]
         A2["claudeJsonMerge\n→ ~/.claude.json"]
         A3["claudeSettingsMerge\n→ ~/.claude/settings.json"]
         A4["codexConfigMerge\n→ ~/.codex/config.toml"]
@@ -149,7 +122,6 @@ graph TD
     end
 
     subgraph Runtime["Runtime — mutable user files"]
-        R1["~/.config/mlx/llama-swap.json\n(mlx-discover extends)"]
         R2["~/.claude.json\n(Claude Code writes session state)"]
         R3["~/.claude/settings.json\n(Claude Code writes preferences)"]
         R4["~/.codex/config.toml\n(Codex writes runtime state)"]
@@ -165,7 +137,6 @@ graph TD
         S3["~/.config/fabric/patterns/"]
     end
 
-    NS1 --> A1 --> R1
     NS2 --> A2 --> R2
     NS2 --> A3 --> R3
     NS2 --> A4 --> R4

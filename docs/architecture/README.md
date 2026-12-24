@@ -68,8 +68,7 @@ The uniform module layout each AI agent module follows (`default.nix`, `options.
 `packages.nix`, `settings.nix`, `README.md`), the install-source preference rule
 (nixpkgs → local Nix derivation → brew), the contract for sharing brew formulae with
 nix-darwin, and the recipe for graduating an in-tree agent module to its own standalone
-flake. Reference implementations: `modules/cecli/` (`buildPythonApplication`) and
-`modules/qwen-code/` (brew). Includes a "Why not uv2nix" trade-off analysis.
+flake. Reference implementation: `modules/qwen-code/` (brew).
 
 **Read when**: Adding a new AI agent CLI to nix-ai, refactoring one of the existing
 modules (Claude/Antigravity/Codex/fabric) to the uniform layout, or extracting a module

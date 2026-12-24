@@ -1,7 +1,7 @@
 # Cross-Repo Runtime Registry — Pure Data
 #
 # This is the source of truth for cross-repo shared values: capability-class
-# model IDs, endpoint names, NodePort allocations. No module-system
+# model IDs and endpoint names. No module-system
 # dependencies, no functions, no logic — just an attrset of plain values so
 # any consumer (Nix, jq, ansible) can read it without ceremony.
 #
@@ -14,7 +14,7 @@
 #
 # Naming:
 #   - role names come from lib/role-map.nix (see lib/ai-stack-models.nix)
-#   - endpoints / nodeports: snake_case for jq-friendliness in shell consumers
+#   - endpoints: snake_case for jq-friendliness in shell consumers
 #
 # Adding new fields:
 #   - Pure data only. If you reach for `lib.mkOption` or `let ... in`, you're
@@ -36,22 +36,6 @@
   # consumer's services.aiStack.llmRouterEndpoint. This data file carries no
   # listener URL or host identity.
   endpoints = { };
-
-  # OrbStack NodePort allocations. Authoritative source for any consumer
-  # that needs to know where a service listens.
-  #
-  # otel_grpc/otel_http were removed: they named loopback ports that no
-  # collector has ever served, and the telemetry options that defaulted to
-  # them exported into a black hole for as long as telemetry was enabled. A
-  # port entry here is a claim that something listens — do not add one for a
-  # service that is only planned. OTLP endpoints are site-specific and now
-  # come from userConfig.telemetry.otlpEndpoint / programs.mlx.telemetry.
-  nodeports = {
-    cribl_mcp = 30030;
-    cribl_hec = 30088;
-    cribl_stream_ui = 30900;
-    cribl_edge_ui = 30910;
-  };
 
   # The OpenAI-compatible model router the sandbox tools call. The base URL
   # and the per-tool key arrive at run time as AGENT_ROUTER_BASE_URL and
@@ -82,33 +66,5 @@
       model = "glm-5.4";
       effectiveContextWindowPercent = 50;
     };
-  };
-
-  # CLI tool version pins. Renovate updates each entry via the comment
-  # hint immediately above it. Used as Renovate-tracked sources of truth
-  # for non-nix-managed tools (currently: brew formulae) and as
-  # informational pins for tools managed by this flake's own derivations
-  # (currently: cecli, where modules/cecli/package.nix has its own
-  # renovate-managed version constant).
-  cliVersions = {
-    # cecli — actively maintained Aider fork. PyPI distribution name is
-    # `cecli-dev`; entry-point binary is `cecli`. Built locally via
-    # modules/cecli/package.nix (buildPythonApplication). This pin is
-    # informational only — package.nix has its own renovate-managed
-    # version constant.
-    # renovate: datasource=pypi depName=cecli-dev
-    cecli = "1.15.0";
-
-    # Qwen Code — Alibaba's terminal coding agent. Brew-installed via
-    # nix-darwin's homebrew.brews; this pin documents the expected
-    # version so consumers can sanity-check what brew has.
-    # renovate: datasource=github-releases depName=QwenLM/qwen-code
-    qwen-code = "0.29.3";
-
-    # LangGraph platform CLI — brew-installed via nix-darwin homebrew.brews;
-    # this pin documents the expected version so consumers can sanity-check
-    # what brew has.
-    # renovate: datasource=pypi depName=langgraph-cli
-    langgraph-cli = "0.4.31";
   };
 }

@@ -175,8 +175,6 @@ in
     pkgs
     hmConfig
     hmConfigUntrusted
-    hmConfigLitellmLocal
-    hmConfigRouter
     homebrewFor
     ;
 })

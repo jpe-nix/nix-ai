@@ -112,7 +112,6 @@ at a glance.
 ```text
 plugins/
 ├── default.nix          # imports + merge (5 tier files); catalog comes from nix-claude-code
-├── packs.nix            # reusable plugin bundles (ai-pack)
 ├── README.md            # this file
 │
 ├── 01-official.nix      # Anthropic Official (claude-plugins-official core, anthropic-agent-skills)

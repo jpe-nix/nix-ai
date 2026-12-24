@@ -231,16 +231,6 @@ in
     };
   };
 
-  cecli = {
-    imports = [
-      ../modules/ai-stack
-      ../modules/cecli
-    ];
-    _module.args = partialArgs {
-      inherit homelab-contracts;
-    };
-  };
-
   qwen-code = {
     imports = [
       ../modules/ai-stack

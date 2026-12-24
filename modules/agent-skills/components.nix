@@ -31,7 +31,7 @@ let
   });
 
   # Names-only manifest (descriptions would force IFD on wrapped-command
-  # skills). Harnesses without a native skill loader (Copilot, cecli) are
+  # skills). Harnesses without a native skill loader (Copilot) are
   # pointed at this file from their instruction context, so any file-capable
   # agent can discover and follow the shared skills.
   #

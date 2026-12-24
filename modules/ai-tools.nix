@@ -44,7 +44,7 @@
 #
 # UNTRUSTED AGENT CLIs (gated by programs.ai.untrustedClis.enable, off by default):
 #   copilot-cli, gh-copilot, claude-flow, omo-senpi (also needs ohMyOpenagent.disabled = false) — ./ai-tools/untrusted-clis.nix
-#   cecli, qwen-code, opencode — per-agent modules under modules/
+#   qwen-code, opencode — per-agent modules under modules/
 #
 # NOTE: These are home-manager packages, not system packages.
 # modules/default.nix imports this file unconditionally, for every host. It is
