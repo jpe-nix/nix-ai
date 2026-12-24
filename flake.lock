@@ -20,16 +20,16 @@
     "agentops": {
       "flake": false,
       "locked": {
-        "lastModified": 1794337320,
-        "narHash": "sha256-EDnSPP8hCQ68bMDkWu4TDv1J8Pvtaph3sBykrXJZuUQ=",
+        "lastModified": 1795900748,
+        "narHash": "sha256-1b67jCXGg0nXPyXdHpe1JVR/QJNAvrEJznshERGaTdc=",
         "owner": "boshu2",
         "repo": "agentops",
-        "rev": "a5cda4888198c824827855285b3c771a233c7293",
+        "rev": "a50f0a64a38582befab9e00a89fb325a6aee91a4",
         "type": "github"
       },
       "original": {
         "owner": "boshu2",
-        "ref": "v3.12.0",
+        "ref": "v3.13.1",
         "repo": "agentops",
         "type": "github"
       }
@@ -42,11 +42,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797803827,
-        "narHash": "sha256-enha+w8gBTYeB0CxzxYOcjLGv2xRssOznK4E1irGNV4=",
+        "lastModified": 1797948349,
+        "narHash": "sha256-x0O/mg8EOBCdnPOi/jGvtihejsjf69TRT3HRmNfCFps=",
         "owner": "jpe-ai-agents",
         "repo": "ai-llm-prompts",
-        "rev": "e2ca6b2a0caba2fa65e3a0c8d71fd0fc6b5e6b26",
+        "rev": "c13fd7c2124d8331ff51c30952ff77dadebcdce4",
         "type": "github"
       },
       "original": {
@@ -1201,11 +1201,11 @@
     "homelab-contracts": {
       "flake": false,
       "locked": {
-        "lastModified": 1797648481,
-        "narHash": "sha256-qcBrooNdNlrDUwFlKnmxxE3j53a3A5tKOpcn/k3In+8=",
+        "lastModified": 1797982949,
+        "narHash": "sha256-LuonC5xvOmSaB3AZK30AsTUyPlDxsSIs1OGgpRBb/oI=",
         "owner": "jpe-ansible",
         "repo": "homelab-contracts",
-        "rev": "80528b8af418f4ddfcc1f6eeb9c7c18fadc28c10",
+        "rev": "708ad3554264cef13efc6e1570555948f84cdda1",
         "type": "github"
       },
       "original": {
@@ -1344,11 +1344,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1797653937,
-        "narHash": "sha256-DFrzd4zmHAKZEmyfU9WvITiTsKpDEOF/4BpyVh7NdXU=",
+        "lastModified": 1798005845,
+        "narHash": "sha256-rIsZCNtX69UwUtzWCSPoAKdZxHiAnJx0MHiueylEz7o=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "ebed32c554cdd127f987a47be2534f8448daf195",
+        "rev": "e5e483bbf77175d7f71e3e656021c6644bd2f774",
         "type": "github"
       },
       "original": {
@@ -1845,11 +1845,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1796459985,
-        "narHash": "sha256-AZFmkgxVzf8pAhn1IBXYyU2NJbHI5o0zg+6ptEIfHbA=",
+        "lastModified": 1797493581,
+        "narHash": "sha256-HMxPvn+E8xe2pPmMSAfY5wTMsLiTMo8adcwFCTZ0T9A=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "81aaf405385a4a2b475fa9983647adf5e057f87b",
+        "rev": "1e69be93f90631933f1b6cb823bc985c152d2575",
         "type": "github"
       },
       "original": {
@@ -2160,6 +2160,7 @@
         "ponytail": "ponytail",
         "sheprd-skills": "sheprd-skills",
         "sre-skills": "sre-skills",
+        "superpowers-skills": "superpowers-skills",
         "token-meter-src": "token-meter-src",
         "trailofbits-skills": "trailofbits-skills"
       }
@@ -2232,6 +2233,23 @@
       "original": {
         "owner": "obra",
         "repo": "superpowers-marketplace",
+        "type": "github"
+      }
+    },
+    "superpowers-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797033615,
+        "narHash": "sha256-uAzQlxQtuWLyT1XQqm/NOSzkT5TXpQgWLH+tUWMiXSM=",
+        "owner": "obra",
+        "repo": "superpowers",
+        "rev": "522986dabe61efd8bee711a6ffe30df679cf6195",
+        "type": "github"
+      },
+      "original": {
+        "owner": "obra",
+        "ref": "v7.1.0",
+        "repo": "superpowers",
         "type": "github"
       }
     },

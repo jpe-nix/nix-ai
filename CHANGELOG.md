@@ -1,5 +1,53 @@
 # Changelog
 
+## [8.87.0](https://github.com/jpe-nix/nix-ai/compare/v8.86.2...v8.87.0) (2026-12-24)
+
+
+### Features
+
+* **acpx:** run agy through its own ACP mode ([#3494](https://github.com/jpe-nix/nix-ai/issues/3494)) ([64bbb92](https://github.com/jpe-nix/nix-ai/commit/64bbb92c2542787700c0a1874b5e7d54c1ac67d6))
+* **agent-hooks:** warn at start when too many Claude sessions run ([#3509](https://github.com/jpe-nix/nix-ai/issues/3509)) ([56c76e0](https://github.com/jpe-nix/nix-ai/commit/56c76e01140ce4ce5303ab9c8ba580005d28806f))
+* **agent:** qwen-code-local run j-1c968caab1b9223f ([772cb29](https://github.com/jpe-nix/nix-ai/commit/772cb295e1a889d1f71893ad0d8c3b9d7d6339a0))
+* **agent:** qwen-code-local run j-91a4fe72ce720134 ([80e9c08](https://github.com/jpe-nix/nix-ai/commit/80e9c08854c1a7fd056e28622998a04309ac67fd))
+* **agent:** qwen-code-local run j-97b1fab5e6883de8 ([c2aa11b](https://github.com/jpe-nix/nix-ai/commit/c2aa11b6d90cb8d1d2179d86bc5707a0501ecb61))
+* **agent:** qwen-code-local run j-df61437436252f70 ([ef32734](https://github.com/jpe-nix/nix-ai/commit/ef32734a1c21d57e7cfaa1ef24d50c15d11d8945))
+* **agent:** qwen-code-qwencloud run j-aadb39d2a547e798 ([41ceaa7](https://github.com/jpe-nix/nix-ai/commit/41ceaa776eab981466a2aaab0acdb962ace0d66c))
+* **agent:** qwen-code-qwencloud run j-ce47532a6773ebd8 ([b1addd9](https://github.com/jpe-nix/nix-ai/commit/b1addd96f161eb98cfbc6ae9c04ef94f784d7b5a))
+* **ai-tools:** add Agent Package Manager ([#3489](https://github.com/jpe-nix/nix-ai/issues/3489)) ([fd3b673](https://github.com/jpe-nix/nix-ai/commit/fd3b673d7435138c41fc33a1f1ddb6028acad8cb))
+* **claude:** leave out the note that invites Bash for file work ([#3523](https://github.com/jpe-nix/nix-ai/issues/3523)) ([e9d0c13](https://github.com/jpe-nix/nix-ai/commit/e9d0c1399be44f2341baac7bc7ddac9e15a622ab))
+* **claude:** run Bash tool commands in bash ([#3506](https://github.com/jpe-nix/nix-ai/issues/3506)) ([bc3d759](https://github.com/jpe-nix/nix-ai/commit/bc3d759825115e9993f63e821dc0e2e65eec7dab))
+* **instructions:** build every tool's instructions from three layers ([#3500](https://github.com/jpe-nix/nix-ai/issues/3500)) ([cb85179](https://github.com/jpe-nix/nix-ai/commit/cb85179a7800efe59e88035389eeadf3c4ce0716))
+* **plugins:** load only the plugins and skills that are used ([#3501](https://github.com/jpe-nix/nix-ai/issues/3501)) ([1b61bd9](https://github.com/jpe-nix/nix-ai/commit/1b61bd96116a35c62e237830d849d976c1cbb6b4))
+
+
+### Bug Fixes
+
+* **agent-hooks:** count operator messages queued while Claude works ([#3491](https://github.com/jpe-nix/nix-ai/issues/3491)) ([ff387bd](https://github.com/jpe-nix/nix-ai/commit/ff387bdef94fd9e52803506ae2bf5722112d15f8))
+* **agent-hooks:** refuse only a worktree from a local base ([#3498](https://github.com/jpe-nix/nix-ai/issues/3498)) ([de2cfa3](https://github.com/jpe-nix/nix-ai/commit/de2cfa36188b7af4f849f24e2bd5acf6fa44c2b9))
+* **ai-stack:** count a role as served when its name is listed locally ([#3526](https://github.com/jpe-nix/nix-ai/issues/3526)) ([41ceaa7](https://github.com/jpe-nix/nix-ai/commit/41ceaa776eab981466a2aaab0acdb962ace0d66c))
+* **antigravity:** run on the Helium tier from the registry ([#3476](https://github.com/jpe-nix/nix-ai/issues/3476)) ([9e0376e](https://github.com/jpe-nix/nix-ai/commit/9e0376ee2f0feaf3ba3ea8e8225dad689ca00cdb))
+* **ask-agent:** check the types inside a clerk readback ([#3514](https://github.com/jpe-nix/nix-ai/issues/3514)) ([aa38d0c](https://github.com/jpe-nix/nix-ai/commit/aa38d0cd2fdd4c752f779edbc75b0d4daeb4c6fd))
+* **checks:** add nullglob to the script-exec-bits glob loop ([#3519](https://github.com/jpe-nix/nix-ai/issues/3519)) ([772cb29](https://github.com/jpe-nix/nix-ai/commit/772cb295e1a889d1f71893ad0d8c3b9d7d6339a0))
+* **checks:** force the activation derivation in three checks ([#3516](https://github.com/jpe-nix/nix-ai/issues/3516)) ([ef32734](https://github.com/jpe-nix/nix-ai/commit/ef32734a1c21d57e7cfaa1ef24d50c15d11d8945))
+* **ci:** bring the main hotfix back to develop ([#3532](https://github.com/jpe-nix/nix-ai/issues/3532)) ([f6e62c2](https://github.com/jpe-nix/nix-ai/commit/f6e62c2aba7e0e83d4a3056f8b4f4be14b5125bc))
+* **ci:** pass the model key to the shared repair workflow ([#3515](https://github.com/jpe-nix/nix-ai/issues/3515)) ([66a6298](https://github.com/jpe-nix/nix-ai/commit/66a6298c8db1fb27327894dbfd92db640a0dad2b))
+* **ci:** review again when a description or a label changes ([#3518](https://github.com/jpe-nix/nix-ai/issues/3518)) ([c7c1e93](https://github.com/jpe-nix/nix-ai/commit/c7c1e93bf4ec99786848b3a046823b430381c051))
+* **ci:** skip the Pillow ImageMath advisory that has no fixed release ([#3528](https://github.com/jpe-nix/nix-ai/issues/3528)) ([f27d109](https://github.com/jpe-nix/nix-ai/commit/f27d10941b6c4cb080999af483fdce20a6ae0d68))
+* **claude:** mark read-only skill copies in the installed cache ([#3525](https://github.com/jpe-nix/nix-ai/issues/3525)) ([b1addd9](https://github.com/jpe-nix/nix-ai/commit/b1addd96f161eb98cfbc6ae9c04ef94f784d7b5a))
+* **deps:** update llm-agents for antigravity-cli 1.6.2 ([#3524](https://github.com/jpe-nix/nix-ai/issues/3524)) ([56eb8df](https://github.com/jpe-nix/nix-ai/commit/56eb8df1b8fa56abd9bd28471cb84a8db30c7eb0))
+* **mlx:** keep the prompt cache of the workstation model server ([#3502](https://github.com/jpe-nix/nix-ai/issues/3502)) ([4015928](https://github.com/jpe-nix/nix-ai/commit/4015928cbadeda83df25b6b122d62403cbd41d06))
+* **mlx:** remove GLM-4.7-REAP-50 from the model catalog ([#3513](https://github.com/jpe-nix/nix-ai/issues/3513)) ([6fea68e](https://github.com/jpe-nix/nix-ai/commit/6fea68e47b28761c43e3de00737db73133b923cb))
+* **plugins:** update agentops to 3.13.1 ([#3499](https://github.com/jpe-nix/nix-ai/issues/3499)) ([19c258b](https://github.com/jpe-nix/nix-ai/commit/19c258bc302a3d4d36c99428b5f1b751f59fc205))
+* **skills:** list ask-clerk for model invocation ([#3530](https://github.com/jpe-nix/nix-ai/issues/3530)) ([97a0a20](https://github.com/jpe-nix/nix-ai/commit/97a0a20935c7c28f19b38a6b67be6a26f30eb9bf))
+* use gemini-helium-high for Antigravity ([9e0376e](https://github.com/jpe-nix/nix-ai/commit/9e0376ee2f0feaf3ba3ea8e8225dad689ca00cdb))
+
+
+### Performance
+
+* **agent-hooks:** start the worktree guard's policy only for commands it judges ([#3503](https://github.com/jpe-nix/nix-ai/issues/3503)) ([b484a58](https://github.com/jpe-nix/nix-ai/commit/b484a584458a0ee0aa87620c568b005a2784bb50))
+* **claude:** deny the Firecrawl tools that nobody calls ([#3505](https://github.com/jpe-nix/nix-ai/issues/3505)) ([3a678ab](https://github.com/jpe-nix/nix-ai/commit/3a678abea18113aca03d6cbb64fede860635e91e))
+* **claude:** replace the agentops shell hook with native deny rules ([#3504](https://github.com/jpe-nix/nix-ai/issues/3504)) ([0605fbb](https://github.com/jpe-nix/nix-ai/commit/0605fbbb19f61fd164b0c3e5f72775967f21cc6b))
+
 ## [8.86.2](https://github.com/jpe-nix/nix-ai/compare/v8.86.1...v8.86.2) (2026-12-22)
 
 

@@ -103,17 +103,15 @@ in
         expected = true;
       }
       {
-        # Rendered from programs.claude.apiKeyHelper, so it is present only
-        # while the module is still configuring Claude Code.
         name = "claude config is still rendered";
-        actual = builtins.elem ".local/bin/claude-api-key-helper" (
-          builtins.attrNames hmConfig.config.home.file
-        );
+        actual = builtins.elem ".claude/CLAUDE.md" (builtins.attrNames hmConfig.config.home.file);
         expected = true;
       }
       {
         name = "claude rule delivery still happens";
-        actual = builtins.elem ".claude/rules/soul.md" (builtins.attrNames hmConfig.config.home.file);
+        actual = builtins.elem ".claude/rules/shell-conventions.md" (
+          builtins.attrNames hmConfig.config.home.file
+        );
         expected = true;
       }
       {

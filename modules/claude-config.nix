@@ -63,7 +63,12 @@ let
       ;
     inherit (claudeMcp) specialistMcpServers;
   };
-  aiRules = discoverMarkdownFiles "${instructions.src}/agentsmd/rules";
+  # The core files are part of ~/.claude/CLAUDE.md. agent-notifications is
+  # read by path before the first post.
+  aiRules = lib.subtractLists (
+    [ "agent-notifications" ]
+    ++ map (file: lib.removeSuffix ".md" (baseNameOf file)) (import ../lib/core-instruction-files.nix)
+  ) (discoverMarkdownFiles "${instructions.src}/agentsmd/rules");
   skillOverridesFile = "${instructions.src}/agentsmd/settings/skill-overrides.json";
 
   # Plugin tier files (per-user enablement) stay in nix-ai. The catalog of
@@ -115,14 +120,6 @@ in
       # Used only when programs.claude.install = "nix" (the Linux default);
       # nix-claude-code picks the install method and binaryPath.
       package = lib.mkDefault llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code;
-
-      # API Key Helper for headless authentication (cron jobs, CI/CD)
-      # Uses Bitwarden Secrets Manager to securely fetch OAuth token
-      # Configuration: ~/.config/bws/.env (see bws-env.example)
-      apiKeyHelper = {
-        enable = true;
-        # scriptPath default: .local/bin/claude-api-key-helper
-      };
 
       # Model: opusplan — Opus for planning, Sonnet for execution (1M context).
       model = "opusplan";
@@ -200,12 +197,11 @@ in
 
       # home-manager is the single canonical delivery pipe for agent instructions.
       # Non-recursive discovery delivers only top-level `agentsmd/rules/*.md` flat to
-      # `~/.claude/rules/`: the always-on `soul.md` core plus path-scoped tier rules
-      # whose `paths:` frontmatter Claude Code's native loader honors. The opt-in
+      # `~/.claude/rules/`: the path-scoped tier rules, whose `paths:` frontmatter
+      # Claude Code's native loader honors. The opt-in
       # `agentsmd/rules/on-demand/` tier lives in a subdir that discovery skips on
       # purpose — it is read by path, never delivered.
-      rules.fromFlakeInputs =
-        mkSourceEntries "${instructions.pkg}/agentsmd/rules" aiRules ++ promptCatalog.rules;
+      rules.fromFlakeInputs = mkSourceEntries "${instructions.pkg}/agentsmd/rules" aiRules;
 
       settings = {
         # advisorModel left unset (null = advisor tool off; it forwards the

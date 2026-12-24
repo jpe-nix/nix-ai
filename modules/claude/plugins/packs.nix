@@ -27,6 +27,7 @@
   # Architecture diagrams grounded in the repo's manifests and IaC.
   diagrams = {
     "engineer-design-diagram@claude-code-plugins-plus" = true;
+    "next-ai-drawio@claude-community" = true;
   };
 
   # Building MCP servers / Agent SDK apps.

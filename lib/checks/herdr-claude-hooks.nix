@@ -68,6 +68,7 @@ in
         ($commands | map(select(contains("session-start.sh"))) | length) == 1 and
         ($commands | map(select(. == "fixture-caller-one")) | length) == 1 and
         ($commands | map(select(. == "fixture-caller-two")) | length) == 1 and
+        ($commands | map(select(contains("TOO MANY CLAUDE SESSIONS"))) | length) == 1 and
         any(.hooks.SessionStart[]?.hooks[]?; (.command // "" | contains("session-start.sh")) and .async == true and .timeout == 300)
       ' "$settings_json" >/dev/null
       legacy_json=$(grep -o '/nix/store/[a-z0-9]*-claude-settings\.json' ${legacyActivation} | head -1)
