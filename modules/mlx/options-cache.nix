@@ -10,7 +10,7 @@
 # https://docs.jacobpevans.com/local-llm/memory-ceilings
 #
 # Cache-size rationale (cacheMemoryMb default = 8192):
-#   The KV cache working set is bounded by maxNumSeqs * maxTokens * 2 (K and V)
+#   The KV cache working set is bounded by active sequences * maxTokens * 2 (K and V)
 #   times the per-layer state. For the Qwen3.x MoE models in this registry, 4
 #   active sequences at 8192 tokens fit comfortably in 6-8 GB. The default of
 #   8192 MB covers that plus prefix-cache headroom. Larger reservations just
@@ -26,7 +26,7 @@
 {
   options.programs.mlx = {
     # cacheMemoryMb — prompt-cache budget (mlx_lm --prompt-cache-bytes).
-    # Default: 8192 (8 GB). Right-sized for maxNumSeqs=4 at maxTokens=8192 with
+    # Default: 8192 (8 GB). Right-sized for 4 active sequences at maxTokens=8192 with
     # prefix-cache headroom; see the file-header rationale for
     # why the previous 32768 (32 GB) default was lowered.
     # Set to null to restore server auto-detect (~20% RAM = ~25.6 GB on 128 GB).
@@ -34,7 +34,7 @@
     cacheMemoryMb = lib.mkOption {
       type = lib.types.nullOr lib.types.ints.positive;
       default = 8192;
-      description = "KV cache reservation in MB (mlx_lm --prompt-cache-bytes, capped at 16 GiB). Null = 8192. Default 8 GB right-sized for maxNumSeqs=4 and maxTokens=8192; raise per-host if a workload needs more.";
+      description = "KV cache reservation in MB (mlx_lm --prompt-cache-bytes, capped at 16 GiB). Null = 8192. Default 8 GB right-sized for 4 active sequences at maxTokens=8192; raise per-host if a workload needs more.";
     };
 
     # bufferCacheLimitGb — per-worker cap on MLX's RETAINED free-buffer cache
