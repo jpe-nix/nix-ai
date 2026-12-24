@@ -113,18 +113,8 @@ in
   };
 
   # Tool-specific identifiers (non-shell, built-in tools)
-  # NOTE: These are BUILT-IN tools (like ReadFileTool), not shell commands.
-  # The attribute names here (builtin) refer to the tool's built-in capabilities,
-  # not to be confused with the JSON key "tools.core" which restricts tool usage.
+  # NOTE: These are BUILT-IN tools (like Read), not shell commands.
   toolSpecific = {
-    # Gemini built-in tools (non-shell) - maps to tools.allowed, NOT tools.core
-    gemini.builtin = [
-      "ReadFileTool"
-      "GlobTool"
-      "GrepTool"
-      "WebFetchTool"
-    ];
-
     # Claude built-in tools (non-shell)
     # NOTE: Deny rules (denyRead) take precedence over allow rules (builtin)
     # as enforced by Claude Code at runtime when it evaluates these patterns,
