@@ -50,6 +50,9 @@ leftovers() {
   echo "$reason"
 }
 
+# --force overrides every refusal but a living cluster process: a second large model beside it can freeze a Mac.
+forced() { [ "$1" = --force ] && [[ $2 != *"cluster process"* ]]; }
+
 # Asks both Macs, logs every reason, and fails on a refusal unless --force is given.
 both() {
   local reasons
@@ -60,7 +63,7 @@ both() {
   fi
   while read -r reason; do [ -z "$reason" ] || log "$reason"; done <<<"$reasons"
   if grep -q ': refuse: ' <<<"$reasons"; then
-    [ "${2:-}" = --force ] || return 1
+    forced "${2:-}" "$reasons" || return 1
     log "going on because of --force"
   fi
 }
@@ -109,7 +112,8 @@ start() {
   profile cluster
   both leftovers "$@"
   curl -fsS --retry 200 --retry-delay 3 --retry-connrefused -o /dev/null "$api/health"
-  model=$(deployments .model | head -1)
+  # The plan's .model is a file path, which the server does not take as a model name.
+  model=$(deployments .deployment_id | head -1)
   log "loading ${model:?oMLX has no saved cluster plan}"
   ask "$model"
   log "on: the model answered with the right tool call"
@@ -130,16 +134,18 @@ on)
 off)
   failed=0
   if [ -n "$PEER" ]; then
-    for id in $(deployments '.deployment_id // .id'); do
+    for id in $(deployments .deployment_id); do
       curl -fsS -m 120 -o /dev/null -X POST "$api/admin/api/cluster/deployments/$id/unload" ||
         log "the model is busy; stopping the server ends it"
     done
     launchctl bootout --wait "$rank" 2>/dev/null || true
   fi
+  # TERM lets a rank give its RDMA domain back.
+  if [ "${2:-}" = --force ]; then pkill -TERM -f 'omlx\.cluster\.' || true; fi
   # This Mac goes first, so trouble on the other one never holds it up.
   reason=$("$0" leftovers || echo "refuse: no answer")
   [ -z "$reason" ] || log "$reason"
-  if [ -z "$reason" ] || [ "${2:-}" = --force ]; then
+  if [ -z "$reason" ] || forced "${2:-}" "$reason"; then
     "$0" profile normal || failed=1
   else
     failed=1

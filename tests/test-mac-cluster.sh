@@ -33,13 +33,16 @@ stub df 'printf "Filesystem 1024-blocks Used Available\n/dev/disk 100 1 %s\n" "$
 stub vm_stat 'printf "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages wired down: %s.\n" "${WIRED:-100000}"'
 stub sw_vers 'echo "${BUILD:-A}"'
 stub pgrep '[ -n "${RANK:-}" ] || [ -e "$LATE" ]'
+stub pkill 'echo "pkill $1" >>"$CALLS"'
 stub sleep 'rm -f "$LATE"'
 stub osascript 'cat >/dev/null; echo'
 stub sudo 'echo "sudo ${*: -1}" >>"$CALLS"; [ -z "${NO_SUDO:-}" ]'
 stub launchctl 'echo "launchctl $1" >>"$CALLS"'
 stub memory_pressure 'echo free'
 stub curl 'case "$*" in
-*/chat/completions*) cat >/dev/null; echo "{\"choices\":[{\"message\":{\"tool_calls\":[{\"function\":{\"name\":\"multiply\",\"arguments\":\"{\\\"a\\\":${ANSWER:-17},\\\"b\\\":23}\"}}]}}]}" ;;
+*/chat/completions*) # The server knows a saved plan by its id, not by the path of its model.
+  [ "$(jq -r .model)" = d ] || exit 22
+  echo "{\"choices\":[{\"message\":{\"tool_calls\":[{\"function\":{\"name\":\"multiply\",\"arguments\":\"{\\\"a\\\":${ANSWER:-17},\\\"b\\\":23}\"}}]}}]}" ;;
 */unload*) echo unload >>"$CALLS" ;;
 */deployments*) echo "{\"deployments\":[{\"model\":\"m\",\"deployment_id\":\"d\"}]}" ;;
 */runtime*) echo "{\"model\":{\"aggregate_decode_tps\":7.5}}" ;;
@@ -88,7 +91,9 @@ expect "off on the worker changes only the worker" 0 "servers answer" "$normal" 
 expect "off goes back here without the other Mac" 1 "other Mac is not back" "$stop$normal" PEER_DOWN=1 mac-cluster off
 expect "off goes back here while memory stays wired there" 1 "GB stay wired" "$stop$normal" PEER_WIRED=900000 mac-cluster off
 expect "off refuses while a rank runs" 1 "a cluster process still runs" "$stop" RANK=1 mac-cluster off
-expect "off --force goes back anyway" 0 "a cluster process still runs" "$back" RANK=1 mac-cluster off --force
+end='pkill -TERM,'
+expect "off --force ends a rank but never goes on beside it" 1 "a cluster process still runs" "$stop$end$end" RANK=1 mac-cluster off --force
+expect "off --force goes on with stuck memory" 0 "GB stay wired" "$stop$end$normal$end$normal" WIRED=900000 mac-cluster off --force
 touch "$LATE"
 expect "off waits for a rank that ends late" 0 "servers answer" "$back" mac-cluster off
 expect "off stops at a refused memory limit" 1 "" "$stop${normal%%,*},${normal%%,*}," NO_SUDO=1 mac-cluster off
@@ -96,5 +101,6 @@ expect "status" 0 "tokens per second: 7.5" '' mac-cluster status
 expect "unknown word" 64 "usage" '' mac-cluster maybe
 expect "a wrong answer goes back" 1 "going back" "$going$back" ANSWER=18 mac-cluster on
 refuse "earlier failed start" "a start failed since the last restart"
+expect "on --force never goes on beside a rank" 1 "going back" "$going$stop" RANK=1 mac-cluster on --force
 
 exit "$fails"

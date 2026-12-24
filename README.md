@@ -194,8 +194,8 @@ docs/               # Architecture notes (docs/architecture) and ADRs (docs/adr)
 Agents defined here declare their program and arguments as usual. The consuming host
 configuration renders every agent behind a distinctly named executable and checks the
 rendered plists, so Background Items never lists a shell or interpreter. The launched
-program, its arguments and its final process image are unchanged; MLX agents keep Apple's
-bash through `programs.mlx.appleInterpreter`.
+program, its arguments and its final process image are unchanged; MLX agents that run a
+shell script keep Apple's bash through `programs.mlx.appleInterpreter`.
 
 ## License
 
