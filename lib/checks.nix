@@ -332,6 +332,7 @@ in
     ;
 })
 // (import ./checks/mlx-cluster-quiesce.nix { inherit pkgs src; })
+// (import ./checks/mlx-uv-cache-prune.nix { inherit pkgs src; })
 // (import ./checks/litellm-local.nix {
   inherit
     pkgs
