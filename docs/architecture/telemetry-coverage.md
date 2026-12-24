@@ -54,7 +54,7 @@ protobuf; the encoding is load-bearing, not cosmetic.
 
 | Tool | State |
 |---|---|
-| MLX model server | `programs.mlx.telemetry` sets the standard `OTEL_*` variables on the llama-swap LaunchAgent, inherited by the `mlx_lm.server` children. **No component in that chain is OpenTelemetry-instrumented**, so setting an endpoint produces no telemetry — verified by scanning the installed `mlx_lm` package and the `llama-swap` binary for any OpenTelemetry reference (none in either). The option is retained because the env is the right shape the moment either gains instrumentation, but do not read its presence as evidence that MLX is observable. |
+| MLX model server | `programs.mlx.telemetry` sets the standard `OTEL_*` variables on the LaunchAgent of each resident model server. **The server is not OpenTelemetry-instrumented**, so setting an endpoint produces no telemetry — verified by scanning the installed `mlx_lm` package for any OpenTelemetry reference (none). The option is retained because the env is the right shape the moment the server gains instrumentation, but do not read its presence as evidence that MLX is observable. |
 
 ## Supported upstream, but not reachable here
 

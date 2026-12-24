@@ -29,9 +29,7 @@ in
 
         Default 8180 avoids conflicts with:
         - 4100: local LiteLLM proxy
-        - 11434: llama-swap proxy (MLX stack)
-        - 11435: reserved macOS app port
-        - 11436+: llama-swap model workers
+        - 114xx: MLX model servers and a reserved macOS app port
         - 27124: Obsidian Local REST API
       '';
     };

@@ -4,7 +4,7 @@
 # IDs. Role names are stable and consumer-facing; physical model IDs change
 # whenever we re-benchmark or upstream ships a better quant.
 #
-# All consumers (llama-swap, fabric, zsh aliases) reference roles, not physical
+# All consumers (model servers, fabric, zsh aliases) reference roles, not physical
 # names. Swapping a role's model is then one Nix attr edit + a darwin-rebuild
 # switch — no consumer-side change is required.
 #
@@ -130,8 +130,7 @@ in
         // config.services.aiStack.roleOverrides
       '';
       description = ''
-        Role-name → physical model ID map. Each role becomes a first-class
-        llama-swap entry whose cmd runs the MLX model server for <physical>.
+        Role-name → physical model ID map.
 
         Default: every role resolves to `services.aiStack.defaultLocalModelId`
         (read via `lib/ai-stack-models.nix`), then

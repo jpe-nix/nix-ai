@@ -1,8 +1,8 @@
 # AI Stack — LLM Endpoint Selection
 #
 # Chooses which OpenAI-compatible endpoint the CLI consumers
-# (qwen-code, fabric) target: the on-host llama-swap proxy (local-first
-# default) or the cluster-hosted LiteLLM router. Split out of ./default.nix
+# (qwen-code, fabric) target: the local endpoint (default) or the
+# cluster-hosted LiteLLM router. Split out of ./default.nix
 # to keep each file under the repo file-size cap.
 #
 # The router carries the internal serving FQDN, so it is NEVER committed here
@@ -31,7 +31,7 @@ in
         Which well-known endpoint the OpenAI-compatible CLI consumers
         (qwen-code, fabric) target. `mlx_local` (default) uses the local
         OpenAI-compatible endpoint: the inner LiteLLM proxy when enabled, or
-        the on-host llama-swap listener otherwise. `router` points them at
+        `programs.mlx.host` and `programs.mlx.port` otherwise. `router` points them at
         the cluster-hosted LiteLLM proxy given by `llmRouterEndpoint`; that
         path requires a bearer from `llmEndpointTokenFile` or
         `llmEndpointBearerFromEnv`. The resolved URL is surfaced read-only as
@@ -75,8 +75,8 @@ in
       '';
       description = ''
         Read-only OpenAI-compatible `/v1` URL for local clients. It follows
-        the inner loopback LiteLLM proxy when enabled, otherwise the local
-        llama-swap endpoint. Clients use this instead of rebuilding a URL
+        the inner loopback LiteLLM proxy when enabled, otherwise
+        `programs.mlx.host` and `programs.mlx.port`. Clients use this instead of rebuilding a URL
         from listener ports; the separate Caddy gate is for external callers.
       '';
     };

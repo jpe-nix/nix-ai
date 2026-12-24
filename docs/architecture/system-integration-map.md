@@ -47,28 +47,17 @@ Anthropic with the session's own forwarded credentials (so the main model still
 bills the subscription and is never rerouted), while every other name resolves
 through the shared router.
 
-The `medium` capability names one stable group that heads a cost-ordered chain
-assembled by
-[`fallback-tier.nix`](../../modules/litellm-local/fallback-tier.nix) from
-generated data in `tier-candidates.json`. A chain rather than one model, so a
-single retired upstream model cannot take every subagent down with it; a stable
-head name, so re-ranking the chain never edits a consumer.
+The `medium` capability names one stable group that heads the chain assembled by
+[`fallback-tier.nix`](../../modules/litellm-local/fallback-tier.nix). The host
+declares the order: named groups on the shared router and models that this host
+serves itself, with the shared router as the last rung. The head name is stable,
+so a change of the chain never edits a consumer. The shared router owns the
+choice of cloud models; the chain names none.
 
-**The chain is generated, not hand-written.** `litellm-tier-refresh` re-ranks it
-against two live sources and keeps only their intersection: the public model
-catalog supplies cost, context window, output modality and tool-calling support,
-while the shared router supplies the set of models this host can actually reach.
-Ranking the catalog alone proposes models the router refuses outright — measured,
-not assumed. Selection also requires text output and tool-call support, since a
-subagent that cannot call tools fails as a wrong answer rather than an error.
+Each local rung declares its context window. A request that does not fit goes to
+the last rung instead of being cut.
 
-The hand-owned half is the `policy` block in that JSON, which the generator
-preserves verbatim: the required context window, how many members, an ordered
-`pin` list that overrides ranking, a `deny` list, and `paidTail` — the number of
-trailing slots reserved for billing models, because zero-cost models share one
-upstream quota pool and an all-free chain dies in a single instant.
-
-Run `litellm-fallback-probe` after any refresh. Catalog metadata is a claim, not
+Run `litellm-fallback-probe` after a change of the chain. Catalog metadata is a claim, not
 behaviour: a model can stop serving with no config change on either side, and
 only a real completion detects it.
 

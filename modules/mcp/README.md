@@ -220,7 +220,7 @@ Two CLI tools work together for local MLX model workflows:
 | Tool | Purpose |
 |------|---------|
 | `hf` | Download and manage models from HuggingFace Hub |
-| `mlx_lm.server` | Serve MLX models as an OpenAI-compatible API (programs.mlx, behind llama-swap on :11434) |
+| `mlx_lm.server` | Serve MLX models as an OpenAI-compatible API (programs.mlx, one LaunchAgent per resident model) |
 
 **Typical workflow:**
 
@@ -229,7 +229,7 @@ Two CLI tools work together for local MLX model workflows:
 # 2. Download it (uses the default model from modules/mlx/options.nix)
 hf download "$MLX_DEFAULT_MODEL"
 
-# 3. Query it through the local llama-swap proxy
+# 3. Query it through the local endpoint
 curl "${MLX_API_URL}/models"
 ```
 
