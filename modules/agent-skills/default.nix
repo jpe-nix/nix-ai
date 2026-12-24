@@ -155,7 +155,7 @@ in
       #   docs      — documentation sites, long-form writing
       #   diagrams  — architecture, network and topology diagrams
       #   web       — HTML/CSS/client JS for sites and deliverables (opt-in)
-      #   cribl     — app-creation and CLI workflows for Cribl repositories (opt-in)
+      #   cribl     — app-creation workflows for Cribl repositories (opt-in)
       #   research  — code and paper search, reading, summarising
       #   workspace — office formats, design, art, personal organisation
       categories = lib.mkDefault (import ./categories.nix);

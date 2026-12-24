@@ -282,22 +282,13 @@ rec {
   # name) — B6 "topic-scoped skill groups": infra-standards, infra-orchestration,
   # homelab-ops and openbao, opt-in per repo instead of always installed.
   iac = homelab;
-  # Cribl app-creation and CLI skills load when repo-link matches the origin remote.
+  # Cribl app-creation skills load when repo-link matches the origin remote.
   cribl = [
     "app-questions"
     "app-brief"
     "app-implement"
     "app-validate"
     "review-pr"
-    "cribl-admin"
-    "cribl-cli"
-    "cribl-deploy"
-    "cribl-destinations"
-    "cribl-monitoring"
-    "cribl-pipeline-setup"
-    "cribl-search"
-    "cribl-shared"
-    "cribl-sources"
   ];
   # Topic-vocabulary group for monitoring and observability. Opt-in per repo
   # instead of bundled into every session.

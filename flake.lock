@@ -457,38 +457,6 @@
         "type": "github"
       }
     },
-    "cribl-cli-skills": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796786747,
-        "narHash": "sha256-jD6AVwtCLoBVkfXY3ygXdUiViI2JBLX3B+ADHCj9taU=",
-        "owner": "VisiCore",
-        "repo": "vct-cribl-cli",
-        "rev": "b42c6aa2af3a130f0b7107ae914eb433988d17ca",
-        "type": "github"
-      },
-      "original": {
-        "owner": "VisiCore",
-        "repo": "vct-cribl-cli",
-        "type": "github"
-      }
-    },
-    "cribl-cli-ts-skills": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1775195708,
-        "narHash": "sha256-/n+2w2Uq0GgO92YBi8RNbAzIlnMUPpSfjlqZzcNj2uA=",
-        "owner": "VisiCore",
-        "repo": "vct-cribl-cli-ts",
-        "rev": "a2dfd422c63673ccae42b2f14c67195d1acbbcc2",
-        "type": "github"
-      },
-      "original": {
-        "owner": "VisiCore",
-        "repo": "vct-cribl-cli-ts",
-        "type": "github"
-      }
-    },
     "dashmotion": {
       "flake": false,
       "locked": {
@@ -2150,8 +2118,6 @@
         "claude-code-plugins": "claude-code-plugins_2",
         "context-engineering-kit": "context-engineering-kit",
         "cribl-app-plugins": "cribl-app-plugins",
-        "cribl-cli-skills": "cribl-cli-skills",
-        "cribl-cli-ts-skills": "cribl-cli-ts-skills",
         "dashmotion": "dashmotion",
         "daymade-claude-code-skills": "daymade-claude-code-skills",
         "drawio-skill": "drawio-skill",
