@@ -65,6 +65,6 @@ jobs:
           commit_message: "fix(deps): update package and lock hashes after a version bump"
           repo: ${{ github.repository }}
           branch: ${{ github.ref_name }}
-          file_pattern: modules/zcode/package.nix
+          file_pattern: modules/mcp/packages.nix modules/zcode/package.nix
         env:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
