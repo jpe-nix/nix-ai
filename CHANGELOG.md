@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.89.1](https://github.com/jpe-nix/nix-ai/compare/v8.89.0...v8.89.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **renovate:** track oMLX and langgraph-cli updates ([#3545](https://github.com/jpe-nix/nix-ai/issues/3545)) ([2afb0ef](https://github.com/jpe-nix/nix-ai/commit/2afb0efcda82119d911af9b173b41e5ff3737baf))
+
 ## [8.89.0](https://github.com/jpe-nix/nix-ai/compare/v8.88.0...v8.89.0) (2026-12-24)
 
 
