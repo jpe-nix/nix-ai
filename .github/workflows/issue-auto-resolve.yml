@@ -24,10 +24,10 @@ concurrency:
 
 jobs:
   triage:
-    # The reusable triage workflow reads issue state and publishes via an App token.
+    # The reusable triage workflow reads issue state and publishes its result.
     permissions:
       contents: read
-      issues: read
+      issues: write
     if: >-
       github.event_name == 'issues' &&
       (github.event.action == 'opened' || github.event.action == 'reopened')
