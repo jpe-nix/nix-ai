@@ -34,5 +34,4 @@ rules:
   # TODO: Audit and enumerate explicit secrets instead of inheriting all
   secrets-inherit:
     ignore:
-      - ai-all.yml
       - ai-merge-gate.yml
