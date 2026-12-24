@@ -75,7 +75,6 @@ telemetry configured" would otherwise read as an unclosed gap:
 | Tool | Upstream OTLP support | Config surface, if it is ever installed |
 |---|---|---|
 | GitHub Copilot CLI | yes, HTTP only — a gRPC config is silently downgraded | `COPILOT_OTEL_ENABLED` + `OTEL_EXPORTER_OTLP_ENDPOINT` ([docs](https://docs.github.com/en/copilot/how-tos/copilot-sdk/observability/opentelemetry)) |
-| cecli | none found | [docs](https://cecli.dev/docs/) — not exhaustive, treat as "none found" |
 
 ## Installed, org-level telemetry only
 
@@ -95,7 +94,6 @@ telemetry configured" would otherwise read as an unclosed gap:
 |---|---|---|
 | Antigravity CLI (`agy`) | Distinct from Gemini CLI despite the shared settings-directory lineage. Standard `OTEL_EXPORTER_OTLP_*` env vars produce no output — reproduced by a user in an open feature request. Only a non-OTLP product-analytics toggle exists | [antigravity-cli#366](https://github.com/google-antigravity/antigravity-cli/issues/366) |
 | fabric | No telemetry, OTLP, or tracing surface. `--debug` is local verbosity and `--show-metadata` writes token counts to stderr; neither is exported | [fabric README](https://github.com/danielmiessler/fabric) |
-| cecli | No telemetry surface found across the documented configuration sections. Not exhaustive — the per-format config subpages were not individually checked, so treat this as "none found", not "proven absent" | [cecli docs](https://cecli.dev/docs/) |
 
 ## Why the unwired tools are not wired yet
 

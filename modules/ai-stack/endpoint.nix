@@ -1,7 +1,7 @@
 # AI Stack — LLM Endpoint Selection
 #
-# Chooses which OpenAI-compatible endpoint the CLI consumers (cecli,
-# qwen-code, fabric) target: the on-host llama-swap proxy (local-first
+# Chooses which OpenAI-compatible endpoint the CLI consumers
+# (qwen-code, fabric) target: the on-host llama-swap proxy (local-first
 # default) or the cluster-hosted LiteLLM router. Split out of ./default.nix
 # to keep each file under the repo file-size cap.
 #
@@ -28,8 +28,8 @@ in
       ];
       default = "mlx_local";
       description = ''
-        Which well-known endpoint the OpenAI-compatible CLI consumers (cecli,
-        qwen-code, fabric) target. `mlx_local` (default) uses the local
+        Which well-known endpoint the OpenAI-compatible CLI consumers
+        (qwen-code, fabric) target. `mlx_local` (default) uses the local
         OpenAI-compatible endpoint: the inner LiteLLM proxy when enabled, or
         the on-host llama-swap listener otherwise. `router` points them at
         the cluster-hosted LiteLLM proxy given by `llmRouterEndpoint`; that
@@ -173,7 +173,7 @@ in
 
     # Exec-time bearer: when a non-loopback endpoint is selected, export
     # OPENAI_API_KEY from the token file at shell init so the CLI consumers
-    # (cecli, qwen-code, fabric) authenticate to the router. Only the path is
+    # (qwen-code, fabric) authenticate to the router. Only the path is
     # in the Nix store; the secret is read at runtime (HF_TOKEN pattern). The
     # loopback default sets nothing — its hop is unauthenticated.
     #
@@ -209,13 +209,7 @@ in
                     command ${name} "$@"
                 }
               '')
-              (
-                [
-                  "cecli"
-                  "fabric"
-                ]
-                ++ lib.optional (!(config.programs.qwen-code.localOnly.enable or false)) "qwen-code"
-              )
+              ([ "fabric" ] ++ lib.optional (!(config.programs.qwen-code.localOnly.enable or false)) "qwen-code")
           )
         );
   };

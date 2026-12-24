@@ -68,7 +68,7 @@ in
     ai = {
       untrustedClis.enable = lib.mkEnableOption ''
         the untrusted agent CLIs and their config: claude-zai, opencode,
-        copilot, gh-copilot, qwen-code, cecli and claude-flow.
+        copilot, gh-copilot, qwen-code and claude-flow.
         Claude Code, Codex and agy are always installed. With this gate off,
         the listed tools are absent from PATH by default; Qwen Code and OpenCode
         can also opt in through localOnly. Package definitions remain available
@@ -87,6 +87,14 @@ in
       };
     };
 
+    # shortcut: accepted and ignored; delete when no consumer sets it.
+    cecli.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      visible = false;
+      description = "No effect. nix-ai does not package cecli.";
+    };
+
     ai-homebrew.trustedTaps = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = homebrewCfg.taps;
@@ -103,7 +111,6 @@ in
     ./agent-instructions.nix
     ./agent-hooks
     ./agent-skills
-    ./cecli
     # User-facing claude values (model, marketplaces, hooks, settings.*).
     # The option schema + settings.json renderer comes from
     # `nix-claude-code.homeModules.claude`, imported by
@@ -221,9 +228,6 @@ in
 
     # Programs configuration
     programs = {
-      # cecli — actively maintained Aider fork (settings handled by modules/cecli/)
-      cecli.enable = lib.mkDefault untrusted;
-
       # Qwen Code — Alibaba's CLI agent (settings handled by modules/qwen-code/)
       qwen-code.enable = lib.mkDefault (untrusted || config.programs.qwen-code.localOnly.enable);
 

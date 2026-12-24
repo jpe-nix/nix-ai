@@ -12,7 +12,6 @@ let
   inherit (pkgs) lib;
   consumerFiles = [
     "modules/antigravity-cli-config.nix"
-    "modules/cecli/settings.nix"
     "modules/claude/settings-env.nix"
     "modules/codex/settings.nix"
     "modules/fabric/packages.nix"

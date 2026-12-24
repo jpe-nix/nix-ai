@@ -97,7 +97,7 @@ this one.
 
 ### What belongs here (nix-ai)
 
-- AI CLI tools (Claude Code, Antigravity, Codex, Copilot, qwen-code, cecli)
+- AI CLI tools (Claude Code, Antigravity, Codex, Copilot, qwen-code)
 - MCP servers and wrappers (github-mcp-server, terraform-mcp-server, etc.)
 - AI tool configuration files (`.claude/`, `.gemini/`, `.copilot/`)
 - MLX inference server (always-loaded mlx_lm.server LaunchAgents + wrappers)

@@ -17,7 +17,6 @@ forAllSystems (
     zcodePkg = pkgs.callPackage ../modules/zcode/package.nix {
       version = (import ../lib/versions.nix).zcode;
     };
-    cecliPkg = pkgs.callPackage ../modules/cecli/package.nix { };
   in
   {
     fabric-ai = pkgs.callPackage ../modules/fabric/package.nix { inherit fabric-src; };
@@ -29,11 +28,9 @@ forAllSystems (
     herdr-hail = pkgs.callPackage ../modules/herdr-hail/package.nix {
       src = herdr-hail-src;
     };
-    cecli = cecliPkg;
     acpx = acpxPkg;
     zcode = zcodePkg;
     zcode-web = pkgs.callPackage ../modules/zcode/web.nix { zcode = zcodePkg; };
-    inherit (cecliPkg.passthru) mcp;
     # Exposed so the hash-update workflow can address each wheel by name.
     inherit (import ../modules/mcp/packages.nix { inherit pkgs; })
       fabric-mcp

@@ -54,11 +54,6 @@ let
       };
       cfg = fixtures.hmConfigRouter.config.programs;
       claudeRouterNames = (pkgs.callPackage ../modules/claude-router-pkgs.nix { }).routerNames;
-      cecliNames = map (name: nixpkgs.lib.removePrefix "openai/" name) [
-        cfg.cecli.model
-        cfg.cecli.weakModel
-        cfg.cecli.editorModel
-      ];
       names =
         cfg.litellmLocal.aliases
         ++ cfg.opencode.litellmRoles
@@ -66,7 +61,6 @@ let
         ++ cfg.codex.litellmProfileNames
         ++ claudeRouterNames
         ++ [ cfg.qwen-code.model ]
-        ++ cecliNames
         ++ [
           cfg.fabric.defaultModel
           (import ../vars/ai-stack.nix).router.model

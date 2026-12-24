@@ -96,14 +96,12 @@ approvals — silently sees nothing to report.
 `lib/checks/herdr.nix` fails when an enabled CLI is neither detected upstream,
 nor given a manifest here, nor named in `knownUnsupportedAgents`.
 
-Only `cecli` is in that list. herdr ships no manifest for it, and the rule
-schema is herdr's, so the entry is **declared rather than guessed at**. Author
-a real one against `herdr agent explain <target> --json` on a live pane, then
-reload with `herdr server reload-agent-manifests`.
+The list is empty. Author a real manifest against
+`herdr agent explain <target> --json` on a live pane, then reload with
+`herdr server reload-agent-manifests`.
 
-`qwen-code` was listed too, and that was wrong. herdr detects it out of the box
-via its `qwen` manifest — a live pane reports `manifest qwen.toml`
-`2026.08.14.1`, matched rule `composer_idle`, no fallback and no warning. Names
+herdr detects `qwen-code` out of the box via its `qwen` manifest — a live pane
+reports `manifest qwen.toml` `2026.08.14.1`, matched rule `composer_idle`, no fallback and no warning. Names
 skew between the two systems: herdr calls it `qwen`, this flake calls the option
 `qwen-code`, the same skew `antigravity-cli` (herdr: `agy`) already carries.
 

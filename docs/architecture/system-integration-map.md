@@ -76,7 +76,7 @@ only a real completion detects it.
 
 Qwen Code uses the selected catalog key's static MLX resident server when the
 host has a resident Qwen catalog entry. Without one, it keeps the endpoint and
-capability or role names selected by `services.aiStack`. cecli and Fabric call
+capability or role names selected by `services.aiStack`. Fabric calls
 llama-swap directly at `:11434` by default — no gateway hop. Setting
 `services.aiStack.llmEndpoint = "router"` repoints the router-capable
 OpenAI-compatible consumers at the cluster-hosted LiteLLM router (bearer-gated via
