@@ -9,7 +9,12 @@ marking_scripts="$4"
 bash "$marking_scripts/mark-manual-invoke.sh" "$upstream" marked
 bash "$marking_scripts/mark-installed-cache.sh" marked
 for path in $SKILL_PATHS; do
-  cmp "$upstream/$path/SKILL.md" "marked/$path/SKILL.md"
+  # Marking adds one line, and only to skills off the list.
+  case " $KEEP_LISTED $MANUAL_NAMES " in
+    *" ${path##*/} "*) cmp "$upstream/$path/SKILL.md" "marked/$path/SKILL.md" ;;
+    *) sed '1a\
+disable-model-invocation: true' "$upstream/$path/SKILL.md" | cmp - "marked/$path/SKILL.md" ;;
+  esac
   cmp "$upstream/$path/agents/openai.yaml" "marked/$path/agents/openai.yaml"
 done
 
