@@ -19,8 +19,7 @@ graph TD
     end
 
     subgraph LocalInference["Local Inference — Apple Silicon"]
-        LS["llama-swap proxy\n:11434"]
-        WORKERS["MLX model-server workers\n(mlx-lm)\n:11436+"]
+        WORKERS["Resident MLX model servers\none port per model"]
     end
 
     subgraph WebTools["Web & Pattern Tools"]
@@ -37,9 +36,9 @@ graph TD
 
     FAB_MCP -->|reads patterns| FAB
 
-    FAB -->|HTTP /v1| LS
+    FAB -->|HTTP /v1| LL
 
-    LS -->|manages processes| WORKERS
+    LL -->|local routes| WORKERS
 ```
 
 Claude Code is the exception to "no local gateway hop": with
@@ -77,7 +76,8 @@ only a real completion detects it.
 Qwen Code uses the selected catalog key's static MLX resident server when the
 host has a resident Qwen catalog entry. Without one, it keeps the endpoint and
 capability or role names selected by `services.aiStack`. Fabric calls
-llama-swap directly at `:11434` by default — no gateway hop. Setting
+`services.aiStack.localRouterUrl` by default: the local LiteLLM proxy when it is
+enabled. Setting
 `services.aiStack.llmEndpoint = "router"` repoints the router-capable
 OpenAI-compatible consumers at the cluster-hosted LiteLLM router (bearer-gated via
 `services.aiStack.llmEndpointTokenFile`). The chat UI is no longer local: the
@@ -94,7 +94,7 @@ cluster-hosted Open WebUI.
 | Codex CLI | `modules/codex/` | CLI | OpenAI coding assistant | `~/.codex/config.toml` |
 | Qwen Code | `modules/qwen-code/` | CLI | Local-first coding assistant | `~/.qwen/settings.json` |
 | GitHub Copilot CLI | `modules/copilot.nix` | CLI | Trusted folder configuration | `~/.copilot/config.json` |
-| MLX / llama-swap | `modules/mlx/` | HTTP :11434 | Local Apple Silicon inference | `~/.config/mlx/llama-swap.json` |
+| MLX model servers | `modules/mlx/` | HTTP, one port per resident model | Local Apple Silicon inference | `~/.config/mlx/resident-model-limits.json` |
 | Fabric | `modules/fabric/` | CLI + HTTP :8180 | AI prompt pattern library | `~/.config/fabric/` |
 
 ## MCP Server Connectivity
@@ -156,8 +156,7 @@ and adding any required runtime secret injection.
 | Port | Service | Protocol | Module |
 |------|---------|----------|--------|
 | 4100 | Local LiteLLM proxy (loopback only) | HTTP (Anthropic + OpenAI-compatible) | `modules/litellm-local/` |
-| 11434 | llama-swap proxy | HTTP (OpenAI-compatible) | `modules/mlx/` |
-| 11436+ | MLX model-server workers (mlx-lm) | HTTP (managed by llama-swap) | `modules/mlx/` |
+| `servicePort` | Resident MLX model servers, one port per entry in `modules/mlx/catalog-data*.nix` | HTTP (OpenAI-compatible) | `modules/mlx/` |
 | 8180 | Fabric REST API (opt-in) | HTTP + Swagger UI | `modules/fabric/` |
 | 30030 | Cribl MCP | HTTP | `orbstack-kubernetes` repo |
 
@@ -213,13 +212,13 @@ Fabric connects to Claude Code through four independent paths:
 graph LR
     FAB["Fabric"]
     CC["Claude Code"]
-    MLX["MLX :11434"]
+    LL["Local LiteLLM proxy :4100"]
 
     CC -->|"1. stdio MCP\n(fabric-mcp server)"| FAB
     CC -->|"2. Skills marketplace\n(curated patterns as SKILL.md)"| FAB
     FAB -->|"3. CLI pipeline\n(fabric | claude)"| CC
     FAB -->|"4. REST API :8180\n(programmatic access)"| EXTERNAL["External tools"]
-    FAB -->|routes to| MLX
+    FAB -->|routes to| LL
 ```
 
 | Channel | How | Use Case |
