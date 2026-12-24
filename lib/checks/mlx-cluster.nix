@@ -22,6 +22,10 @@ in
     assert lib.subtractLists (labels normal) (labels cluster) == [ "dev.mlx-cluster.rank" ];
     assert lib.elem "dev.mlx-model-server" stopped && lib.elem "dev.litellm-local" stopped;
     assert !(lib.any (lib.hasPrefix "dev.mlx-model-server") (labels cluster));
+    # omlx is a Python file that names its own interpreter, so launchd starts it directly.
+    assert lib.hasSuffix "/bin/omlx" (
+      lib.head cluster.launchd.agents.mlx-cluster-rank.config.ProgramArguments
+    );
     builtins.deepSeq cluster.launchd.agents.mlx-cluster-rank.config (
       pkgs.runCommand "check-mlx-cluster" { nativeBuildInputs = [ pkgs.jq ]; } ''
         bash ${src}/tests/test-mac-cluster.sh ${src}/modules/mlx/scripts/mac-cluster.sh
