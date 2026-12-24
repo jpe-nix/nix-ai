@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.89.3](https://github.com/jpe-nix/nix-ai/compare/v8.89.2...v8.89.3) (2026-12-24)
+
+
+### Bug Fixes
+
+* **opencode:** use the shared permission formatter ([#3553](https://github.com/jpe-nix/nix-ai/issues/3553)) ([c097167](https://github.com/jpe-nix/nix-ai/commit/c0971675d42e37246c03e14e153bb3077c222ce2))
+
 ## [8.89.2](https://github.com/jpe-nix/nix-ai/compare/v8.89.1...v8.89.2) (2026-12-24)
 
 
