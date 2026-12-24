@@ -163,7 +163,6 @@ graph TD
         S6["One of ~/.codex/skills or ~/.agents/skills\n(selected canonical root)\n← ~/.qwen/skills, ~/.gemini/*/skills"]
         S7["~/.qwen/AGENTS.md,\n~/.gemini/antigravity-cli/AGENTS.md,\n~/.config/opencode/AGENTS.md\n(core + local context + tool file;\nuntrusted harness → ~/.agents/AGENTS.md)"]
         S3["~/.config/fabric/patterns/"]
-        S4["~/Maestro/ playbooks"]
     end
 
     NS1 --> A1 --> R1
@@ -176,5 +175,4 @@ graph TD
     NS3 --> S5 --> S6
     NS3 --> S5 --> S7
     NS3 --> S3
-    NS3 --> S4
 ```

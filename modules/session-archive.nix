@@ -1,7 +1,6 @@
 # Daily push of AI session history to S3-compatible vendor buckets (RustFS).
 #
-# Complements session-sync's Mac-to-Mac push: this is the off-Mac copy, one
-# bucket per vendor tool. Each bucket's secret comes from the environment
+# One bucket per vendor tool. Each bucket's secret comes from the environment
 # (SESSION_ARCHIVE_<VENDOR>_SECRET), injected by credentialCommand.
 {
   config,
@@ -212,8 +211,7 @@ in
             Nice = 10;
             EnvironmentVariables = {
               HOME = config.home.homeDirectory;
-              # Same PATH shape as the maestro agent: per-user profile first so the
-              # user-level credentialCommand resolves, then system and Apple paths.
+              # Per-user profile first so the user-level credentialCommand resolves, then system and Apple paths.
               PATH = agentPath;
             };
             StandardOutPath = "${logDir}/agent.log";

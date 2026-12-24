@@ -108,7 +108,6 @@ flowchart TD
 | `homeManagerModules.claude` | Just Claude Code |
 | `homeManagerModules.codex` | Just OpenAI Codex |
 | `homeManagerModules.mcp` | Just the MCP server catalog |
-| `homeManagerModules.maestro` | Just Maestro orchestration |
 | *(also: `agent-skills`, `antigravity-cli`, `antigravity-ide`, `cecli`, `qwen-code`)* | One module per tool |
 | `lib.ci.claudeSettingsJson` | Pure settings JSON for CI validation (no derivations) |
 | `lib.aiStackModels` | Role-name → model-ID registry, for foreign (non-module) consumers |
