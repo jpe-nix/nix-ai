@@ -114,6 +114,25 @@
     ];
     claude = [ ];
   };
+  cribl-cli-skills = {
+    input = "cribl-cli-skills";
+    skills = [ "cribl-cli" ];
+    claude = [ ];
+  };
+  cribl-cli-ts-skills = {
+    input = "cribl-cli-ts-skills";
+    skills = [
+      "cribl-admin"
+      "cribl-deploy"
+      "cribl-destinations"
+      "cribl-monitoring"
+      "cribl-pipeline-setup"
+      "cribl-search"
+      "cribl-shared"
+      "cribl-sources"
+    ];
+    claude = [ ];
+  };
   dashmotion = {
     input = "dashmotion";
     skills = "all";

@@ -99,6 +99,14 @@
       url = "github:Cribl-Community/claude-cribl-app-plugins";
       flake = false;
     };
+    cribl-cli-skills = {
+      url = "github:VisiCore/vct-cribl-cli";
+      flake = false;
+    };
+    cribl-cli-ts-skills = {
+      url = "github:VisiCore/vct-cribl-cli-ts";
+      flake = false;
+    };
 
     # Declarative Claude Code module and marketplace source.
     nix-claude-code = {
