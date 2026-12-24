@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.89.2](https://github.com/jpe-nix/nix-ai/compare/v8.89.1...v8.89.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **mlx:** keep running uv environments when activation prunes the cache ([#3549](https://github.com/jpe-nix/nix-ai/issues/3549)) ([f4c1c4a](https://github.com/jpe-nix/nix-ai/commit/f4c1c4aec99a2676b4b165dde21046e725db9bb3))
+
 ## [8.89.1](https://github.com/jpe-nix/nix-ai/compare/v8.89.0...v8.89.1) (2026-12-24)
 
 
