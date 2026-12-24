@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.90.1](https://github.com/jpe-nix/nix-ai/compare/v8.90.0...v8.90.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **mlx:** start the cluster server directly and let each Mac go back alone ([#3562](https://github.com/jpe-nix/nix-ai/issues/3562)) ([d9c6721](https://github.com/jpe-nix/nix-ai/commit/d9c6721dfd84231a45a82c0ea8f0022db8b38a91))
+
 ## [8.90.0](https://github.com/jpe-nix/nix-ai/compare/v8.89.3...v8.90.0) (2026-12-24)
 
 
