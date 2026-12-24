@@ -138,7 +138,6 @@ in
     excludedServers = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [
-        "cribl"
         "everything"
         "filesystem"
         "github"

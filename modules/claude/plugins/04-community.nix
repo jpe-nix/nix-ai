@@ -62,7 +62,7 @@ _:
     #                           code-review covers most security review needs),
     #         tdd-orchestrator (KEEPER for this role at Tier 4),
     #         temporal-python-pro, test-automator (DUP — keeper unit-testing).
-    # DISABLED (0 real use per Splunk) — import per-repo via packs.nix `api`.
+    # DISABLED (0 real use per Splunk) — enable per repository when needed.
     "backend-development@claude-code-workflows" = false;
 
     # Agents: django-pro, fastapi-pro, python-pro (all unique).
@@ -141,7 +141,7 @@ _:
     # Official source for claudecodecommands.directory plugins.
 
     # Essential issue analysis + worktree creation utilities (unique to this marketplace).
-    # analyze-issue: DISABLED (0 real use per Splunk) — packs.nix `devtools`.
+    # analyze-issue: DISABLED (0 real use per Splunk) — enable per repository when needed.
     "analyze-issue@cc-marketplace" = false;
     "create-worktrees@cc-marketplace" = false;
 
@@ -149,7 +149,7 @@ _:
     "python-expert@cc-marketplace" = false;
 
     # CI/CD, cloud infra, monitoring, deployment automation (unique).
-    # DISABLED (0 real use per Splunk) — import per-repo via packs.nix `devtools`.
+    # DISABLED (0 real use per Splunk) — enable per repository when needed.
     "devops-automator@cc-marketplace" = false;
 
     # NOT enabled: double-check (unnecessary), infrastructure-maintainer (too generic),
@@ -163,11 +163,11 @@ _:
     # Disable plugins that aren't in the user's day-to-day stack — re-enable
     # per-repo via committed .claude/settings.json overrides when relevant.
 
-    # API design — DISABLED (0 real use per Splunk) — packs.nix `api`.
+    # API design — DISABLED (0 real use per Splunk) — enable per repository when needed.
     "api-design-principles@claude-skills" = false;
     "rest-api-design@claude-skills" = false;
 
-    # Authentication — DISABLED (0 real use per Splunk) — packs.nix `api`.
+    # Authentication — DISABLED (0 real use per Splunk) — enable per repository when needed.
     "better-auth@claude-skills" = false;
     "oauth-implementation@claude-skills" = false; # Superseded by better-auth above.
 

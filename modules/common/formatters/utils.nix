@@ -26,12 +26,6 @@ in
 {
   inherit flattenCommands;
 
-  # Count total commands in a permission set
-  countCommands = permissions: builtins.length (flattenCommands permissions);
-
-  # Get all categories from permissions
-  getCategories = permissions: builtins.attrNames permissions;
-
   # Antigravity reads remote MCP endpoints from serverUrl in mcp_config.json.
   normalizeMcpServer =
     server:

@@ -13,7 +13,6 @@
 # them.
 [
   ./options-proxy.nix
-  ./options-proxy-response-header-timeout.nix
   ./options-server.nix
   ./options-cache.nix
   # How every shell-script launchd agent here is launched. One option, because
@@ -22,7 +21,6 @@
   ./options-batching.nix
   ./options-catalog.nix
   ./options-role-map.nix
-  ./options-filters.nix
   ./options-runtime.nix
   ./options-admission.nix
   ./options-mtp-profiles.nix

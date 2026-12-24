@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # One-shot prompt against the local MLX inference server.
 # Usage: mlx "What is the capital of France?"
-# For streaming, interactive chat, or stdin piping, use mlx-chat instead.
 
 prompt="${*:?Usage: mlx \"your prompt\"}"
 

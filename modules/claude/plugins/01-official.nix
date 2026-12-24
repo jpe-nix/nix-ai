@@ -52,7 +52,7 @@ _:
     # Security guidance: disabled
     "security-guidance@claude-plugins-official" = false;
 
-    # Off everywhere; a repository that builds plugins imports the plugins pack (packs.nix).
+    # Off everywhere; a repository that builds plugins enables it in its own settings.
     "plugin-dev@claude-plugins-official" = false;
     # Disabled: its four per-tool-call hooks only read rule files in the session cwd;
     # the rules now run as content-guards credential-guard.
@@ -75,12 +75,12 @@ _:
     # Code transformation skills — refactoring + simplification for docs
     # work and general code maintenance.
     # code-modernization: DISABLED (legacy/mainframe uplift; 0 real use per
-    # Splunk). Import per-repo via packs.nix `modernization` when needed.
+    # Splunk). Enable per repository when needed.
     "code-modernization@claude-plugins-official" = false;
     "code-simplifier@claude-plugins-official" = false;
 
     # Dev kits — Agent SDK + MCP server scaffolding. DISABLED (0 real use per
-    # Splunk). Import per-repo via packs.nix `mcp-dev` when building MCP/SDK apps.
+    # Splunk). Enable per repository when building MCP/SDK apps.
     "agent-sdk-dev@claude-plugins-official" = false;
     "mcp-server-dev@claude-plugins-official" = false;
 

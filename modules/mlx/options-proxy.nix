@@ -57,70 +57,10 @@ in
         default = true;
         description = "Whether llama-swap unloads the resident model before loading another (groups.mlx-models.swap). Applies only when the resident models plus one swap-tier worker do not fit programs.mlx.maxResidentWorkers; when they fit, the resident group never swaps. A resident group that does not swap emits ttl = 0 for its members, so they stay loaded.";
       };
-
-      healthCheckTimeout = lib.mkOption {
-        type = lib.types.ints.positive;
-        default = 180;
-        description = "Seconds to wait for a backend to become healthy. 70GB models take 20-60s to load; 180s covers the worst case.";
-      };
-      # responseHeaderTimeout moved to options-proxy-response-header-timeout.nix
-      # (12KB file-size gate; see that file for the derivation).
       idleTtl = lib.mkOption {
         type = lib.types.ints.unsigned;
         default = 900;
         description = "Idle TTL in seconds applied uniformly to every model in the registry (including the default-aliased one). 0 = never auto-unload (escape hatch). Default 900 s (15 min). Tightened twice: 3600 -> 1800 after the recurring `nix-ai#801` stuck-past-TTL incidents, then 1800 -> 900 after the 2026-06-10 performance-baseline RC14 snapshot showed a single healthy in-TTL ~50 GB worker plus the desktop working set saturating compressor + swap on a 128 GB host — idle-weight dwell is the dominant memory cost, and a 4-bit MoE model reloads from NVMe in 10-20 s, so eviction is cheap relative to the host-wide paging it prevents.";
-      };
-      logLevel = lib.mkOption {
-        type = lib.types.enum [
-          "debug"
-          "info"
-          "warn"
-          "error"
-        ];
-        default = "info";
-        description = ''
-          llama-swap log verbosity. "info" is the production default: it keeps
-          model load, unload, and routing events without logging proxied
-          request or response bodies. "debug" is for supervised diagnosis
-          only because it can contain prompt and completion content.
-        '';
-      };
-      logToStdout = lib.mkOption {
-        type = lib.types.enum [
-          "proxy"
-          "upstream"
-          "both"
-          "none"
-        ];
-        default = "both";
-        description = ''
-          Which output streams llama-swap forwards to stdout (and therefore
-          the /logs/stream SSE endpoint). "both" interleaves proxy events with
-          selected MLX model-server output.
-        '';
-      };
-      logTimeFormat = lib.mkOption {
-        type = lib.types.str;
-        default = "2006-01-02T15:04:05Z07:00";
-        example = "";
-        description = ''
-          Go time layout stamped on llama-swap's own log lines. Upstream
-          defaults this to the empty string, which emits request lines
-          carrying client address, path, status and duration but NO time —
-          so a rejection cannot be tied to the moment it happened.
-
-          That gap is not cosmetic. The proxy's request lines are the only
-          record of which client got a 429 or a 502, while the MLX servers'
-          own lines beneath them ARE timestamped but show only the loopback
-          address of the proxy. Correlating a fleet-side failure against the
-          serving tier therefore has no shared axis: one side has identity
-          without time, the other time without identity.
-
-          The default here is RFC 3339 with offset, matching the timestamps
-          the rest of the estate's alarms and journals use, so a failure at a
-          known instant can be looked up directly. Set to "" to restore
-          upstream's untimestamped behaviour.
-        '';
       };
       concurrencyLimit = lib.mkOption {
         # The ceiling is derived above from the residency budget, then capped

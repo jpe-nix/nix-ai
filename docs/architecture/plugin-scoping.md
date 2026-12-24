@@ -67,41 +67,30 @@ Add to a repo:
 Commit to `.claude/settings.json` (not `.claude/settings.local.json` — the `.local` variant
 is gitignored and won't propagate to teammates or worktrees).
 
-## Skill packs (one-command import)
+## Enable a plugin from the command line
 
-Hand-listing plugins per repo is error-prone and duplicates the grouping everywhere it is
-used. **Packs** name a reusable bundle once and let a repo import the whole set:
+The native command writes the entry to the committed settings of the repository, also for a
+plugin that is off at user level:
 
 ```bash
 cd ~/git/<repo>/<worktree>
-ai-pack terraform     # merges the pack's enabledPlugins into ./.claude/settings.json
-git add .claude/settings.json && git commit -m "chore: enable terraform skill pack"
-ai-pack --list        # show all packs
+claude plugin enable terraform-module-builder@claude-code-plugins-plus --scope project
+git add .claude/settings.json && git commit -m "chore: enable the terraform plugin"
 ```
 
-Packs are defined once in [`modules/claude/plugins/packs.nix`](../../modules/claude/plugins/packs.nix)
-(also exported as `nix-ai.lib.skillPacks`) and rendered by Nix to `~/.config/ai-packs/<name>.json`.
-`ai-pack <name>` deep-merges the chosen pack into the repo's committed `.claude/settings.json`.
+For a plugin that is not installed yet, `claude plugin install` takes the same arguments.
 
-| Pack | Plugins | Typical repos |
-| --- | --- | --- |
-| `terraform` | terraform-module-builder, infrastructure-as-code-generator | `terraform-*`, `tf-*` |
-| `proxmox` | `terraform` + proxmox-infrastructure | `terraform-proxmox`, `ansible-proxmox*` |
-| `ansible` | ansible-workflows | `ansible-*` |
-| `obsidian` | obsidian, obsidian-visual-skills, visual-explainer | Personal note-vault repos |
-| `browser` | browser-use | Browser-automation repos |
-| `diagrams` | engineer-design-diagram | Repos that need architecture diagrams |
-| `api` | api-design-principles, rest-api-design, better-auth, backend-development | API/backend repos |
-| `mcp-dev` | mcp-server-dev, agent-sdk-dev | Repos building MCP servers / SDK apps |
-| `modernization` | code-modernization | Legacy-uplift repos |
-| `plugins` | plugin-dev, hookify | Repos that build Claude Code plugins |
-| `authoring` | claude-md-management | Repos that hold skills or agent instructions |
-| `devtools` | analyze-issue, devops-automator | Ad-hoc, when needed |
+More plugins that are off at user level, by topic:
 
-The `api`, `mcp-dev`, `modernization` and `devtools` packs hold plugins that showed **zero real use
-across all Splunk session history** — now globally disabled (Tier 1/4) and imported per-repo.
-A pack only re-enables a plugin *inside* the importing repo; the plugin stays installed at user
-level, so the per-repo override works without a rebuild.
+| Topic | Plugins |
+| --- | --- |
+| Architecture diagrams | `engineer-design-diagram@claude-code-plugins-plus`, `next-ai-drawio@claude-community` |
+| API and backend design | `api-design-principles@claude-skills`, `rest-api-design@claude-skills`, `better-auth@claude-skills`, `backend-development@claude-code-workflows` |
+| MCP servers and Agent SDK apps | `mcp-server-dev@claude-plugins-official`, `agent-sdk-dev@claude-plugins-official` |
+| Legacy modernization | `code-modernization@claude-plugins-official` |
+| Building Claude Code plugins | `plugin-dev@claude-plugins-official`, `hookify@claude-plugins-official` |
+| Skills and instruction files | `claude-md-management@claude-plugins-official` |
+| Issue analysis and DevOps | `analyze-issue@cc-marketplace`, `devops-automator@cc-marketplace` |
 
 ## Budget headroom
 

@@ -207,7 +207,7 @@ in
         name: builtins.elem ".codex/skills/${name}" managedSkillEntries
       ) sourceTable.awesome-claude-skills.skills
       || throw "Table-selected local skills not deployed";
-    # The INDEX is what the loader-less harnesses (Copilot, cecli) actually read,
+    # The INDEX is what the loader-less harness (Copilot) actually reads,
     # so a flat rebuild there is a silent regression for them specifically.
     assert
       builtins.match ".*\n## [^\n]+\n.*" skillIndex != null

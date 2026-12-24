@@ -13,7 +13,8 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
 server="$work/fake-server"
-printf '#!/usr/bin/env bash\necho SERVER-STARTED\n' > "$server"
+# $BASH, because a build sandbox has no /usr/bin/env.
+printf '#!%s\necho SERVER-STARTED\n' "$BASH" > "$server"
 chmod +x "$server"
 
 failures=0
