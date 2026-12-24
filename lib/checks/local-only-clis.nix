@@ -145,6 +145,8 @@ in
     assert opencodeSettings.share == "disabled";
     assert opencodeSettings.experimental.openTelemetry == false;
     assert opencodeSettings.plugin == [ ];
+    assert opencodeSettings.permission.bash."*" == "allow";
+    assert opencodeSettings.permission.bash."sudo rm*" == "deny";
     helpers.mkMarker "check-local-only-clis-routing" "local-only endpoints verified";
 
   local-only-clis-conflict-assertions =

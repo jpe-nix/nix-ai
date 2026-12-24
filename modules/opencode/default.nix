@@ -11,6 +11,7 @@
   config,
   lib,
   llm-agents,
+  nix-claude-code,
   userConfig,
   ...
 }:
@@ -38,6 +39,7 @@ let
     inherit (config.home) homeDirectory;
   };
   mcpClient = import ../mcp/client.nix { inherit lib; };
+  inherit (import ../common { inherit lib config nix-claude-code; }) permissions formatters;
 
   # The wall drops everything else, so credentials in the caller's shell never
   # reach it. The local LiteLLM key is a placeholder; the proxy checks no key.
@@ -175,6 +177,15 @@ let
     "$schema" = "https://opencode.ai/config.json";
     permission = {
       "*" = "allow";
+      # The last matching rule wins, and Nix sorts "*" before every command.
+      inherit
+        (formatters.opencode.formatPermission {
+          allow = [ "" ];
+          ask = [ ];
+          inherit (permissions) deny;
+        })
+        bash
+        ;
       skill = lib.genAttrs (map (skill: skill.name) userInvokedSkills) (_: "deny");
     };
     command = skillCommands;
