@@ -25,10 +25,6 @@ in
   hfMcpServer = "0.1.0";
 
   # AI CLI tools (npm)
-  # GSD Core (@opengsd/gsd-core): pins the npm tarball the gsd-core-skills
-  # package generates Claude Code / Codex harness files from.
-  # renovate: datasource=npm depName=@opengsd/gsd-core
-  gsdCore = "1.24.0";
   # renovate: datasource=npm depName=@githubnext/github-copilot-cli
   ghCopilot = "0.1.36";
   # renovate: datasource=npm depName=chatgpt-cli
