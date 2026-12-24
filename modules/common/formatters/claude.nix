@@ -90,8 +90,4 @@ rec {
       mcpPermissions = permissions.mcpAsk or [ ];
     in
     mcpPermissions ++ shellPermissions;
-
-  # Export helpers for external use
-  getToolPermissions = getClaudeToolPermissions;
-  getDenyPermissions = getClaudeDenyPermissions;
 }

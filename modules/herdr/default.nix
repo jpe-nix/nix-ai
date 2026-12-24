@@ -16,7 +16,7 @@
   options.programs.herdr = {
     knownUnsupportedAgents = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      default = [ "cecli" ];
+      default = [ ];
       description = "Enabled agent names without a verified Herdr detection manifest.";
     };
     knownUpstreamAgents = lib.mkOption {

@@ -153,7 +153,7 @@ generate everything else:
 | `<repo>/.claude/skills/` symlinks | Claude Code |
 | `<repo>/.mcp.json` (untracked) | Claude Code |
 
-Plugin scoping is separate and committed (`ai-pack`; see
+Plugin scoping is separate and committed (see
 [plugin-scoping.md](plugin-scoping.md)). The linker does not write
 `.claude/settings.json`, `.codex/config.toml` or `opencode.json`.
 
@@ -187,12 +187,16 @@ tier 1 costs.
 
 ## Measuring
 
+Tokens of the first request, with a fixed prompt:
+
 ```sh
-# first request of every recent session, per repo
-agent-context-baseline            # see modules/scripts/agent-context-baseline.sh
+claude -p "reply OK" --output-format json |
+  jq '.usage | .input_tokens + .cache_creation_input_tokens + .cache_read_input_tokens'
 ```
 
-Per-harness native equivalents, no new code:
+Two runs compare only with the same MCP servers: `--strict-mcp-config --mcp-config <file>` fixes the set.
+
+Per harness:
 
 | Harness | Command |
 | --- | --- |

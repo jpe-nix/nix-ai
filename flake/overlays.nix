@@ -3,7 +3,7 @@
 # Consumers register this via:
 #   nixpkgs.overlays = [ nix-ai.overlays.default ];
 # Required when importing this flake's homeManagerModules, since those modules
-# reference pkgs.<name> (e.g. modules/cecli/packages.nix uses pkgs.cecli). Any
+# reference pkgs.<name> (e.g. pkgs.fabric-ai). Any
 # package added to `packages` is automatically available — consumers do not
 # need to enumerate package names. uv is sourced from the existing unstable
 # input because the consumer's stable nixpkgs package is past the 30-day

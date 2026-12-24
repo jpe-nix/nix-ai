@@ -44,11 +44,6 @@
     expected = 8192;
   }
   {
-    name = "mlx.autoUnloadIdleSeconds";
-    actual = mlxCfg.autoUnloadIdleSeconds;
-    expected = 1800;
-  }
-  {
     name = "mlx.bufferCacheLimitGb";
     actual = mlxCfg.bufferCacheLimitGb;
     expected = 12;
@@ -64,34 +59,9 @@
     expected = 1;
   }
   {
-    name = "mlx.proxy.responseHeaderTimeout";
-    actual = mlxCfg.proxy.responseHeaderTimeout;
-    expected = 2125;
-  }
-  {
-    name = "mlx.modelResponseHeaderTimeouts-empty-by-default";
-    actual = mlxCfg.modelResponseHeaderTimeouts;
-    expected = { };
-  }
-  {
     name = "mlx.prefillBatchSize";
     actual = mlxCfg.prefillBatchSize;
     expected = null;
-  }
-  {
-    name = "mlx.maxNumSeqs";
-    actual = mlxCfg.maxNumSeqs;
-    expected = 4;
-  }
-  {
-    name = "mlx.enablePrefixCaching";
-    actual = mlxCfg.enablePrefixCaching;
-    expected = true;
-  }
-  {
-    name = "mlx.pagedKvCache";
-    actual = mlxCfg.pagedKvCache;
-    expected = true;
   }
   {
     name = "mlx.maxTokens";

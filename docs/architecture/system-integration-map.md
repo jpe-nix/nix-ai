@@ -19,8 +19,7 @@ graph TD
     end
 
     subgraph LocalInference["Local Inference — Apple Silicon"]
-        LS["llama-swap proxy\n:11434"]
-        WORKERS["MLX model-server workers\n(mlx-lm)\n:11436+"]
+        WORKERS["Resident MLX model servers\none port per model"]
     end
 
     subgraph WebTools["Web & Pattern Tools"]
@@ -28,7 +27,6 @@ graph TD
     end
 
     CC -->|stdio MCP| FAB_MCP["fabric-mcp"]
-    CC -->|HTTP MCP| CRIBL["Cribl MCP\n:30030"]
 
     CC -->|Anthropic API| LL["Local LiteLLM proxy\n:4100 (loopback)"]
     CDX -->|per-alias profile only| LL
@@ -37,9 +35,9 @@ graph TD
 
     FAB_MCP -->|reads patterns| FAB
 
-    FAB -->|HTTP /v1| LS
+    FAB -->|HTTP /v1| LL
 
-    LS -->|manages processes| WORKERS
+    LL -->|local routes| WORKERS
 ```
 
 Claude Code is the exception to "no local gateway hop": with
@@ -49,35 +47,25 @@ Anthropic with the session's own forwarded credentials (so the main model still
 bills the subscription and is never rerouted), while every other name resolves
 through the shared router.
 
-The `medium` capability names one stable group that heads a cost-ordered chain
-assembled by
-[`fallback-tier.nix`](../../modules/litellm-local/fallback-tier.nix) from
-generated data in `tier-candidates.json`. A chain rather than one model, so a
-single retired upstream model cannot take every subagent down with it; a stable
-head name, so re-ranking the chain never edits a consumer.
+The `medium` capability names one stable group that heads the chain assembled by
+[`fallback-tier.nix`](../../modules/litellm-local/fallback-tier.nix). The host
+declares the order: named groups on the shared router and models that this host
+serves itself, with the shared router as the last rung. The head name is stable,
+so a change of the chain never edits a consumer. The shared router owns the
+choice of cloud models; the chain names none.
 
-**The chain is generated, not hand-written.** `litellm-tier-refresh` re-ranks it
-against two live sources and keeps only their intersection: the public model
-catalog supplies cost, context window, output modality and tool-calling support,
-while the shared router supplies the set of models this host can actually reach.
-Ranking the catalog alone proposes models the router refuses outright — measured,
-not assumed. Selection also requires text output and tool-call support, since a
-subagent that cannot call tools fails as a wrong answer rather than an error.
+Each local rung declares its context window. A request that does not fit goes to
+the last rung instead of being cut.
 
-The hand-owned half is the `policy` block in that JSON, which the generator
-preserves verbatim: the required context window, how many members, an ordered
-`pin` list that overrides ranking, a `deny` list, and `paidTail` — the number of
-trailing slots reserved for billing models, because zero-cost models share one
-upstream quota pool and an all-free chain dies in a single instant.
-
-Run `litellm-fallback-probe` after any refresh. Catalog metadata is a claim, not
+Run `litellm-fallback-probe` after a change of the chain. Catalog metadata is a claim, not
 behaviour: a model can stop serving with no config change on either side, and
 only a real completion detects it.
 
 Qwen Code uses the selected catalog key's static MLX resident server when the
 host has a resident Qwen catalog entry. Without one, it keeps the endpoint and
-capability or role names selected by `services.aiStack`. cecli and Fabric call
-llama-swap directly at `:11434` by default — no gateway hop. Setting
+capability or role names selected by `services.aiStack`. Fabric calls
+`services.aiStack.localRouterUrl` by default: the local LiteLLM proxy when it is
+enabled. Setting
 `services.aiStack.llmEndpoint = "router"` repoints the router-capable
 OpenAI-compatible consumers at the cluster-hosted LiteLLM router (bearer-gated via
 `services.aiStack.llmEndpointTokenFile`). The chat UI is no longer local: the
@@ -94,7 +82,7 @@ cluster-hosted Open WebUI.
 | Codex CLI | `modules/codex/` | CLI | OpenAI coding assistant | `~/.codex/config.toml` |
 | Qwen Code | `modules/qwen-code/` | CLI | Local-first coding assistant | `~/.qwen/settings.json` |
 | GitHub Copilot CLI | `modules/copilot.nix` | CLI | Trusted folder configuration | `~/.copilot/config.json` |
-| MLX / llama-swap | `modules/mlx/` | HTTP :11434 | Local Apple Silicon inference | `~/.config/mlx/llama-swap.json` |
+| MLX model servers | `modules/mlx/` | HTTP, one port per resident model | Local Apple Silicon inference | `~/.config/mlx/resident-model-limits.json` |
 | Fabric | `modules/fabric/` | CLI + HTTP :8180 | AI prompt pattern library | `~/.config/fabric/` |
 
 ## MCP Server Connectivity
@@ -144,7 +132,7 @@ capability replaces a local process per harness.
 
 ### Disabled Or Excluded Catalog Servers
 
-`brave-search`, `cloudflare`, `cribl`, `docker`, `everything`, `exa`, `fetch`,
+`brave-search`, `cloudflare`, `docker`, `everything`, `exa`, `fetch`,
 `filesystem`, `firecrawl`, `git`, `github`, `google-maps`, `google-workspace`,
 `monarch`, `postgresql`, `puppeteer`, `sentry`, `slack`, `sqlite`, `terraform`,
 and `unifi` stay out of the global cross-agent profile by default. Enable by
@@ -156,10 +144,8 @@ and adding any required runtime secret injection.
 | Port | Service | Protocol | Module |
 |------|---------|----------|--------|
 | 4100 | Local LiteLLM proxy (loopback only) | HTTP (Anthropic + OpenAI-compatible) | `modules/litellm-local/` |
-| 11434 | llama-swap proxy | HTTP (OpenAI-compatible) | `modules/mlx/` |
-| 11436+ | MLX model-server workers (mlx-lm) | HTTP (managed by llama-swap) | `modules/mlx/` |
+| `servicePort` | Resident MLX model servers, one port per entry in `modules/mlx/catalog-data*.nix` | HTTP (OpenAI-compatible) | `modules/mlx/` |
 | 8180 | Fabric REST API (opt-in) | HTTP + Swagger UI | `modules/fabric/` |
-| 30030 | Cribl MCP | HTTP | `orbstack-kubernetes` repo |
 
 OTLP collector endpoints are **not** listed here. They are site-specific and
 carry no default: set `userConfig.telemetry.otlpEndpoint` (Claude Code) and
@@ -213,13 +199,13 @@ Fabric connects to Claude Code through four independent paths:
 graph LR
     FAB["Fabric"]
     CC["Claude Code"]
-    MLX["MLX :11434"]
+    LL["Local LiteLLM proxy :4100"]
 
     CC -->|"1. stdio MCP\n(fabric-mcp server)"| FAB
     CC -->|"2. Skills marketplace\n(curated patterns as SKILL.md)"| FAB
     FAB -->|"3. CLI pipeline\n(fabric | claude)"| CC
     FAB -->|"4. REST API :8180\n(programmatic access)"| EXTERNAL["External tools"]
-    FAB -->|routes to| MLX
+    FAB -->|routes to| LL
 ```
 
 | Channel | How | Use Case |

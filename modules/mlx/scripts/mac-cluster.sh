@@ -1,13 +1,18 @@
 # shellcheck shell=bash
 # mac-cluster on|off|status: share one large model between both Macs, or go back.
 # Each Mac answers check, versions, leftovers and profile for itself; the coordinator asks the other one over SSH.
+# The worker has no PEER, so its `off` changes only itself.
 
 state="$HOME/Library/Application Support/mlx-cluster"
+logs="$HOME/Library/Logs/mlx-cluster"
+mkdir -p "$logs"
 api=http://127.0.0.1:11440
 rank="gui/$UID/dev.mlx-cluster.rank"
+# Every cluster process, but no shell whose command only mentions the name.
+ranks='^[^ ]*(python[0-9.]*|ssh) .*omlx\.cluster\.'
 
-log() { echo "$(date -u +%H:%M:%SZ) $*" | tee -a "$state/mac-cluster.log"; }
-peer() { ssh -o BatchMode=yes -o ConnectTimeout=8 "$PEER" mac-cluster "$@"; }
+log() { echo "$(date -u +%H:%M:%SZ) $*" | tee -a "$logs/mac-cluster.log"; }
+peer() { ssh -o BatchMode=yes -o ConnectTimeout=8 -o ServerAliveInterval=15 "$PEER" mac-cluster "$@"; }
 versions() { (cd "$OMLX"/lib/python*/site-packages && echo omlx-*.dist-info mlx*.dist-info "$(sw_vers -buildVersion)"); }
 wired_gb() { vm_stat | awk '/page size of/{p=$8} /wired down/{print int($4 * p / 1e9)}'; }
 deployments() { curl -fsS -m 10 "$api/admin/api/cluster/deployments" | jq -r ".deployments[] | $1"; }
@@ -32,10 +37,25 @@ check() {
   sysctl -n kern.boottime | awk -v now="$(date +%s)" 'now - $4 > 14 * 86400 {print "warning: last restart more than 14 days ago"}'
 }
 
+# Waits up to 150 seconds: a rank that lost the other Mac ends by itself after 120 seconds without data.
 leftovers() {
-  if pgrep -qf 'omlx\.cluster\.'; then echo "refuse: a cluster process still runs"; fi
-  if (($(wired_gb) > 12)); then echo "refuse: $(wired_gb) GB stay wired without a model; restart"; fi
+  local i reason
+  for ((i = 0; i < 50; i++)); do
+    if pgrep -qf "$ranks"; then
+      reason="refuse: a cluster process still runs"
+    # Outside cluster mode the normal model servers keep memory wired.
+    elif [ "$(cat "$state/link-state")" = up ] && (($(wired_gb) > 12)); then
+      reason="refuse: $(wired_gb) GB stay wired without a model; restart"
+    else
+      return 0
+    fi
+    sleep 3
+  done
+  echo "$reason"
 }
+
+# --force overrides every refusal but a living cluster process: a second large model beside it can freeze a Mac.
+forced() { [ "$1" = --force ] && [[ $2 != *"cluster process"* ]]; }
 
 # Asks both Macs, logs every reason, and fails on a refusal unless --force is given.
 both() {
@@ -47,7 +67,7 @@ both() {
   fi
   while read -r reason; do [ -z "$reason" ] || log "$reason"; done <<<"$reasons"
   if grep -q ': refuse: ' <<<"$reasons"; then
-    [ "${2:-}" = --force ] || return 1
+    forced "${2:-}" "$reasons" || return 1
     log "going on because of --force"
   fi
 }
@@ -96,7 +116,8 @@ start() {
   profile cluster
   both leftovers "$@"
   curl -fsS --retry 200 --retry-delay 3 --retry-connrefused -o /dev/null "$api/health"
-  model=$(deployments .model | head -1)
+  # The plan's .model is a file path, which the server does not take as a model name.
+  model=$(deployments .deployment_id | head -1)
   log "loading ${model:?oMLX has no saved cluster plan}"
   ask "$model"
   log "on: the model answered with the right tool call"
@@ -115,16 +136,29 @@ on)
   exit 1
   ;;
 off)
-  for id in $(deployments '.deployment_id // .id'); do
-    curl -fsS -m 120 -o /dev/null -X POST "$api/admin/api/cluster/deployments/$id/unload" ||
-      log "the model is busy; stopping the server ends it"
-  done
-  launchctl bootout --wait "$rank" 2>/dev/null || true
-  both leftovers || exit 1
   failed=0
-  peer profile normal || failed=1
-  profile normal || failed=1
-  ((failed)) || log "off: both model servers answer"
+  if [ -n "$PEER" ]; then
+    for id in $(deployments .deployment_id); do
+      curl -fsS -m 120 -o /dev/null -X POST "$api/admin/api/cluster/deployments/$id/unload" ||
+        log "the model is busy; stopping the server ends it"
+    done
+    launchctl bootout --wait "$rank" 2>/dev/null || true
+  fi
+  # TERM lets a rank give its RDMA domain back.
+  if [ "${2:-}" = --force ]; then pkill -TERM -f "$ranks" || true; fi
+  # This Mac goes first, so trouble on the other one never holds it up.
+  reason=$("$0" leftovers || echo "refuse: no answer")
+  [ -z "$reason" ] || log "$reason"
+  if [ -z "$reason" ] || forced "${2:-}" "$reason"; then
+    "$0" profile normal || failed=1
+  else
+    failed=1
+  fi
+  if [ -n "$PEER" ] && ! peer off "${2:-}"; then
+    log "the other Mac is not back to normal"
+    failed=1
+  fi
+  ((failed)) || log "off: the normal model servers answer"
   exit "$failed"
   ;;
 status)
@@ -135,7 +169,7 @@ status)
     jq -r '[.. | objects | .aggregate_decode_tps // empty] | max // 0 | "tokens per second: \(.)"' || true
   ;;
 *)
-  echo "usage: mac-cluster on [--force] | off | status" >&2
+  echo "usage: mac-cluster on [--force] | off [--force] | status" >&2
   exit 64
   ;;
 esac

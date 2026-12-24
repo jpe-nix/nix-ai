@@ -7,7 +7,7 @@ Aider all live as sibling modules under `modules/`. Each has its own
 shape, its own opinions about install source, its own depth of
 configuration. Adding a new agent means re-deciding all of that.
 
-The aider→cecli migration plus the addition of qwen-code (2026-05-04)
+The addition of qwen-code (2026-05-04)
 established a uniform layout that future agents — and existing ones,
 when they're touched — should follow. The end-state goal is a clean
 extraction: each agent module becomes its own small flake exposing a
@@ -28,16 +28,8 @@ modules/<agent>/
 └── README.md       ← what the agent does, install matrix, opt-in knobs
 ```
 
-Reference implementations:
+Reference implementation:
 
-- `modules/cecli/` — Python derivation built from PyPI sdist via
-  `python3Packages.buildPythonApplication`. Two inline derivations
-  cover the transitive deps still missing from the pinned release:
-  `py-cymbal` (wheel, not in nixpkgs at all) and `mcp` 1.24.0 (sdist
-  override of nixpkgs's older 1.15 — cecli imports a symbol added in
-  1.24). Five version pins relaxed via `postPatch` against
-  `requirements/requirements.in` (the gap closes when nixpkgs
-  refreshes).
 - `modules/qwen-code/` — brew-only install on darwin. The formula is
   declared by nix-darwin's `homebrew.brews`, sourced from this
   flake's capability-driven `lib.homebrewFor` output. A
@@ -67,8 +59,7 @@ Package placement follows this install-order rule:
    complexity beyond reasonable scope).
 
 **Install scripts in home-manager activation are not on this list.**
-They were the wrong answer for both cecli and qwen-code in an earlier
-iteration of these modules; the correct answer is always one of the
+The correct answer is always one of the
 three above, even when packaging requires extra work.
 
 Each `packages.nix` exposes a `programs.<agent>.installVia` enum
@@ -79,8 +70,8 @@ actually implemented — to surface bugs at eval time.
 ## Settings consumption — the central registry
 
 All agents read from the same source of truth: `vars/ai-stack.nix`.
-That file holds `agentDefaults`, `endpoints`, the non-secret Z.ai provider,
-model, and Doppler selectors under `zai`, `nodeports`, and `cliVersions`.
+That file holds `agentDefaults`, `endpoints`, and the non-secret Z.ai provider,
+model, and Doppler selectors under `zai`.
 `router.localOnlyApiKeyEnv` provides the shared environment-variable name for
 the Qwen Code and OpenCode local-only modes.
 The generated `~/.config/ai-stack/registry.json` also includes `models`
@@ -93,8 +84,8 @@ Code exports the model as `AGY_MODEL` for delegation hooks. The launcher and
 regression checks read these values from the registry; the launcher allows
 only the configured pair.
 
-A new agent must NOT hardcode model IDs, endpoint URLs, or version
-strings. Reach into the registry instead.
+A new agent must NOT hardcode model IDs or endpoint URLs. Reach into the
+registry instead. Version pins belong in `lib/versions.nix`.
 
 ## Brew-installed agents
 
@@ -122,7 +113,7 @@ derivation in `modules/<agent>/package.nix`. Use
 `python3Packages.buildPythonApplication` for Python tools,
 `buildNpmPackage` for Node, `buildGoModule` for Go.
 
-`cecli` is the reference for this pattern (Python). The shape:
+The shape for Python:
 
 1. `fetchPypi { pname = "<pkg>"; version = ...; hash = ...; }`
 2. Explicit `build-system` and `dependencies` lists from upstream's
@@ -130,10 +121,7 @@ derivation in `modules/<agent>/package.nix`. Use
 3. `# renovate: datasource=pypi depName=<pkg>` annotation on the
    version pin so Renovate manages bumps automatically.
 4. Inline `let`-bound mini-derivations for transitive deps that
-   nixpkgs lacks or ships at incompatible versions. cecli currently
-   overrides two packages in this pattern: `py-cymbal` (wheel; not
-   in nixpkgs at all) and `mcp` 1.24.0 (sdist override of nixpkgs's
-   older 1.15 — cecli imports a symbol that 1.15 doesn't have).
+   nixpkgs lacks or ships at incompatible versions.
 5. `postPatch` to relax `>=` lower bounds on deps that nixpkgs ships
    at slightly older versions (functionally compatible, the bounds
    reflect upstream's "latest known good" tracking, not hard
@@ -144,36 +132,10 @@ derivation in `modules/<agent>/package.nix`. Use
 | Risk | Mitigation |
 | --- | --- |
 | Transitive dep missing from nixpkgs | Add as inline `let`-bound mini-derivation in `package.nix` |
-| Upstream version bound is tighter than nixpkgs | `substituteInPlace` to relax bound; verify cecli still works |
+| Upstream version bound is tighter than nixpkgs | `substituteInPlace` to relax bound; verify the tool still works |
 | Wheel uses platform-specific binaries | Conditional `fetchurl` on `stdenv.isDarwin` for wheel src |
 | Sandbox-hostile transitive (test SIGKILL on darwin) | Skip via `skipDarwinChecks` in nix-home overlay |
 | Native code missing symbols | Prefer `cp310-abi3` wheel over sdist when upstream offers both |
-
-### Why not uv2nix
-
-`uv2nix` (consume an upstream `uv.lock` directly, build the entire
-closure from PyPI) is the natural alternative to manually mirroring
-upstream's dep list. It was prototyped on cecli in PR #719 and
-rejected for this specific module. The trade-off:
-
-| Aspect | nixpkgs (this module) | uv2nix |
-| --- | --- | --- |
-| Dep source | `python3Packages` (curated, audit-backed) | PyPI (raw upstream resolution) |
-| OSV scan exposure | Invisible to OSV (scanner doesn't read Nix) | Full surface (scanner walks `uv.lock`) |
-| Version freshness | nixpkgs lag (~6 months) | Current PyPI |
-| Verbose dep list | Yes (~30 names mirrored) | No (auto-derived from lockfile) |
-| Lockfile to maintain | None | `uv.lock` (~2500 lines) |
-| Flake input cost | 0 | 3 (`uv2nix`, `pyproject-nix`, `pyproject-build-systems`) |
-
-For cecli's specific dep graph (~120 packages, fast-moving, multiple
-deps with recent CVEs in the upstream version range), the security
-trade-off dominates: nixpkgs's curation is a buffer that prevented
-two CVE-affected packages (`litellm`, `diskcache`) from breaking the
-build. uv2nix exposed both via `uv.lock` and the OSV gate failed.
-
-`uv2nix` remains a viable choice for a *future* Python tool with a
-small/stable dep graph where the verbose-dep-list cost outweighs the
-nixpkgs-curation benefit. cecli isn't that case today.
 
 ## Path to standalone flakes
 
@@ -203,8 +165,8 @@ Extract when one of:
 - A user wants to opt out of the rest of nix-ai but still use this
   one agent.
 
-Don't extract preemptively. cecli and qwen-code stay in-tree until
-one of these triggers fires.
+Don't extract preemptively. qwen-code stays in-tree until one of these
+triggers fires.
 
 ## Migration checklist for existing modules
 
@@ -214,15 +176,16 @@ or `modules/fabric/` to this pattern:
 - [ ] Split `default.nix` into the 4-5 standard sub-files.
 - [ ] Add `programs.<agent>.installVia` option, even if only one value
       is implemented today.
-- [ ] Remove any hardcoded model IDs / endpoint URLs / version strings
-      that should be in `vars/ai-stack.nix` (or already are).
+- [ ] Remove any hardcoded model IDs / endpoint URLs that should be in
+      `vars/ai-stack.nix` (or already are), and move version strings to
+      `lib/versions.nix`.
 - [ ] If the agent's preferred install source is brew, add it to
       `lib/homebrew.nix` under one default-off capability.
 - [ ] If the agent isn't in nixpkgs and brew isn't suitable, package
       it as a real Nix derivation in `modules/<agent>/package.nix`
-      (see cecli for the Python pattern). NEVER add an
+      (see the Python shape above). NEVER add an
       `home.activation` hook that calls `pip install`, `npm install`,
       `uv tool install`, or similar.
-- [ ] Write a README mirroring the cecli + qwen-code shape (What it
-      manages, Install matrix, Routing, Version pin).
+- [ ] Write a README mirroring the qwen-code shape (What it
+      manages, Install source, Model selection).
 - [ ] Verify with `nix flake check` and a real `darwin-rebuild switch`.

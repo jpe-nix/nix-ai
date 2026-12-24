@@ -12,25 +12,19 @@ in
     checkName = "check-mlx-options-regression";
     cfg = mlxCfg;
     expectedOptions = [
-      "alwaysAvailableModels"
-      "autoUnloadIdleSeconds"
       "bufferCacheLimitGb"
       "cacheMemoryMb"
       "defaultModel"
       "enable"
-      "enablePrefixCaching"
       "host"
       "huggingFaceHome"
       "maxTokens"
-      "maxNumSeqs"
       "memoryHardLimitGb"
       "models"
-      "pagedKvCache"
       "port"
       "prefillBatchSize"
       "proxy"
       "serverLogLevel"
-      "singleModel"
     ];
   };
 
