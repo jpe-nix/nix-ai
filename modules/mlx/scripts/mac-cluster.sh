@@ -6,6 +6,8 @@
 state="$HOME/Library/Application Support/mlx-cluster"
 api=http://127.0.0.1:11440
 rank="gui/$UID/dev.mlx-cluster.rank"
+# Every cluster process, but no shell whose command only mentions the name.
+ranks='^[^ ]*(python[0-9.]*|ssh) .*omlx\.cluster\.'
 
 log() { echo "$(date -u +%H:%M:%SZ) $*" | tee -a "$state/mac-cluster.log"; }
 peer() { ssh -o BatchMode=yes -o ConnectTimeout=8 -o ServerAliveInterval=15 "$PEER" mac-cluster "$@"; }
@@ -37,7 +39,7 @@ check() {
 leftovers() {
   local i reason
   for ((i = 0; i < 50; i++)); do
-    if pgrep -qf 'omlx\.cluster\.'; then
+    if pgrep -qf "$ranks"; then
       reason="refuse: a cluster process still runs"
     # Outside cluster mode the normal model servers keep memory wired.
     elif [ "$(cat "$state/link-state")" = up ] && (($(wired_gb) > 12)); then
@@ -140,8 +142,8 @@ off)
     done
     launchctl bootout --wait "$rank" 2>/dev/null || true
   fi
-  # TERM lets a rank give its RDMA domain back. The pattern spares a shell whose command only mentions the name.
-  if [ "${2:-}" = --force ]; then pkill -TERM -f '^[^ ]*(python[0-9.]*|ssh) .*omlx\.cluster\.' || true; fi
+  # TERM lets a rank give its RDMA domain back.
+  if [ "${2:-}" = --force ]; then pkill -TERM -f "$ranks" || true; fi
   # This Mac goes first, so trouble on the other one never holds it up.
   reason=$("$0" leftovers || echo "refuse: no answer")
   [ -z "$reason" ] || log "$reason"
