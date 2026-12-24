@@ -210,9 +210,9 @@
           default = "${config.home.homeDirectory}/git";
           description = ''
             Root of the local git checkout tree (defaults to `~/git`). The
-            harnesses that trust or sandbox the workspace (Claude, Antigravity,
-            Maestro) derive their paths from this, so a consumer relocates the
-            workspace once instead of patching each hardcoded literal.
+            harnesses that trust or sandbox the workspace (Claude, Antigravity)
+            derive their paths from this, so a consumer relocates the workspace
+            once instead of patching each hardcoded literal.
           '';
         };
 

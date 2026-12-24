@@ -267,17 +267,7 @@ rec {
   hmConfigTokenMeterLegacyDisabled = mkHmConfig [
     { programs.token-meter.enable = false; }
   ];
-  # Sixth evaluation exercising the session-sync agent (lib/checks/
-  # session-sync.nix): also off by default, so the agent only exists here.
-  hmConfigSessionSync = mkHmConfig [
-    {
-      programs.sessionSync = {
-        enable = true;
-        remote = "peer.example";
-      };
-    }
-  ];
-  # Seventh evaluation exercising the session-archive agent (lib/checks/
+  # Sixth evaluation exercising the session-archive agent (lib/checks/
   # session-archive.nix): also off by default, so the agent only exists here.
   inherit (import ./checks-fixtures-session-archive.nix { inherit mkHmConfig; })
     hmConfigSessionArchive

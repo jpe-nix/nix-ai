@@ -22,28 +22,17 @@ identically, every time.
 | **Antigravity CLI and IDE** | CLI schema and native config from [nix-agy](https://github.com/jpe-nix/nix-agy), nix-ai parameters, shared MCP servers, IDE permissions |
 | **GitHub Copilot** | Configuration, permissions |
 | **OpenAI Codex** | Settings, rules, approval policy |
-| **Qwen Code & Cecli** | Settings for the Alibaba and Aider-fork CLIs |
+| **Qwen Code** | Settings for the Alibaba CLI |
 | **acpx** | Headless Agent Client Protocol client for coding agents |
 | **MCP Servers** | One [catalog](modules/mcp/README.md) (GitHub, Terraform, Context7, filesystem, memory, …) fanned out to every agent |
 | **AI Dev Tools** | apm, rulesync, and more |
 | **MLX** *(macOS)* | Local Apple Silicon inference via always-loaded mlx_lm.server residents, with launchd integration |
 
 Claude Code, Codex and Antigravity CLI are always configured. The other agent CLIs
-(Copilot, OpenCode, Qwen Code, Cecli, claude-zai, claude-flow) are
+(Copilot, OpenCode, Qwen Code, claude-zai, claude-flow) are
 installed only when `programs.ai.untrustedClis.enable = true`. oh-my-openagent (the
 OpenCode plugin entry and the `omo-senpi` wrapper) is off by default and needs
 `programs.ai.ohMyOpenagent.disabled = false`; `omo-senpi` also needs the untrusted gate.
-
-### GSD Core skills
-
-The `gsd-core-skills` package (`packages.<system>.gsd-core-skills`) builds the
-[GSD Core](https://github.com/open-gsd/gsd-core) (`@opengsd/gsd-core`, MIT)
-skills, commands, and agents that upstream's installer generates per harness.
-It is pinned to npm version `1.19.0` (see `lib/versions.nix`) and produces two
-trees: `claude/` (a Claude Code config-dir tree) and `codex/` (a Codex home
-tree plus the global `~/.agents/skills` root Codex discovers). A later change
-enables it for Claude Code and Codex through the agent-skills deployment; it is
-not wired into any home configuration yet.
 
 ## Prerequisites
 
@@ -108,8 +97,7 @@ flowchart TD
 | `homeManagerModules.claude` | Just Claude Code |
 | `homeManagerModules.codex` | Just OpenAI Codex |
 | `homeManagerModules.mcp` | Just the MCP server catalog |
-| `homeManagerModules.maestro` | Just Maestro orchestration |
-| *(also: `agent-skills`, `antigravity-cli`, `antigravity-ide`, `cecli`, `qwen-code`)* | One module per tool |
+| *(also: `agent-skills`, `antigravity-cli`, `antigravity-ide`, `qwen-code`)* | One module per tool |
 | `lib.ci.claudeSettingsJson` | Pure settings JSON for CI validation (no derivations) |
 | `lib.aiStackModels` | Role-name → model-ID registry, for foreign (non-module) consumers |
 
@@ -177,7 +165,6 @@ modules/
 ├── claude/         # Claude Code — plugins, hooks, agents, rules
 ├── codex/          # OpenAI Codex
 ├── antigravity-*/  # Antigravity CLI + IDE
-├── cecli/          # Cecli (Aider fork)
 ├── qwen-code/      # Alibaba Qwen Code
 ├── mcp/            # MCP server catalog, fanned out to every agent
 ├── mlx/            # MLX local inference (static mlx_lm residents, macOS)

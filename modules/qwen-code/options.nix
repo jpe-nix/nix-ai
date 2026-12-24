@@ -59,7 +59,7 @@ in
       type = lib.types.nullOr lib.types.package;
       default = null;
       description = ''
-        Qwen Code package. Set from installVia; llm-agents.nix by default.
+        Qwen Code package. Set from installVia; nixpkgs by default.
         Null skips installation, for a host that supplies the binary itself.
       '';
     };

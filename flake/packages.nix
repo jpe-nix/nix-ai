@@ -17,16 +17,9 @@ forAllSystems (
     zcodePkg = pkgs.callPackage ../modules/zcode/package.nix {
       version = (import ../lib/versions.nix).zcode;
     };
-    cecliPkg = pkgs.callPackage ../modules/cecli/package.nix { };
   in
   {
     fabric-ai = pkgs.callPackage ../modules/fabric/package.nix { inherit fabric-src; };
-
-    # On every system, like herdr-hail: the source is one fixed-output npm-tarball
-    # fetch and the output is portable data, so CI can build it everywhere.
-    gsd-core-skills = pkgs.callPackage ../modules/gsd-core-skills/package.nix {
-      version = (import ../lib/versions.nix).gsdCore;
-    };
 
     # All systems, unlike the two linux-only entries below: hail is portable
     # node and the point of exposing it is that CI can BUILD it. A module
@@ -35,11 +28,9 @@ forAllSystems (
     herdr-hail = pkgs.callPackage ../modules/herdr-hail/package.nix {
       src = herdr-hail-src;
     };
-    cecli = cecliPkg;
     acpx = acpxPkg;
     zcode = zcodePkg;
     zcode-web = pkgs.callPackage ../modules/zcode/web.nix { zcode = zcodePkg; };
-    inherit (cecliPkg.passthru) mcp;
     # Exposed so the hash-update workflow can address each wheel by name.
     inherit (import ../modules/mcp/packages.nix { inherit pkgs; })
       fabric-mcp

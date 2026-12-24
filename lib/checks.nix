@@ -37,7 +37,6 @@ let
     hmConfigTokenMeterLegacy
     hmConfigTokenMeterLegacyDisabled
     hmConfigTokenMeterNoMenu
-    hmConfigSessionSync
     hmConfigSessionArchive
     hmConfigSessionArchiveSessionEnd
     hmConfigLitellmLocal
@@ -101,13 +100,6 @@ in
     hmConfigTokenMeterLegacy
     hmConfigTokenMeterLegacyDisabled
     hmConfigTokenMeterNoMenu
-    ;
-})
-// (import ./checks/session-sync.nix {
-  inherit
-    pkgs
-    hmConfig
-    hmConfigSessionSync
     ;
 })
 // (import ./checks/session-archive.nix {
@@ -183,8 +175,6 @@ in
     pkgs
     hmConfig
     hmConfigUntrusted
-    hmConfigLitellmLocal
-    hmConfigRouter
     homebrewFor
     ;
 })

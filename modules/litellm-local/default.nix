@@ -140,7 +140,7 @@ let
   # One configurable alias value feeds the proxy and every routed harness.
   inherit (cfg) aliases;
 
-  # The launchd entry point plus the two operator commands.
+  # The launchd entry point plus the operator commands.
   commands = import ./commands.nix {
     inherit
       ai-llm-prompts
@@ -156,10 +156,7 @@ let
       otelPackages
       ;
   };
-  inherit (commands)
-    aliasSubsetCheck
-    proxyScript
-    ;
+  inherit (commands) proxyScript;
 
 in
 {
@@ -173,10 +170,6 @@ in
     # assert on the forwarding scope) without enabling the launchd agent —
     # the same introspection pattern as programs.codex.mcpServerNames.
     { programs.litellmLocal.renderedConfig = proxyConfig; }
-
-    # Not gated on cfg.enable: it tests the shared router directly, so a host
-    # with the local proxy disabled still gets the tool.
-    { home.packages = [ aliasSubsetCheck ]; }
 
     (lib.mkIf cfg.enable {
       assertions = [

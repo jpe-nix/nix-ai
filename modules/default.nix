@@ -68,7 +68,7 @@ in
     ai = {
       untrustedClis.enable = lib.mkEnableOption ''
         the untrusted agent CLIs and their config: claude-zai, opencode,
-        copilot, gh-copilot, qwen-code, cecli and claude-flow.
+        copilot, gh-copilot, qwen-code and claude-flow.
         Claude Code, Codex and agy are always installed. With this gate off,
         the listed tools are absent from PATH by default; Qwen Code and OpenCode
         can also opt in through localOnly. Package definitions remain available
@@ -87,6 +87,14 @@ in
       };
     };
 
+    # shortcut: accepted and ignored; delete when no consumer sets it.
+    cecli.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      visible = false;
+      description = "No effect. nix-ai does not package cecli.";
+    };
+
     ai-homebrew.trustedTaps = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = homebrewCfg.taps;
@@ -99,11 +107,9 @@ in
     ./ai-shell.nix
     ./agent-launchers.nix
     ./ai-stack
-    ./agent-context-baseline.nix
     ./agent-instructions.nix
     ./agent-hooks
     ./agent-skills
-    ./cecli
     # User-facing claude values (model, marketplaces, hooks, settings.*).
     # The option schema + settings.json renderer comes from
     # `nix-claude-code.homeModules.claude`, imported by
@@ -111,8 +117,6 @@ in
     # depending on `_module.args.nix-claude-code` — infinite recursion).
     ./claude-config.nix
     ./claude/instructions.nix
-    ./claude/slack-channel.nix
-    ./claude/skill-packs.nix
     ./codex
     ./copilot-hooks.nix
     ./antigravity-ide
@@ -120,7 +124,6 @@ in
     ./fabric
     ./fluidaudio.nix
     ./litellm-local
-    ./maestro
     ./mcp/module.nix
     ./mlx
     ./opencode
@@ -128,7 +131,6 @@ in
     ./orca
     ./qwen-code
     ./session-archive.nix
-    ./session-sync.nix
     ./token-meter.nix
     ./vct-cli
   ];
@@ -158,34 +160,6 @@ in
             fi
           ''
         );
-
-        cleanupLegacyAntigravityMd = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-          antigravity_cli_md="${config.home.homeDirectory}/GEMINI.md"
-          if [ -L "$antigravity_cli_md" ]; then
-            target=$(readlink "$antigravity_cli_md")
-            case "$target" in
-              /nix/store/*)
-                $DRY_RUN_CMD rm "$antigravity_cli_md"
-                ;;
-            esac
-          fi
-        '';
-
-        # AI instruction files moved from ~/ bare to ~/.agents/.
-        # Remove stale Nix-store symlinks left by previous generations.
-        cleanupLegacyHomeDirAiFiles = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-          for f in AGENTS.md CLAUDE.md agentsmd; do
-            target="${config.home.homeDirectory}/$f"
-            if [ -L "$target" ]; then
-              link_target=$(readlink "$target")
-              case "$link_target" in
-                /nix/store/*)
-                  $DRY_RUN_CMD rm -f "$target"
-                  ;;
-              esac
-            fi
-          done
-        '';
 
         # Close the manual-invoke gap the marketplace derivation cannot reach.
         #
@@ -223,9 +197,6 @@ in
 
     # Programs configuration
     programs = {
-      # cecli — actively maintained Aider fork (settings handled by modules/cecli/)
-      cecli.enable = lib.mkDefault untrusted;
-
       # Qwen Code — Alibaba's CLI agent (settings handled by modules/qwen-code/)
       qwen-code.enable = lib.mkDefault (untrusted || config.programs.qwen-code.localOnly.enable);
 
@@ -262,7 +233,7 @@ in
       # dir (agent-skills declares its own option so it stays standalone).
       agentSkills.opencodeConfigDir = lib.mkDefault config.programs.opencode.configDir;
 
-      # MLX inference server (llama-swap on port 11434)
+      # MLX inference server (one launchd agent per resident model)
       mlx = {
         enable = true;
         maxTokens = 8192;

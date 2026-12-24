@@ -33,7 +33,7 @@ let
   #
   # Claude Code's own gate is `permissions.defaultMode = "auto"` plus the
   # auto-mode classifier, not this list. Every other harness formatter
-  # (gemini, opencode, qwen) still consumes `denyPatterns` from the
+  # (opencode, qwen) still consumes `denyPatterns` from the
   # shared data, so the patterns remain in force for those CLIs.
   getClaudeDenyPermissions = _permissions: [
     "Edit(~/.claude/skills/**)"
@@ -59,7 +59,7 @@ rec {
   # nix-claude-code documents `permissions.allow` as empty by design for the
   # same reason.
   #
-  # Every other harness formatter (codex, gemini, opencode, qwen)
+  # Every other harness formatter (codex, opencode, qwen)
   # still renders the shared shell allow data; none of them has a classifier.
   formatAllowed =
     permissions:
@@ -90,8 +90,4 @@ rec {
       mcpPermissions = permissions.mcpAsk or [ ];
     in
     mcpPermissions ++ shellPermissions;
-
-  # Export helpers for external use
-  getToolPermissions = getClaudeToolPermissions;
-  getDenyPermissions = getClaudeDenyPermissions;
 }

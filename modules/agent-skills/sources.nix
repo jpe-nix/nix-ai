@@ -63,11 +63,6 @@
     skills = "all";
     claude = [ ];
   };
-  claude-channel-slack = {
-    input = "claude-channel-slack";
-    skills = "all";
-    claude = [ ];
-  };
   claude-code-plugins-plus = {
     input = "claude-code-plugins-plus";
     skills = "all";

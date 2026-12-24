@@ -84,7 +84,7 @@ Best for: **a single local model call over an OpenAI-compatible API**
 Point an OpenAI-compatible client at `$MLX_API_URL`;
 it routes capability-class aliases (`default`, `coding`, …) to the resident
 MLX model. The value is resolved from `services.aiStack.localRouterUrl`.
-Fabric and cecli use this endpoint. Qwen Code calls a selected
+Fabric uses this endpoint. Qwen Code calls a selected
 Qwen catalog entry's static resident server when the host has one; otherwise
 it keeps the local role or router capability path.
 

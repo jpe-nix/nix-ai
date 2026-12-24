@@ -231,16 +231,6 @@ in
     };
   };
 
-  cecli = {
-    imports = [
-      ../modules/ai-stack
-      ../modules/cecli
-    ];
-    _module.args = partialArgs {
-      inherit homelab-contracts;
-    };
-  };
-
   qwen-code = {
     imports = [
       ../modules/ai-stack
@@ -294,12 +284,5 @@ in
     _module.args = partialArgs {
       inherit llm-agents herdr-hail-src;
     };
-  };
-
-  maestro = {
-    imports = [
-      ../modules/maestro
-      ../modules/maintainer-profile.nix
-    ];
   };
 }
