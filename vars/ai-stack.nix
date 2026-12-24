@@ -83,21 +83,4 @@
       effectiveContextWindowPercent = 50;
     };
   };
-
-  # CLI tool version pins. Renovate updates each entry via the comment
-  # hint immediately above it. Used as Renovate-tracked sources of truth
-  # for non-nix-managed tools (currently: brew formulae).
-  cliVersions = {
-    # Qwen Code — Alibaba's terminal coding agent. Brew-installed via
-    # nix-darwin's homebrew.brews; this pin documents the expected
-    # version so consumers can sanity-check what brew has.
-    # renovate: datasource=github-releases depName=QwenLM/qwen-code
-    qwen-code = "0.29.3";
-
-    # LangGraph platform CLI — brew-installed via nix-darwin homebrew.brews;
-    # this pin documents the expected version so consumers can sanity-check
-    # what brew has.
-    # renovate: datasource=pypi depName=langgraph-cli
-    langgraph-cli = "0.4.31";
-  };
 }

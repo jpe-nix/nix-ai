@@ -71,7 +71,7 @@ actually implemented — to surface bugs at eval time.
 
 All agents read from the same source of truth: `vars/ai-stack.nix`.
 That file holds `agentDefaults`, `endpoints`, the non-secret Z.ai provider,
-model, and Doppler selectors under `zai`, `nodeports`, and `cliVersions`.
+model, and Doppler selectors under `zai`, and `nodeports`.
 `router.localOnlyApiKeyEnv` provides the shared environment-variable name for
 the Qwen Code and OpenCode local-only modes.
 The generated `~/.config/ai-stack/registry.json` also includes `models`
@@ -84,8 +84,8 @@ Code exports the model as `AGY_MODEL` for delegation hooks. The launcher and
 regression checks read these values from the registry; the launcher allows
 only the configured pair.
 
-A new agent must NOT hardcode model IDs, endpoint URLs, or version
-strings. Reach into the registry instead.
+A new agent must NOT hardcode model IDs or endpoint URLs. Reach into the
+registry instead. Version pins belong in `lib/versions.nix`.
 
 ## Brew-installed agents
 
@@ -176,8 +176,9 @@ or `modules/fabric/` to this pattern:
 - [ ] Split `default.nix` into the 4-5 standard sub-files.
 - [ ] Add `programs.<agent>.installVia` option, even if only one value
       is implemented today.
-- [ ] Remove any hardcoded model IDs / endpoint URLs / version strings
-      that should be in `vars/ai-stack.nix` (or already are).
+- [ ] Remove any hardcoded model IDs / endpoint URLs that should be in
+      `vars/ai-stack.nix` (or already are), and move version strings to
+      `lib/versions.nix`.
 - [ ] If the agent's preferred install source is brew, add it to
       `lib/homebrew.nix` under one default-off capability.
 - [ ] If the agent isn't in nixpkgs and brew isn't suitable, package
@@ -186,5 +187,5 @@ or `modules/fabric/` to this pattern:
       `home.activation` hook that calls `pip install`, `npm install`,
       `uv tool install`, or similar.
 - [ ] Write a README mirroring the qwen-code shape (What it
-      manages, Install matrix, Routing, Version pin).
+      manages, Install source, Model selection).
 - [ ] Verify with `nix flake check` and a real `darwin-rebuild switch`.

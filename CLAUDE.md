@@ -123,7 +123,7 @@ instead. Design decisions in [`docs/adr/`](docs/adr/README.md).
 - `modules/mcp/catalog.nix` — MCP server definitions
 - `modules/mlx/` — MLX inference server (mlx_lm.server LaunchAgent, CLI tools)
 - `modules/common/` — Shared permission engine and formatters
-- `vars/ai-stack.nix` — Central model/endpoint/version registry
+- `vars/ai-stack.nix` — Central model and endpoint registry
 - `lib/checks/` — Per-domain regression tests (lint, claude, mlx)
 
 ## MLX Ecosystem

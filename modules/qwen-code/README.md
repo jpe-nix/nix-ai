@@ -6,10 +6,8 @@ OpenAI/Anthropic/Gemini-compatible endpoint. Apache-2.0.
 
 ## What it manages
 
-- A soft activation check that the brew-installed `qwen` binary is on
-  PATH (only fires on darwin). The actual brew install lives in
-  nix-darwin's `homebrew.brews`, sourced from nix-ai's
-  capability-driven `lib.homebrewFor` flake output.
+- The `qwen` package, from the source that `programs.qwen-code.installVia`
+  names.
 - A generated `~/.qwen/settings.json` wired to the host's selected endpoint.
   Hosts with a static Qwen resident use its physical catalog ID; other hosts
   keep their existing local role or router capability names.
@@ -33,23 +31,17 @@ OpenAI/Anthropic/Gemini-compatible endpoint. Apache-2.0.
   the configured LiteLLM Local port plus the same outbound IP network as
   OpenCode. Other files in `~/.qwen` and other agents' config directories
   remain closed.
-- On non-darwin hosts the module short-circuits silently — no
-  install, no warning. Linux users need brew (or Linuxbrew) to use
-  qwen-code through this module.
+- On Linux the package runs without the Seatbelt profile, which needs macOS.
 
-## Install matrix
+## Install source
 
-| Order | Source | Implementation status |
-| --- | --- | --- |
-| 1 | nixpkgs | Not packaged upstream |
-| 2 | Local Nix derivation (`buildNpmPackage`) | Deferred — qwen-code's npm workspace + cross-platform `optionalDependencies` (six per-OS `@lydell/node-pty` wheels + transitive ENOTCACHED gaps) need deeper packaging work than this PR's scope |
-| 3 | Homebrew (`qwen-code`) | **Active** — formula lives in nix-darwin's `homebrew.brews` |
+| `installVia` | Package |
+| --- | --- |
+| `nixpkgs` (default) | The pinned nixpkgs release; every consumer gets it from the cache |
+| `llm-agents` | The newer release of the `llm-agents` flake input |
+| `brew` | None; the host supplies the binary |
 
-Per the repo's install-order rule. Brew works today — bottled,
-~9k installs/30d, Apache-2.0, deps are `node` + `ripgrep` (both
-already common). The `buildNpmPackage` path stays open as a future
-follow-up when someone has the cycles to handle the workspace
-optional-dep resolution properly.
+The version is the one of the chosen source.
 
 ## Model selection
 
@@ -110,11 +102,3 @@ programs.qwen-code.extraSettings = {
 
 The base `mlx-local-llama-swap` provider is preserved; new providers
 are appended.
-
-## Version pin
-
-Pinned in `vars/ai-stack.nix` under `cliVersions.qwen-code`. Renovate
-bumps the pin via the `# renovate: datasource=github-releases
-depName=QwenLM/qwen-code` comment hint. The brew install resolves to
-its own bottle version on each `brew update`; the pin in
-`cliVersions` is documentation of the expected version.
