@@ -1,0 +1,141 @@
+# shellcheck shell=bash
+# mac-cluster on|off|status: share one large model between both Macs, or go back.
+# Each Mac answers check, versions, leftovers and profile for itself; the coordinator asks the other one over SSH.
+
+state="$HOME/Library/Application Support/mlx-cluster"
+api=http://127.0.0.1:11440
+rank="gui/$UID/dev.mlx-cluster.rank"
+
+log() { echo "$(date -u +%H:%M:%SZ) $*" | tee -a "$state/mac-cluster.log"; }
+peer() { ssh -o BatchMode=yes -o ConnectTimeout=8 "$PEER" mac-cluster "$@"; }
+versions() { (cd "$OMLX"/lib/python*/site-packages && echo omlx-*.dist-info mlx*.dist-info "$(sw_vers -buildVersion)"); }
+wired_gb() { vm_stat | awk '/page size of/{p=$8} /wired down/{print int($4 * p / 1e9)}'; }
+deployments() { curl -fsS -m 10 "$api/admin/api/cluster/deployments" | jq -r ".deployments[] | $1"; }
+
+check() {
+  local counts pattern='ProtectionDomain = ([0-9]+).*Port = ([0-9]+)'
+  counts=$(ioclasscount AppleThunderboltRDMAProtectionDomain AppleThunderboltRDMAPort | tr '\n' ' ')
+  if ! [[ $counts =~ $pattern ]]; then
+    echo "refuse: the RDMA count is unreadable"
+  # The kernel itself holds one domain per port. A restart returns the others.
+  elif ((BASH_REMATCH[1] - BASH_REMATCH[2] + 1 + RDMA_RESERVE > RDMA_LIMIT)); then
+    echo "refuse: $((BASH_REMATCH[1] - BASH_REMATCH[2])) RDMA domains are lost; restart"
+  fi
+  if diskutil apfs listSnapshots / | grep MSUPrepareUpdate >/dev/null; then
+    echo "refuse: a macOS update waits for a restart"
+  fi
+  if [ "$(cat "$state/failed-boot" 2>/dev/null)" = "$(sysctl -n kern.bootsessionuuid)" ]; then
+    echo "refuse: a start failed since the last restart"
+  fi
+  df -Pk /System/Volumes/Data | awk 'NR == 2 && $4 / $2 < 0.05 {print "refuse: less than 5 % of the disk is free"}'
+  sysctl -n vm.swapusage | awk '$6 + 0 > 8000 {print "warning: more than 8 GB of swap in use"}'
+  sysctl -n kern.boottime | awk -v now="$(date +%s)" 'now - $4 > 14 * 86400 {print "warning: last restart more than 14 days ago"}'
+}
+
+leftovers() {
+  if pgrep -qf 'omlx\.cluster\.'; then echo "refuse: a cluster process still runs"; fi
+  if (($(wired_gb) > 12)); then echo "refuse: $(wired_gb) GB stay wired without a model; restart"; fi
+}
+
+# Asks both Macs, logs every reason, and fails on a refusal unless --force is given.
+both() {
+  local reasons
+  reasons=$({ "$0" "$1" || echo "refuse: no answer"; } | sed 's/^/this Mac: /')
+  reasons+=$'\n'$({ peer "$1" || echo "refuse: no answer"; } | sed 's/^/other Mac: /')
+  if [ "$1" = check ] && [ "$(versions)" != "$(peer versions)" ]; then
+    reasons+=$'\n'"both Macs: refuse: different versions of oMLX or macOS"
+  fi
+  while read -r reason; do [ -z "$reason" ] || log "$reason"; done <<<"$reasons"
+  if grep -q ': refuse: ' <<<"$reasons"; then
+    [ "${2:-}" = --force ] || return 1
+    log "going on because of --force"
+  fi
+}
+
+profile() {
+  local generation=/etc/mac-cluster/home limit=$NORMAL_WIRED_MB
+  if [ "$1" = cluster ]; then generation+=/specialisation/cluster limit=$CLUSTER_WIRED_MB; fi
+  sudo -n /usr/sbin/sysctl -w "iogpu.wired_limit_mb=$limit"
+  "$generation/activate" --driver-version 1
+  launchctl kickstart "gui/$UID/dev.mlx-cluster.maintenance-window" 2>/dev/null || true
+  if [ "$1" = normal ]; then
+    curl -fsS --retry 100 --retry-delay 3 --retry-connrefused -o /dev/null "$NORMAL_API/models"
+  fi
+}
+
+# Asks each app to quit, as its menu does, and prints the ones still open after 30 seconds.
+quit_apps() {
+  # shellcheck disable=SC2086 # one word per bundle identifier
+  osascript -l JavaScript - $QUIT_APPS <<'JXA'
+ObjC.import('AppKit')
+function run(ids) {
+  const open = () => ids.flatMap(id => $.NSRunningApplication.runningApplicationsWithBundleIdentifier(id).js)
+  open().forEach(app => app.terminate)
+  for (let i = 0; i < 30 && open().length; i++) delay(1)
+  return open().map(app => app.localizedName.js).join(', ')
+}
+JXA
+}
+
+# One real question. Only the right tool call counts.
+ask() {
+  jq -n --arg model "$1" '{model: $model, temperature: 0, max_tokens: 4000,
+    messages: [{role: "user", content: "Use the tool to multiply 17 by 23."}],
+    tools: [{type: "function", function: {name: "multiply", parameters: {type: "object",
+      properties: {a: {type: "integer"}, b: {type: "integer"}}, required: ["a", "b"]}}}]}' |
+    curl -fsS -m 1800 "$api/v1/chat/completions" -H 'content-type: application/json' --data-binary @- |
+    jq -e '.choices[0].message.tool_calls[0].function
+      | .name == "multiply" and (.arguments | fromjson | [.a, .b] | sort) == [17, 23]' >/dev/null
+}
+
+start() {
+  local open model
+  open=$(quit_apps)
+  [ -z "$open" ] || log "still open: $open"
+  peer profile cluster
+  profile cluster
+  both leftovers "$@"
+  curl -fsS --retry 200 --retry-delay 3 --retry-connrefused -o /dev/null "$api/health"
+  model=$(deployments .model | head -1)
+  log "loading ${model:?oMLX has no saved cluster plan}"
+  ask "$model"
+  log "on: the model answered with the right tool call"
+}
+
+case "${1:-}" in
+check | versions | leftovers) "$1" ;;
+profile) profile "$2" ;;
+start) start "${@:2}" ;;
+on)
+  both check "${2:-}" || exit 1
+  "$0" start "${2:-}" && exit
+  sysctl -n kern.bootsessionuuid >"$state/failed-boot"
+  log "the start failed; going back"
+  "$0" off
+  exit 1
+  ;;
+off)
+  for id in $(deployments '.deployment_id // .id'); do
+    curl -fsS -m 120 -o /dev/null -X POST "$api/admin/api/cluster/deployments/$id/unload" ||
+      log "the model is busy; stopping the server ends it"
+  done
+  launchctl bootout --wait "$rank" 2>/dev/null || true
+  both leftovers || exit 1
+  failed=0
+  peer profile normal || failed=1
+  profile normal || failed=1
+  ((failed)) || log "off: both model servers answer"
+  exit "$failed"
+  ;;
+status)
+  echo "cluster link: $(cat "$state/link-state")"
+  echo "this Mac: $(memory_pressure -Q | tail -1)"
+  echo "other Mac: $(ssh -o BatchMode=yes -o ConnectTimeout=8 "$PEER" memory_pressure -Q | tail -1)"
+  curl -fsS -m 10 "$api/admin/api/cluster/runtime" 2>/dev/null |
+    jq -r '[.. | objects | .aggregate_decode_tps // empty] | max // 0 | "tokens per second: \(.)"' || true
+  ;;
+*)
+  echo "usage: mac-cluster on [--force] | off | status" >&2
+  exit 64
+  ;;
+esac

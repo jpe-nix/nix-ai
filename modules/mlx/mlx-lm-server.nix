@@ -9,14 +9,6 @@
 # entire system. Every live uv process also held a shared lock on that cache,
 # so `uv cache prune` could never take the exclusive lock and exited 0 having
 # freed nothing — which is how it grew unnoticed.
-#
-# PROCESS SHAPE CHANGED — read before touching any pgrep/pkill consumer.
-# This used to exec `uv run ... python launcher`, giving
-# llama-swap -> uv run -> python, THREE pids. It now execs python directly, so
-# there are TWO. launchScriptBasename below is still the single source every
-# pattern derives from, and it is unchanged, so matchers keyed on it keep
-# working; anything keyed on "uv run" does not. See scripts/llama-swap-reap.sh
-# for what a silently-unmatched pattern cost last time (#1368).
 {
   pkgs,
   cfg,
@@ -76,8 +68,6 @@ in
     exec ${pkgs.uv}/bin/uvx --python ${uvPythonVersion} --from "${versions.mlxLmPrInstallSpec}" python -m mlx_lm.server "$@"
   '';
 
-  prLaunchScriptBasename = "mlx-lm-pr-server";
-
   pkg = pkgs.writeShellApplication {
     name = "mlx-lm-server";
     # replaceVars failed loudly when a placeholder went missing. Keep that:
@@ -88,16 +78,4 @@ in
       builtins.replaceStrings (builtins.attrNames substitutions) (builtins.attrValues substitutions)
         rawScript;
   };
-
-  # Basename of the in-process launcher this wrapper execs into. Single
-  # source that default.nix's modelServerProcessPattern.mlx-lm derives its
-  # pgrep/pkill pattern from, so the pattern can never silently drift from
-  # what this wrapper actually execs the way it did after this file's
-  # mlx-lm-launch.py replaced a direct mlx_lm.server invocation (#1368) —
-  # the pattern used to read "/mlx_lm\.server" and nobody updated it, so
-  # every pgrep/pkill consumer (llama-swap-launch.sh's old reap,
-  # mlx-status.sh, cluster-join.sh's quiesce reap) silently
-  # matched nothing for months. See scripts/llama-swap-reap.sh for the
-  # measured incident.
-  launchScriptBasename = baseNameOf (toString launcher);
 }

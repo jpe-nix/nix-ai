@@ -117,11 +117,6 @@
   # split fail this check for a reason that has nothing to do with the rule it
   # enforces. The exclusion stays narrow: it admits catalog
   # data files by name, nothing else in modules/mlx.
-  # modules/mlx/cluster-mode.nix (and its extracted option file
-  # modules/mlx/options-cluster.nix, which holds the clusterMode.model default)
-  # are the same kind of SSOT for the clustered-mode model: a different engine
-  # (mlx-lm, not vllm-mlx) with exactly one model, so the normal-mode catalog's
-  # role registry never references it.
   no-hardcoded-model-id = pkgs.runCommand "check-no-hardcoded-model-id" { } ''
     cd ${src}
     bad=$(grep -rnoE 'mlx-community/[A-Za-z0-9][^[:space:]"]*' \
@@ -129,8 +124,6 @@
       --exclude-dir=.git --exclude-dir=result --exclude-dir=.direnv . \
       | grep -vE 'lib/checks' \
       | grep -vE 'modules/mlx/catalog-data(-[a-z0-9-]+)?\.nix' \
-      | grep -vE 'modules/mlx/cluster-mode\.nix' \
-      | grep -vE 'modules/mlx/options-cluster\.nix' \
       | grep -vE 'mlx-community/test-model' || true)
     if [ -n "$bad" ]; then
       echo "ERROR: hardcoded physical MLX model id(s) found — use an ai-stack capability role instead:" >&2
