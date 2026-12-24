@@ -15,6 +15,19 @@
       ],
     },
     {
+      "description": [
+        "Track the oMLX release version and wheel sha256 together. The datasource",
+        "finds a release by its tag, so currentValue carries the tag prefix.",
+      ],
+      "customType": "regex",
+      "managerFilePatterns": ["/^lib\\/versions\\.nix$/"],
+      "matchStrings": [
+        '# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) tagPrefix=(?<tagPrefix>\\S+)\\n\\s*omlxVersion = "(?<omlxVersion>[^"]+)";\\n\\s*omlxWheelSha256 = "(?<currentDigest>[a-f0-9]{64})";',
+      ],
+      "currentValueTemplate": "{{{tagPrefix}}}{{{omlxVersion}}}",
+      "autoReplaceStringTemplate": "# renovate: datasource={{{datasource}}} depName={{{depName}}} tagPrefix=v\n  omlxVersion = \"{{{replace '^v' '' newValue}}}\";\n  omlxWheelSha256 = \"{{{newDigest}}}\";",
+    },
+    {
       // The hash-fix workflow runs nix-update from a commit-pinned flake reference
       // with its release tag in a trailing comment; both move together.
       "customType": "regex",

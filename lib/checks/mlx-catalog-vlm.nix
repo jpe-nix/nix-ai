@@ -6,7 +6,13 @@
 }:
 let
   c = hmConfigCatalog.config.programs.mlx;
-  inherit (import ../versions.nix) mlxVlmInstallSpec omlxInstallSpec omlxPythonVersion;
+  inherit (import ../versions.nix)
+    mlxVlmInstallSpec
+    omlxInstallSpec
+    omlxPythonVersion
+    omlxVersion
+    omlxWheelSha256
+    ;
   omlxServer = import ../../modules/mlx/omlx-server.nix {
     inherit pkgs;
     inherit omlxInstallSpec omlxPythonVersion;
@@ -102,9 +108,10 @@ in
 
   mlx-omlx-install-spec =
     assert
-      pkgs.lib.hasInfix "omlx-0.8.5-cp313-cp313-macosx_15_0_universal2.whl" omlxInstallSpec
-      && pkgs.lib.hasInfix "#sha256=435da683ba7d7ddefff139042b8efa8a1595be99dd5788527833b7f2010c8859" omlxInstallSpec
-      || throw "oMLX install spec must pin the tested 0.8.5 universal2 wheel and sha256";
+      pkgs.lib.hasInfix "omlx-${omlxVersion}-cp313-cp313-macosx_15_0_universal2.whl" omlxInstallSpec
+      && pkgs.lib.hasInfix "#sha256=${omlxWheelSha256}" omlxInstallSpec
+      && builtins.match ".*#sha256=[a-f0-9]{64}$" omlxInstallSpec != null
+      || throw "oMLX install spec must pin the ${omlxVersion} universal2 wheel and end with #sha256= followed by 64 lowercase hex characters";
     pkgs.runCommand "check-mlx-omlx-wrapper" { } ''
       wrapper=${omlxServer.pkg}/bin/omlx-model-server
       grep -F -- "--exclude-newer-package 'transformers=1 day'" "$wrapper"
