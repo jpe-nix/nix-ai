@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.89.0](https://github.com/jpe-nix/nix-ai/compare/v8.88.0...v8.89.0) (2026-12-24)
+
+
+### Features
+
+* **ci:** remove the unused agent jobs ([#3542](https://github.com/jpe-nix/nix-ai/issues/3542)) ([e7fd69f](https://github.com/jpe-nix/nix-ai/commit/e7fd69f076709a82af2a479c146ec800015cdabc))
+
 ## [8.88.0](https://github.com/jpe-nix/nix-ai/compare/v8.87.0...v8.88.0) (2026-12-24)
 
 
