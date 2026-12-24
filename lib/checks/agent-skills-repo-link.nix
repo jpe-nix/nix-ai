@@ -105,11 +105,12 @@
         # declarations still work and combine with remote-based selection.
         # Last, because this replaces GROUPS.json.
         printf '{"core":{"b":"%s/b"},"cribl":{"a":"%s/a"}}' "$store" "$store" > "$HOME/GROUPS.json"
-        for repo in cribl-ssh jpe-https cc-edge cc-stream cribl-name false-cribl false-cc manual declared; do
+        for repo in cribl-ssh jpe-https vct-https cc-edge cc-stream cribl-name false-cribl false-cc manual declared; do
           git init -q "$TMPDIR/$repo"
         done
         git -C "$TMPDIR/cribl-ssh" remote add origin git@github.com:Cribl-Community/example.git
         git -C "$TMPDIR/jpe-https" remote add origin https://github.com/jpe-cribl/example.git
+        git -C "$TMPDIR/vct-https" remote add origin https://github.com/vct-cribl/example.git
         git -C "$TMPDIR/cc-edge" remote add origin https://github.com/acme/cc-edge-example.git
         git -C "$TMPDIR/cc-stream" remote add origin git@github.com:acme/cc-stream-example.git
         git -C "$TMPDIR/cribl-name" remote add origin https://github.com/acme/cribl.git
@@ -120,7 +121,7 @@
         git -C "$TMPDIR/declared" remote add origin git@github.com:Cribl-Community/declared.git
         printf -- '---\nskill-groups: [core]\n---\n' > "$TMPDIR/declared/AGENTS.md"
 
-        for repo in cribl-ssh jpe-https cc-edge cc-stream cribl-name; do
+        for repo in cribl-ssh jpe-https vct-https cc-edge cc-stream cribl-name; do
           (cd "$TMPDIR/$repo" && agent-skill-groups link && [ "$(readlink .agents/skills/a)" = "$store/a" ])
         done
         [ "$(readlink "$TMPDIR/cribl-ssh/.claude/skills/a")" = "$store/a" ]
@@ -131,6 +132,13 @@
         (cd "$TMPDIR/declared" && agent-skill-groups link &&
           [ "$(readlink .agents/skills/a)" = "$store/a" ] &&
           [ "$(readlink .agents/skills/b)" = "$store/b" ])
+
+        # A folder that is not a repository links what its AGENTS.md declares,
+        # and nothing without one.
+        mkdir "$TMPDIR/plain" "$TMPDIR/empty"
+        printf -- '---\nskill-groups: [cribl]\n---\n' > "$TMPDIR/plain/AGENTS.md"
+        (cd "$TMPDIR/plain" && agent-skill-groups link && [ "$(readlink .claude/skills/a)" = "$store/a" ])
+        (cd "$TMPDIR/empty" && agent-skill-groups link && [ -z "$(ls -A)" ])
         touch "$out"
       '';
 }

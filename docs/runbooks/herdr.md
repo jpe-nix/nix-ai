@@ -30,9 +30,13 @@ Hail is disabled by default. Set `services.herdr.hail.enable = true` and
 an optional `allowedUsers` list. Set `services.herdr.hail.launchPrefix` to the
 host's runtime secret-injecting launcher; it must provide
 `SLACK_BOT_TOKEN` and `SLACK_APP_TOKEN` to the child process. The generated
-`config.json` contains only non-secret settings. Apply the next generation to
-start Hail as a separate LaunchAgent against the herdr socket; it does not use
-the interactive plugin host.
+`config.json` contains only non-secret settings. Set
+`services.herdr.hail.settings.contextLines` to `0` for notices that name the
+agent, its state, the session title and the folder but carry no screen text.
+List folders in `services.herdr.hail.settings.ignoreFolders` to keep agents
+working in those folders or their descendants from notifying at all. Apply the next
+generation to start Hail as a separate LaunchAgent against the herdr socket; it
+does not use the interactive plugin host.
 
 Check the service with
 `launchctl print gui/$(id -u)/dev.herdr.hail`, and read

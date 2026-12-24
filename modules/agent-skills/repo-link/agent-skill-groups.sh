@@ -2,6 +2,7 @@
 # Links declared skill groups and auto-selects `cribl` for recognized origins.
 #
 #   agent-skill-groups link [repo-root]    create/prune links (quiet, exit 0)
+#                                          default: the repository, else the current folder
 #   agent-skill-groups status [repo-root]  print declared groups and links
 #
 # Declaration: AGENTS.md frontmatter `skill-groups: [core, homelab]` (flow or
@@ -16,11 +17,10 @@
 # .mcp.json go into .git/info/exclude.
 
 cmd="${1:-link}"
-root="${2:-$(git rev-parse --show-toplevel 2>/dev/null || true)}"
+root="${2:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
 groups_file="${AGENT_SKILL_GROUPS_FILE:-$HOME/.agents/skills/GROUPS.json}"
 trees=(.agents/skills .claude/skills)
 
-[ -n "$root" ] || exit 0
 origin="$(git -C "$root" remote get-url origin 2>/dev/null || true)"
 origin="${origin#https://github.com/}"
 origin="${origin#ssh://git@github.com/}"
@@ -28,7 +28,7 @@ origin="${origin#git@github.com:}"
 origin="$(printf '%s' "${origin%.git}" | tr '[:upper:]' '[:lower:]')"
 auto_cribl=false
 case "$origin" in
-  cribl-community/* | jpe-cribl/* | */cribl | */cc-edge-* | */cc-stream-*) auto_cribl=true ;;
+  cribl-community/* | jpe-cribl/* | vct-cribl/* | */cribl | */cc-edge-* | */cc-stream-*) auto_cribl=true ;;
 esac
 [ -f "$root/AGENTS.md" ] || [ "$auto_cribl" = true ] || exit 0
 [ -f "$groups_file" ] || {

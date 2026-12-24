@@ -4,6 +4,7 @@ let
   helpers = import ./helpers.nix { inherit pkgs; };
   inherit (pkgs) lib;
   expectedContextLines = 12;
+  expectedIgnoreFolders = [ "/example-folder/" ];
   expectedSummarizer = {
     enabled = true;
     baseUrl = "http://127.0.0.1:11434/v1";
@@ -26,12 +27,16 @@ let
               maxInputChars
               ;
           };
+          services.herdr.hail.settings.ignoreFolders = expectedIgnoreFolders;
         }
       ];
     }).config.services.herdr.hail.renderedSettings;
 
   evalNixos =
-    summarizer:
+    {
+      summarizer ? { },
+      settings ? { },
+    }:
     (lib.evalModules {
       specialArgs = {
         inherit pkgs;
@@ -68,8 +73,10 @@ let
             stateDir = "/var/lib/herdr";
             socketPath = "/run/herdr/herdr.sock";
             onFailureUnit = null;
-            hail.enable = true;
-            hail.summarizer = summarizer;
+            hail = {
+              enable = true;
+              inherit summarizer settings;
+            };
           };
         }
       ];
@@ -77,13 +84,16 @@ let
 
   nixos = evalNixos { };
   nixosEnabled = evalNixos {
-    enable = true;
-    inherit (expectedSummarizer)
-      baseUrl
-      model
-      timeoutMs
-      maxInputChars
-      ;
+    summarizer = {
+      enable = true;
+      inherit (expectedSummarizer)
+        baseUrl
+        model
+        timeoutMs
+        maxInputChars
+        ;
+    };
+    settings.ignoreFolders = expectedIgnoreFolders;
   };
 in
 {
@@ -104,5 +114,12 @@ in
     assert lib.assertMsg (
       nixosEnabled.summarizer == expectedSummarizer
     ) "herdr-hail NixOS unit did not render the configured summarizer settings";
+    assert lib.assertMsg (
+      darwin.ignoreFolders == [ ] && nixos.ignoreFolders == [ ]
+    ) "herdr-hail must render an empty ignoreFolders list by default on Darwin and NixOS";
+    assert lib.assertMsg (
+      darwinEnabled.ignoreFolders == expectedIgnoreFolders
+      && nixosEnabled.ignoreFolders == expectedIgnoreFolders
+    ) "herdr-hail did not render the configured ignoreFolders on Darwin and NixOS";
     helpers.mkMarker "check-herdr-hail-context-regression" "herdr-hail renders bounded context and opt-in summarizer settings on Darwin and NixOS.";
 }
