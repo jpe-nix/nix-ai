@@ -42,6 +42,7 @@ let
         pollIntervalMs = 1500;
         contextSource = "visible";
         contextLines = 12;
+        ignoreFolders = [ ];
         slack = {
           enabled = false;
           allowedUsers = [ ];
