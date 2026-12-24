@@ -77,23 +77,6 @@ let
     '';
   };
 
-  # CI-time / operator tool: proves the shared router actually serves every
-  # alias in programs.litellmLocal.aliases. Not
-  # gated on litellmLocal.enable — it tests the upstream router directly, and
-  # a host with the local proxy disabled still wants to be able to run it.
-  aliasSubsetCheck = pkgs.writeShellApplication {
-    name = "litellm-alias-subset-check";
-    runtimeInputs = [
-      pkgs.curl
-      pkgs.python3
-      pkgs.gnugrep
-    ];
-    text = ''
-      LITELLM_ALIASES=${lib.escapeShellArg (lib.concatStringsSep " " aliases)} \
-        exec ${./../scripts/litellm-alias-subset-check.sh} "$@"
-    '';
-  };
-
   proxyScript = pkgs.writeShellScript "litellm-local-start" ''
     set -euo pipefail
     ${
@@ -122,10 +105,7 @@ let
   '';
 in
 {
-  inherit
-    aliasSubsetCheck
-    proxyScript
-    ;
+  inherit proxyScript;
   # Installed whenever the local proxy is enabled.
   enabledPackages = [
     fallbackProbe

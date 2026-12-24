@@ -18,10 +18,6 @@ graph TD
         COP["Copilot"]
     end
 
-    subgraph Orchestration["Orchestration Layer"]
-        MAE["Maestro\n(scheduled sessions)"]
-    end
-
     subgraph LocalInference["Local Inference — Apple Silicon"]
         LS["llama-swap proxy\n:11434"]
         WORKERS["MLX model-server workers\n(mlx-lm)\n:11436+"]
@@ -33,7 +29,6 @@ graph TD
 
     CC -->|stdio MCP| FAB_MCP["fabric-mcp"]
     CC -->|HTTP MCP| CRIBL["Cribl MCP\n:30030"]
-    MAE -->|claude subprocess| CC
 
     CC -->|Anthropic API| LL["Local LiteLLM proxy\n:4100 (loopback)"]
     CDX -->|per-alias profile only| LL
@@ -101,7 +96,6 @@ cluster-hosted Open WebUI.
 | GitHub Copilot CLI | `modules/copilot.nix` | CLI | Trusted folder configuration | `~/.copilot/config.json` |
 | MLX / llama-swap | `modules/mlx/` | HTTP :11434 | Local Apple Silicon inference | `~/.config/mlx/llama-swap.json` |
 | Fabric | `modules/fabric/` | CLI + HTTP :8180 | AI prompt pattern library | `~/.config/fabric/` |
-| Maestro | `modules/maestro/` | Cron → subprocess | Scheduled Claude sessions | `~/Maestro/Auto Run Docs/` |
 
 ## MCP Server Connectivity
 

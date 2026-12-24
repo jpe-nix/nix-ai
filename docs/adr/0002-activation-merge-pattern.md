@@ -43,7 +43,6 @@ Use **`home.file` symlinks** for config files that are read-only from the tool's
 - `~/.claude/plugins/marketplaces/<name>/` — plugin definitions (read-only)
 - `~/.claude/commands/`, `~/.claude/skills/`, `~/.claude/rules/` — slash commands, skills, rules
 - `~/.config/fabric/patterns/` — Fabric prompt patterns
-- `~/Maestro/Auto Run Docs/` — Maestro playbooks
 - `~/.copilot/config.json` — Copilot trusted folders (Copilot never writes here)
 - `~/.gemini/policies/nix-managed.toml` — permission rules (Gemini reads, never writes)
 

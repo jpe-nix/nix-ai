@@ -6,12 +6,6 @@
 # files) still match it exactly — asserted both ways, so a consumer silently
 # reintroducing an inline model name outside the list fails the build just as
 # a consumer silently dropping an alias would.
-#
-# What this canNOT prove: that the router actually serves every alias here.
-# That needs a live HTTP call, which a pure eval cannot make — see
-# lib/checks/scripts/litellm-alias-subset-check.sh for the CI-time
-# counterpart, which skips cleanly when no router credentials are in the
-# environment rather than silently passing.
 {
   pkgs,
   hmConfig,

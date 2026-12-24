@@ -6,14 +6,8 @@
 # USAGE:
 #   let
 #     aiCommon = import ./common { inherit lib config nix-claude-code; };
-#     geminiAllowedTools = aiCommon.formatters.gemini.formatAllowedTools aiCommon.permissions;
+#     claudeAllow = aiCommon.formatters.claude.formatAllowed aiCommon.permissions;
 #   in { ... }
-#
-# CRITICAL - Gemini tools.allowed vs tools.core:
-# Per the official Gemini CLI schema:
-# - tools.allowed = "Tool names that bypass the confirmation dialog" (AUTO-APPROVE)
-# - tools.core = "Allowlist to RESTRICT built-in tools" (LIMITS usage!)
-# Always use formatAllowedTools for auto-approval, NEVER for core!
 #
 # EXPORTS:
 # - permissions: Tool-agnostic command definitions
