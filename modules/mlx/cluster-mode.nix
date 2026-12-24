@@ -23,7 +23,8 @@ let
   };
 
   # shortcut: built by hand on both Macs, because no oMLX release is compiled for MLX 0.33, the first version that
-  # frees locked memory after a stop. Use the pinned release here when it is.
+  # frees locked memory after a stop. Its engine patches are kept in ~/.omlx-cluster/patches/window2. Use the pinned
+  # release here when it is.
   omlx = "${homeDirectory}/.omlx-cluster/venv";
 
   stopped = lib.filterAttrs (
@@ -71,7 +72,7 @@ in
             enable = true;
             config = {
               Label = "dev.mlx-cluster.rank";
-              ProgramArguments = lib.optional (cfg.appleInterpreter != null) cfg.appleInterpreter ++ [
+              ProgramArguments = [
                 "${omlx}/bin/omlx"
                 "serve"
                 "--base-path"
