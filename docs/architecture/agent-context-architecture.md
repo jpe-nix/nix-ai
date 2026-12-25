@@ -80,10 +80,10 @@ enabling a plugin for one skill buys its whole bundle. The direnv linker manages
 linker also selects groups by origin: `programs.agentSkills.originGroups` maps a
 regular expression on `owner/repository` to groups, so one entry covers every
 repository of an owner. These repos need no `AGENTS.md`. The default selects
-`cribl` for the Cribl organizations and repository families. Selected groups use the linker's normal
-group-derived MCP configuration. Outside a repository, the linker uses the
-current folder, so a folder of clones can declare groups in its own
-`AGENTS.md`.
+`cribl` for the Cribl organizations and repository families. Selected groups use
+the linker's normal group-derived MCP configuration. Outside a repository, the
+linker uses the current folder, so a folder of clones can declare groups in its
+own `AGENTS.md`.
 
 Link a skill needed in *every* repository into `~/.claude/skills` —
 `programs.agentSkills.claudeAlwaysListed`. Keep this list short: each entry is

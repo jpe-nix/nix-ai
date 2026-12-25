@@ -111,6 +111,16 @@ in
     # groups' skills — the lever that keeps a session's skill surface (and so
     # its context cost) proportional to the work. Naming an undefined group is
     # an eval-time error, not a silent no-op.
+    activeGroups = lib.mkOption {
+      type = lib.types.nullOr (lib.types.listOf lib.types.str);
+      default = null;
+      example = [
+        "core"
+        "iac"
+      ];
+      description = "Groups to deploy, or null to deploy every discovered skill.";
+    };
+
     originGroups = lib.mkOption {
       type = lib.types.attrsOf (lib.types.listOf lib.types.str);
       default = { };
@@ -120,18 +130,9 @@ in
       description = ''
         Regular expression on a repository's lowercase `owner/repository` ->
         groups the linker adds there, so one entry covers every repository of
-        an owner. AGENTS.md `skill-groups:` adds to the match.
+        an owner. AGENTS.md `skill-groups:` adds to the match. jq evaluates the
+        expressions: one that jq rejects stops the linker in every repository.
       '';
-    };
-
-    activeGroups = lib.mkOption {
-      type = lib.types.nullOr (lib.types.listOf lib.types.str);
-      default = null;
-      example = [
-        "core"
-        "iac"
-      ];
-      description = "Groups to deploy, or null to deploy every discovered skill.";
     };
 
     fromFlakeInputs = lib.mkOption {
