@@ -6,6 +6,7 @@
   cacheDir,
   modelDir,
   modelTrustRemoteCode ? { },
+  modelTtls ? { },
   defaultModel ? null,
   memoryGuardGb ? null,
 }:
@@ -20,17 +21,33 @@ let
   trustedModels = pkgs.lib.mapAttrs' (
     modelId: _: pkgs.lib.nameValuePair (apiName modelId) { trust_remote_code = true; }
   ) (pkgs.lib.filterAttrs (_: trustRemoteCode: trustRemoteCode) modelTrustRemoteCode);
+  onDemandTtls = pkgs.lib.filterAttrs (
+    modelId: ttl: modelId != defaultModel && ttl != null
+  ) modelTtls;
+  ttlModels = pkgs.lib.mapAttrs' (
+    modelId: ttl: pkgs.lib.nameValuePair (apiName modelId) { ttl_seconds = ttl; }
+  ) onDemandTtls;
+  allModelApiNames = pkgs.lib.unique (
+    builtins.attrNames trustedModels
+    ++ builtins.attrNames ttlModels
+    ++ pkgs.lib.optional (defaultModel != null) (apiName defaultModel)
+  );
   # Without is_default, oMLX answers requests that name no model with the
   # alphabetically first model in the HF cache.
   modelSettings = {
     version = 3;
-    models =
-      trustedModels
-      // pkgs.lib.optionalAttrs (defaultModel != null) {
-        ${apiName defaultModel} = (trustedModels.${apiName defaultModel} or { }) // {
-          is_default = true;
-        };
-      };
+    models = pkgs.lib.listToAttrs (
+      map (
+        name:
+        pkgs.lib.nameValuePair name (
+          (trustedModels.${name} or { })
+          // (ttlModels.${name} or { })
+          // pkgs.lib.optionalAttrs (defaultModel != null && name == apiName defaultModel) {
+            is_default = true;
+          }
+        )
+      ) allModelApiNames
+    );
   };
   modelSettingsFile = pkgs.writeText "omlx-model-settings.json" (builtins.toJSON modelSettings);
 in

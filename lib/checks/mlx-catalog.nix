@@ -6,7 +6,9 @@ let
   qwen4 = "mlx-community/Qwen4-35B-A3B-oQ6e-mtp";
   qwen4ApiName = "mlx-community--Qwen4-35B-A3B-oQ6e-mtp";
   mimo = "mlx-community/MiMo-V2.6-Distill-Qwen-9B-OptiQ-4bit";
-  ocr = "mlx-community/Unlimited-OCR-bf16";
+  mimoApiName = "mlx-community--MiMo-V2.6-Distill-Qwen-9B-OptiQ-4bit";
+  ocr = "mlx-community/GLM-OCR-bf16";
+  ocrApiName = "mlx-community--GLM-OCR-bf16";
   modelCatalog = import ../../modules/mlx/model-catalog.nix;
   localCatalog = import ../../modules/mlx/catalog-data.nix;
   qwen4Entry = localCatalog.qwen4-35b-a3b-mlx;
@@ -50,6 +52,25 @@ let
       entry.model;
   qwen35 = localCatalog.qwen35-9b;
   settings = c.omlxModelSettings;
+  hmConfigWithDefault = hmConfigCatalog.extendModules {
+    modules = [
+      {
+        programs.mlx.catalog = {
+          qwen4-35b-a3b-mlx.roles = pkgs.lib.mkForce [
+            "default"
+            "judge"
+          ];
+          glm-ocr.roles = [ "ocr" ];
+        };
+      }
+    ];
+  };
+  cDefault = hmConfigWithDefault.config.programs.mlx;
+  litellmCfg = hmConfigWithDefault.config.programs.litellmLocal.renderedConfig;
+  ocrRoute = pkgs.lib.findFirst (r: r.model_name == "glm-ocr-resident") null litellmCfg.model_list;
+  ocrGroup = pkgs.lib.findFirst (
+    g: g.group_name == "ocr"
+  ) null litellmCfg.router_settings.routing_groups;
   # The same command with the per-model guard stripped from the overrides:
   # what a catalog entry without memoryGuardGb compiles to.
   qwen4CmdWithoutGuard =
@@ -84,8 +105,16 @@ in
     assert
       settings.version == 3
       && settings.models.${qwen4ApiName}.trust_remote_code
-      && builtins.attrNames settings.models == [ qwen4ApiName ]
-      || throw "catalog: selected models with trustRemoteCode must render an oMLX model_settings.json entry";
+      && !(settings.models.${qwen4ApiName} ? ttl_seconds)
+      && settings.models.${ocrApiName}.ttl_seconds == 600
+      && settings.models.${mimoApiName}.ttl_seconds == mimoSwap.auto_unload_idle_seconds
+      &&
+        builtins.sort builtins.lessThan (builtins.attrNames settings.models) == [
+          ocrApiName
+          mimoApiName
+          qwen4ApiName
+        ]
+      || throw "catalog: oMLX model_settings.json must include trust_remote_code for Qwen4 (without ttl_seconds) and ttl_seconds for on-demand models";
     assert
       (settings.models.${qwen4ApiName}.is_default or false) == (c.defaultModel == qwen4)
       || throw "catalog: only an oMLX-served default-role model is oMLX's is_default model";
@@ -129,8 +158,30 @@ in
       && c.modelFlagOverrides.${mimo}.autoUnloadIdleSeconds == mimoSwap.auto_unload_idle_seconds
       || throw "catalog: MiMo backend and swap projections disagree with the shared model profile";
     assert
-      c.modelBackends.${ocr} == "mlx-vlm"
-      || throw "catalog: the OCR entry remains declared on its VLM backend";
+      c.modelBackends.${ocr} == "omlx"
+      && !(c.staticResidentContracts ? ${ocr})
+      && cDefault.staticResidentContracts.${ocr}.onDemand
+      &&
+        cDefault.staticResidentContracts.${ocr}.servicePort
+        == cDefault.staticResidentContracts.${qwen4}.servicePort
+      && !(hmConfigWithDefault.config.launchd.agents ? "mlx-static-resident-glm-ocr")
+      && !(hmConfigWithDefault.config.launchd.agents ? "mlx-static-resident-mimo-9b")
+      && cDefault.omlxModelSettings.models.${qwen4ApiName}.is_default
+      && !(cDefault.omlxModelSettings.models.${qwen4ApiName} ? ttl_seconds)
+      && ocrRoute != null
+      && ocrRoute.litellm_params.model == "custom_openai/${ocrApiName}"
+      &&
+        ocrRoute.litellm_params.api_base
+        == "http://127.0.0.1:${toString cDefault.staticResidentContracts.${qwen4}.servicePort}/v1"
+      && ocrRoute.litellm_params.max_parallel_requests == 2
+      && ocrRoute.litellm_params.timeout == 90
+      && ocrGroup != null
+      &&
+        ocrGroup.models == [
+          "glm-ocr-resident"
+          "ocr-homelab"
+        ]
+      || throw "catalog: on-demand GLM-OCR must get a contract only when default exists, share its port with no launchd agent, and route ocr through LiteLLM";
     assert
       builtins.match ".*--log-level INFO.*" uncataloguedCmd != null
       && builtins.match ".*--max-tokens 8192.*" uncataloguedCmd != null

@@ -32,4 +32,5 @@
   ./static-residents.nix
   ./cluster-mode.nix
   ./uv-cache-prune.nix
+  ./swap-model-prefetch.nix
 ]

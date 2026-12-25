@@ -11,11 +11,33 @@
 }:
 let
   derive = import ./derive.nix { inherit lib; };
+  defaultResidentName = lib.findFirst (
+    name:
+    let
+      entry = entryFor name;
+    in
+    enabled.${name}.class == "resident"
+    && entry ? servicePort
+    && (config.services.aiStack.models.default or null) == entry.model
+  ) null (lib.attrNames enabled);
+  defaultServicePort =
+    if defaultResidentName == null then null else (entryFor defaultResidentName).servicePort;
+  contractEntries = lib.filterAttrs (
+    name: sel:
+    let
+      entry = entryFor name;
+    in
+    (sel.class == "resident" && entry ? servicePort)
+    || (sel.class == "swap" && defaultServicePort != null)
+  ) enabled;
 in
 lib.mapAttrs' (
-  name: _sel:
+  name: sel:
   let
     entry = entryFor name;
+    onDemand = sel.class == "swap";
+    servicePort = if onDemand then defaultServicePort else entry.servicePort;
+    queueSize = entry.queueSize or 0;
     timeouts =
       if entry ? fixedTimeoutSeconds then
         {
@@ -43,15 +65,20 @@ lib.mapAttrs' (
   lib.nameValuePair entry.model {
     inherit (entry)
       model
-      servicePort
       maxOutputTokens
-      queueSize
       weightGb
       ;
+    inherit servicePort queueSize onDemand;
     contextWindowTokens = capContext entry.contextWindowTokens;
     concurrency = servedConcurrency entry;
     catalogKey = name;
-    launchdLabel = if roles ? default then "dev.mlx-model-server" else "dev.mlx-model-server.${name}";
+    launchdLabel =
+      if onDemand then
+        null
+      else if roles ? default then
+        "dev.mlx-model-server"
+      else
+        "dev.mlx-model-server.${name}";
     inherit backend serverModelName;
     maxInputTokens = capContext entry.contextWindowTokens - entry.maxOutputTokens;
     timeoutSeconds = timeouts.requestTimeoutSeconds;
@@ -59,4 +86,4 @@ lib.mapAttrs' (
     inherit roles;
     mode = entry.mode or null;
   }
-) (lib.filterAttrs (name: sel: sel.class == "resident" && (entryFor name) ? servicePort) enabled)
+) contractEntries
