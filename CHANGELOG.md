@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.91.0](https://github.com/jpe-nix/nix-ai/compare/v8.90.1...v8.91.0) (2026-12-25)
+
+
+### Features
+
+* **antigravity:** run commands without a prompt inside the sandbox ([#3569](https://github.com/jpe-nix/nix-ai/issues/3569)) ([8202fd6](https://github.com/jpe-nix/nix-ai/commit/8202fd6c9cb0f1fac597ac5625134697900e936f))
+
 ## [8.90.1](https://github.com/jpe-nix/nix-ai/compare/v8.90.0...v8.90.1) (2026-12-24)
 
 
