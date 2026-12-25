@@ -47,7 +47,7 @@ in
     wiredLimitMb = mkOption {
       type = types.ints.unsigned;
       default = 0;
-      description = "iogpu.wired_limit_mb while the cluster runs; 0 is the macOS default. Needs a matching sudo rule. A start needs this much memory available.";
+      description = "iogpu.wired_limit_mb while the cluster runs; 0 is the macOS default. Needs a matching sudo rule. A start needs all but 1 GiB of it available.";
     };
 
     standaloneWiredLimitMb = mkOption {

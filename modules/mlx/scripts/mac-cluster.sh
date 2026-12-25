@@ -49,10 +49,10 @@ check() {
   sysctl -n vm.swapusage | awk '$6 + 0 > 8000 {print "warning: more than 8 GB of swap in use"}'
   sysctl -n kern.boottime | awk -v now="$(date +%s)" 'now - $4 > 14 * 86400 {print "warning: last restart more than 14 days ago"}'
   # oMLX asks only for the finished size before a start and stops a load whose peak goes higher.
-  # The peak comes close to all the memory the cluster may wire.
+  # 12 loads peaked at 98.6 GiB at most with a wired limit of 100 GiB.
   available=$(available_mb)
-  if ((available < CLUSTER_WIRED_MB)); then
-    echo "refuse: loading needs $((CLUSTER_WIRED_MB / 1024)) GB, only $((available / 1024)) GB are available; close apps"
+  if ((available < CLUSTER_WIRED_MB - 1024)); then
+    echo "refuse: loading needs $((CLUSTER_WIRED_MB / 1024 - 1)) GB, only $((available / 1024)) GB are available; close apps"
   fi
 }
 

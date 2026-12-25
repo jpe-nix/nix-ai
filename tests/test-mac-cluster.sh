@@ -24,8 +24,8 @@ stub ../generation/specialisation/cluster/activate 'echo "activate cluster" >>"$
 stub ssh 'case "$*" in *" -R "*) echo "open port" >>"$CALLS"; exit "${NO_PORT:-0}" ;; *" -O exit "*) echo "close port" >>"$CALLS"; exit ;; esac
 [ -n "$PEER" ] && [ -z "${PEER_DOWN:-}" ] || exit 255
 while [ "$1" != peer ]; do shift; done; shift
-export PEER= DOMAINS=${PEER_DOMAINS:-3} BUILD=${PEER_BUILD:-A} WIRED=${PEER_WIRED:-100000} AVAILABLE=${PEER_AVAILABLE:-4096}; exec "$@"'
-stub ../omlx/bin/python 'echo "${AVAILABLE:-4096}"'
+export PEER= DOMAINS=${PEER_DOMAINS:-3} BUILD=${PEER_BUILD:-A} WIRED=${PEER_WIRED:-100000} AVAILABLE=${PEER_AVAILABLE:-3072}; exec "$@"'
+stub ../omlx/bin/python 'echo "${AVAILABLE:-3072}"'
 stub ioclasscount '[ -z "${BROKEN:-}" ] || exit 1
 echo "AppleThunderboltRDMAProtectionDomain = ${DOMAINS:-3}, AppleThunderboltRDMAPort = 3"'
 stub diskutil 'echo "Name: com.apple.os.update-${SNAPSHOT:-ABC}"'
@@ -77,8 +77,8 @@ refuse "full disk" "less than 5 % of the disk" DISK=4
 refuse "different versions" "different versions" PEER_BUILD=B
 refuse "no answer from the other Mac" "other Mac: refuse: no answer" PEER_DOWN=1
 
-refuse "too little memory for the load" "this Mac: refuse: loading needs 4 GB, only 3 GB" AVAILABLE=4095
-refuse "too little memory on the other Mac" "other Mac: refuse: loading needs 4 GB, only 3 GB" PEER_AVAILABLE=4095
+refuse "too little memory for the load" "this Mac: refuse: loading needs 3 GB, only 2 GB" AVAILABLE=3071
+refuse "too little memory on the other Mac" "other Mac: refuse: loading needs 3 GB, only 2 GB" PEER_AVAILABLE=3071
 
 cluster='sudo iogpu.wired_limit_mb=4096,activate cluster,launchctl kickstart,'
 normal='sudo iogpu.wired_limit_mb=1,activate normal,launchctl kickstart,'
