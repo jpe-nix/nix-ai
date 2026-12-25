@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.93.0](https://github.com/jpe-nix/nix-ai/compare/v8.92.0...v8.93.0) (2026-12-25)
+
+
+### Features
+
+* **mlx:** check the load peak and share the clustered model ([#3577](https://github.com/jpe-nix/nix-ai/issues/3577)) ([71a5673](https://github.com/jpe-nix/nix-ai/commit/71a5673588a04aacc37f887d26ae8d01055c8821))
+
 ## [8.92.0](https://github.com/jpe-nix/nix-ai/compare/v8.91.0...v8.92.0) (2026-12-25)
 
 
