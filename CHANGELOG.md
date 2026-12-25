@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.95.0](https://github.com/jpe-nix/nix-ai/compare/v8.94.0...v8.95.0) (2026-12-25)
+
+
+### Features
+
+* **agent-skills:** select skill groups by repository owner ([#3584](https://github.com/jpe-nix/nix-ai/issues/3584)) ([b9756eb](https://github.com/jpe-nix/nix-ai/commit/b9756eb43274a96f1061d9024e908a8fd52a2768))
+
 ## [8.94.0](https://github.com/jpe-nix/nix-ai/compare/v8.93.0...v8.94.0) (2026-12-25)
 
 
