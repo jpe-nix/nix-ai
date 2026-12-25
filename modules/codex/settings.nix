@@ -118,8 +118,6 @@ let
       ;
   };
 
-  optionalValue = key: value: lib.optionalAttrs (value != null) { ${key} = value; };
-
   litellmProfileTomls = import ./litellm-profiles.nix { inherit lib litellmLocal pkgs; };
 
   # Share Claude Code's telemetry configuration. Codex uses full signal URLs
@@ -175,15 +173,20 @@ let
       writable_roots = writableRoots;
     };
     mcp_servers = mcpServers;
+    # Every call resends the history and its tool output, so both are bounded.
+    model_auto_compact_token_limit = 180000;
+    tool_output_token_limit = 6000;
   }
-  // optionalValue "model" cfg.model
-  // optionalValue "model_provider" cfg.modelProvider
-  // optionalValue "model_reasoning_effort" cfg.modelReasoningEffort
-  // optionalValue "model_verbosity" cfg.modelVerbosity
-  // optionalValue "plan_mode_reasoning_effort" cfg.planModeReasoningEffort
-  // optionalValue "review_model" cfg.reviewModel
-  // optionalValue "service_tier" cfg.serviceTier
-  // optionalValue "web_search" cfg.webSearch
+  // lib.filterAttrs (_: value: value != null) {
+    inherit (cfg) model;
+    model_provider = cfg.modelProvider;
+    model_reasoning_effort = cfg.modelReasoningEffort;
+    model_verbosity = cfg.modelVerbosity;
+    plan_mode_reasoning_effort = cfg.planModeReasoningEffort;
+    review_model = cfg.reviewModel;
+    service_tier = cfg.serviceTier;
+    web_search = cfg.webSearch;
+  }
   // lib.optionalAttrs (specialist.registration != { }) { agents = specialist.registration; }
   // lib.optionalAttrs (features != { }) {
     inherit features;
