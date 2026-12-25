@@ -90,6 +90,11 @@ let
             onDemand = true;
           }
         )
-      ) (lib.filterAttrs (_: sel: sel.class == "swap") enabled);
+      ) (
+        lib.filterAttrs (
+          name: sel:
+          sel.class == "swap" && builtins.hasAttr (entryFor name).model cfg.omlxOnDemandTtls
+        ) enabled
+      );
 in
 residentContracts // onDemandContracts
