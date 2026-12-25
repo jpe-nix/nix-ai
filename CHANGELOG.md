@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.92.0](https://github.com/jpe-nix/nix-ai/compare/v8.91.0...v8.92.0) (2026-12-25)
+
+
+### Features
+
+* **mlx:** serve on-demand models from the shared role map on every host ([#3573](https://github.com/jpe-nix/nix-ai/issues/3573)) ([644f87c](https://github.com/jpe-nix/nix-ai/commit/644f87c7b2ec34e16efd5a1a3843fbb71714fea3))
+
 ## [8.91.0](https://github.com/jpe-nix/nix-ai/compare/v8.90.1...v8.91.0) (2026-12-25)
 
 
