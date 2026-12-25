@@ -21,7 +21,7 @@
             memoryGuardGb = 36;
           };
           mimo-9b.class = "swap";
-          unlimited-ocr = {
+          glm-ocr = {
             class = "swap";
             tweaks.ttl = 600;
           };

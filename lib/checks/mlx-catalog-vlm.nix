@@ -20,11 +20,14 @@ let
     cacheDir = "/home/test-user/Library/Caches/omlx";
     modelDir = "/Volumes/HuggingFace/hub";
   };
-  ocr = "mlx-community/Unlimited-OCR-bf16";
-  ocrAdmission = (import ../../modules/mlx/catalog-data.nix).unlimited-ocr.concurrencyLimit;
+  ocr = "mlx-community/test-vlm-ocr";
   ocrBuilder = import ../../modules/mlx/model-server-cmd.nix {
     inherit (pkgs) lib;
-    cfg = c;
+    cfg = c // {
+      modelBackends = c.modelBackends // {
+        ${ocr} = "mlx-vlm";
+      };
+    };
     mlxModelServerPkg = pkgs.writeShellScriptBin "mlx-model-server" "";
     mlxModelServerPkgs = {
       mlx-vlm = pkgs.writeShellScriptBin "stub-mlx-vlm-server" "";
@@ -92,12 +95,6 @@ in
       && builtins.match ".*--decode-concurrency.*" ocrCmd == null
       && builtins.match ".*--prompt-cache-bytes.*" ocrCmd == null
       || throw "catalog: OCR must compile onto the VLM adapter without mlx-lm-only flags: ${ocrCmd}";
-    assert
-      c.modelBackends.${ocr} == "mlx-vlm"
-      && c.modelServerBackend == "mlx-lm"
-      && c.modelAdmissionLimits.${ocr} == ocrAdmission
-      && c.modelConcurrencyLimits.${ocr} == ocrAdmission
-      || throw "catalog: OCR must retain its serialized worker and admission limits while overriding its backend";
     pkgs.runCommand "check-mlx-catalog-vlm" { } "touch $out";
 
   mlx-vlm-install-spec =

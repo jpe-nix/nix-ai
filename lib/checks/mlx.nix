@@ -20,7 +20,6 @@ in
       "huggingFaceHome"
       "maxTokens"
       "memoryHardLimitGb"
-      "models"
       "port"
       "prefillBatchSize"
       "proxy"
