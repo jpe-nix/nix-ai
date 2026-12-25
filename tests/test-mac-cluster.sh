@@ -10,7 +10,7 @@ trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/bin" "$work/home/Library/Application Support/mlx-cluster"
 export HOME="$work/home" CALLS="$work/calls" LATE="$work/late" PATH="$work/bin:$PATH"
 link="$HOME/Library/Application Support/mlx-cluster/link-state"
-mkdir -p "$work/omlx/lib/python3/site-packages/omlx-1.dist-info"
+mkdir -p "$work/omlx/lib/python3/site-packages/omlx-1.dist-info" "$work/omlx/bin"
 export PEER=peer OMLX="$work/omlx" RDMA_LIMIT=6 RDMA_RESERVE=5 CLUSTER_WIRED_MB=2 NORMAL_WIRED_MB=1
 export NORMAL_API=http://normal QUIT_APPS=app.example
 
@@ -21,9 +21,13 @@ mkdir -p "$work/generation/specialisation/cluster"
 stub ../generation/activate 'echo "activate normal" >>"$CALLS"'
 stub ../generation/specialisation/cluster/activate 'echo "activate cluster" >>"$CALLS"'
 # The other Mac runs the same commands, with PEER_* values and without a peer of its own.
-stub ssh '[ -n "$PEER" ] && [ -z "${PEER_DOWN:-}" ] || exit 255
+stub ssh 'case "$*" in *" -R "*) echo "open port" >>"$CALLS"; exit "${NO_PORT:-0}" ;; *" -O exit "*) echo "close port" >>"$CALLS"; exit ;; esac
+[ -n "$PEER" ] && [ -z "${PEER_DOWN:-}" ] || exit 255
 while [ "$1" != peer ]; do shift; done; shift
-export PEER= DOMAINS=${PEER_DOMAINS:-3} BUILD=${PEER_BUILD:-A} WIRED=${PEER_WIRED:-100000}; exec "$@"'
+export PEER= DOMAINS=${PEER_DOMAINS:-3} BUILD=${PEER_BUILD:-A} WIRED=${PEER_WIRED:-100000} CEILING=${PEER_CEILING:-95}; exec "$@"'
+# Each Mac can hold CEILING; the plan needs 92 on both.
+stub ../omlx/bin/python 'case "$2" in *ceiling_breakdown*) echo "${CEILING:-95}" ;;
+*) [ -n "${4:-}" ] || exit 1; [ "$3" -ge 92 ] && [ "$4" -ge 92 ] || echo "refuse: Model does not fit: $3 $4" ;; esac'
 stub ioclasscount '[ -z "${BROKEN:-}" ] || exit 1
 echo "AppleThunderboltRDMAProtectionDomain = ${DOMAINS:-3}, AppleThunderboltRDMAPort = 3"'
 stub diskutil 'echo "Name: com.apple.os.update-${SNAPSHOT:-ABC}"'
@@ -37,7 +41,7 @@ stub pkill 'echo "pkill $1" >>"$CALLS"'
 stub sleep 'rm -f "$LATE"'
 stub osascript 'cat >/dev/null; echo'
 stub sudo 'echo "sudo ${*: -1}" >>"$CALLS"; [ -z "${NO_SUDO:-}" ]'
-stub launchctl 'echo "launchctl $1" >>"$CALLS"'
+stub launchctl '[ "$1" = list ] || echo "launchctl $1" >>"$CALLS"'
 stub memory_pressure 'echo free'
 stub curl 'case "$*" in
 */chat/completions*) # The server knows a saved plan by its id, not by the path of its model.
@@ -75,15 +79,20 @@ refuse "full disk" "less than 5 % of the disk" DISK=4
 refuse "different versions" "different versions" PEER_BUILD=B
 refuse "no answer from the other Mac" "other Mac: refuse: no answer" PEER_DOWN=1
 
+refuse "a plan that does not fit here" "does not fit: 90 95" CEILING=90
+refuse "a plan that does not fit on the other Mac" "does not fit: 95 90" PEER_CEILING=90
+
 cluster='sudo iogpu.wired_limit_mb=2,activate cluster,launchctl kickstart,'
 normal='sudo iogpu.wired_limit_mb=1,activate normal,launchctl kickstart,'
 going=$cluster$cluster
-stop='unload,launchctl bootout,'
+on="${going}open port,"
+stop='close port,unload,launchctl bootout,'
 back=$stop$normal$normal
-expect "starts on both Macs" 0 "right tool call" "$going" mac-cluster on
-expect "warns and starts" 0 "warning: more than 8 GB of swap" "$going" SWAP=9000.00 mac-cluster on
-expect "warns about a long uptime" 0 "warning: last restart" "$going" BOOTED=1 mac-cluster on
-expect "--force goes on and is logged" 0 "going on because of --force" "$going" DISK=4 mac-cluster on --force
+expect "starts on both Macs" 0 "right tool call" "$on" mac-cluster on
+expect "starts without a way for the gate" 0 "does not reach the model" "$on" NO_PORT=255 mac-cluster on
+expect "warns and starts" 0 "warning: more than 8 GB of swap" "$on" SWAP=9000.00 mac-cluster on
+expect "warns about a long uptime" 0 "warning: last restart" "$on" BOOTED=1 mac-cluster on
+expect "--force goes on and is logged" 0 "going on because of --force" "$on" DISK=4 mac-cluster on --force
 expect "off keeps normal servers that never stopped" 0 "servers answer" "$back" WIRED=900000 mac-cluster off
 echo up >"$link"
 expect "off starts the normal profile" 0 "the normal model servers answer" "$back" mac-cluster off
