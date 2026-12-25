@@ -285,6 +285,10 @@ in
       inherit mcpServers;
       settings = {
         inherit trustedWorkspaces;
+        # A headless worker cannot answer a prompt. The sandbox gives its commands
+        # the workspace and temp directories, and no network.
+        enableTerminalSandbox = true;
+        toolPermission = "proceed-in-sandbox";
         permissions = {
           allow = allowRules;
           ask = askRules;

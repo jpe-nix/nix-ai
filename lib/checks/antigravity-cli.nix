@@ -190,6 +190,20 @@ in
         expected = true;
       }
       {
+        name = "antigravity-cli runs commands without a prompt only in its sandbox";
+        actual = {
+          inherit (settings) enableTerminalSandbox toolPermission;
+          sandboxExits = builtins.filter (
+            rule: builtins.match "(read_url|execute_url|unsandboxed)\\(.*" rule != null
+          ) settings.permissions.allow;
+        };
+        expected = {
+          enableTerminalSandbox = true;
+          toolPermission = "proceed-in-sandbox";
+          sandboxExits = [ ];
+        };
+      }
+      {
         name = "antigravity-cli.trustedWorkspaces";
         actual = settings.trustedWorkspaces;
         expected = expectedTrustedWorkspaces;
