@@ -1,12 +1,13 @@
 # shellcheck shell=bash
-# Links declared skill groups and auto-selects `cribl` for recognized origins.
+# Links the skill groups that a repository declares or that its origin selects.
 #
 #   agent-skill-groups link [repo-root]    create/prune links (quiet, exit 0)
 #                                          default: the repository, else the current folder
 #   agent-skill-groups status [repo-root]  print declared groups and links
 #
 # Declaration: AGENTS.md frontmatter `skill-groups: [core, homelab]` (flow or
-# block list). Cribl origins also select `cribl` without requiring AGENTS.md.
+# block list). ORIGIN-GROUPS.json beside GROUPS.json maps a regular expression on
+# the lowercase `owner/repository` to more groups, without requiring AGENTS.md.
 # Source: $HOME/.agents/skills/GROUPS.json, group -> name -> dir.
 # Targets: .agents/skills/<name> (Codex, Cursor, OpenCode, Antigravity, qwen)
 # and .claude/skills/<name> (Claude Code). Only symlinks into the Nix store are
@@ -26,11 +27,12 @@ origin="${origin#https://github.com/}"
 origin="${origin#ssh://git@github.com/}"
 origin="${origin#git@github.com:}"
 origin="$(printf '%s' "${origin%.git}" | tr '[:upper:]' '[:lower:]')"
-auto_cribl=false
-case "$origin" in
-  cribl-community/* | jpe-cribl/* | vct-cribl/* | */cribl | */cc-edge-* | */cc-stream-*) auto_cribl=true ;;
-esac
-[ -f "$root/AGENTS.md" ] || [ "$auto_cribl" = true ] || exit 0
+origin_file="$(dirname "$groups_file")/ORIGIN-GROUPS.json"
+origin_groups=""
+if [ -n "$origin" ] && [ -f "$origin_file" ]; then
+  origin_groups="$(jq -r --arg o "$origin" 'to_entries[] | select(.key as $p | $o | test($p)) | .value[]' "$origin_file")"
+fi
+[ -f "$root/AGENTS.md" ] || [ -n "$origin_groups" ] || exit 0
 [ -f "$groups_file" ] || {
   echo "agent-skill-groups: no $groups_file" >&2
   exit 0
@@ -56,8 +58,7 @@ frontmatter_list() {
   inlist { exit }
 ' AGENTS.md | tr -d "\"'"
 }
-declared="$(frontmatter_list skill-groups)"
-[ "$auto_cribl" = true ] && declared="${declared:+$declared }cribl"
+declared="$(printf '%s\n' "$(frontmatter_list skill-groups)" "$origin_groups" | sed '/^$/d' | sort -u)"
 
 # MCP servers: the frontmatter `mcp-servers:` list plus those the declared
 # groups imply (GROUP-MCP.json, group -> [server]). Managed servers are the

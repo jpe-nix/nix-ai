@@ -1,5 +1,5 @@
 # Regression check for the per-repository skill linker (modules/agent-skills/repo-link).
-{ pkgs }:
+{ pkgs, hmConfig }:
 {
   # The repo-level linker: links, prunes, leaves real directories alone, and
   # is idempotent, exercised against a throwaway repository and manifest.
@@ -14,6 +14,7 @@
           pkgs.git
           pkgs.jq
         ];
+        originGroups = builtins.toJSON hmConfig.config.programs.agentSkills.originGroups;
       }
       ''
         set -euo pipefail
@@ -105,6 +106,7 @@
         # declarations still work and combine with remote-based selection.
         # Last, because this replaces GROUPS.json.
         printf '{"core":{"b":"%s/b"},"cribl":{"a":"%s/a"}}' "$store" "$store" > "$HOME/GROUPS.json"
+        printf '%s' "$originGroups" > "$HOME/ORIGIN-GROUPS.json"
         for repo in cribl-ssh jpe-https vct-https cc-edge cc-stream cribl-name false-cribl false-cc manual declared; do
           git init -q "$TMPDIR/$repo"
         done

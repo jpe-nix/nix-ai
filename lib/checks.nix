@@ -126,7 +126,7 @@ in
 // (import ./checks/codex-otel.nix { inherit pkgs mkHmConfigWith; })
 // (import ./checks/opencode-otel.nix { inherit pkgs mkHmConfigWith; })
 // (import ./checks/opencode-sandbox.nix { inherit pkgs; })
-// (import ./checks/agent-skills-repo-link.nix { inherit pkgs; })
+// (import ./checks/agent-skills-repo-link.nix { inherit pkgs hmConfig; })
 // (import ./checks/agent-skills-groups.nix { inherit pkgs mkHmConfig; })
 // (import ./checks/manual-invoke-marking.nix { inherit pkgs src; })
 // (import ./checks/mattpocock-skills.nix {

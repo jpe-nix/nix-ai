@@ -54,10 +54,12 @@ rec {
     # frontend-design and canvas-design: any repository can produce a
     # diagram, a slide, a page or a chart, so these are tier 1 by
     # directive rather than by measured invocation count.
+    "ask-clerk"
     "canvas-design"
     "code-quality-standards"
     "commit-commands-commit"
     "delegate-to-ai"
+    "delegation-ladder"
     "frontend-design"
     "goal"
     "goal-prompt"
@@ -72,6 +74,7 @@ rec {
     # Discovery only: adopt a found skill through a flake input, never `skills add`.
     "find-skills"
     "handoff"
+    "monitoring-first"
     "native-first"
     "openbao-secrets"
     # Herdr pane messaging and Sheprd's browser, automation and mod skills,
@@ -210,6 +213,7 @@ rec {
     "replan"
     "retrospecting"
     "token-breakdown"
+    "work-management"
     "wrap-up"
     "wrap-up-docs"
   ];
@@ -255,13 +259,16 @@ rec {
     "ponytail-gain"
     "ponytail-help"
     "ponytail-review"
+    "ponytail-task-to-pr"
     "pre-publish-checker"
     "review-standards"
   ];
   nix = [
+    "capture-app-config"
     "nix-tool-policy"
   ];
   homelab = [
+    "ansible-conventions"
     "dell-idrac-bmc-ops"
     "homelab-runbooks"
     "infrastructure-standards"
@@ -271,6 +278,7 @@ rec {
     "orchestrate-infra"
     "proxmox-cluster-ops"
     "pxe-netboot"
+    "semaphore-converge"
     "sync-inventory"
     "terrakube-ops"
     "test-e2e"
@@ -288,6 +296,7 @@ rec {
     "app-brief"
     "app-implement"
     "app-validate"
+    "cribl-pack-conventions"
     "review-pr"
   ];
   # Topic-vocabulary group for monitoring and observability. Opt-in per repo
@@ -301,7 +310,7 @@ rec {
     "postmortem-aggregator"
     "postmortem-generator"
   ];
-  splunk = observability;
+  splunk = observability ++ [ "splunk-app-conventions" ];
   # Topic-vocabulary group for the codeql-resolver skills (repo-link maps the
   # `codeql` GitHub topic here) — opt-in per repo instead of bundled into `git`.
   security = [
@@ -335,6 +344,7 @@ rec {
     "openrouter-models"
     "perf-reclaim"
     "perf-snapshot"
+    "sandbox-subagent"
   ];
   docs = [
     "brand-guidelines"
