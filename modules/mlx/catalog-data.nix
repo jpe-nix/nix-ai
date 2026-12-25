@@ -6,6 +6,10 @@
 # KV geometry stay local.
 let
   modelCatalog = import ./model-catalog.nix;
+  # The role map binds `ocr` to the shared ggml-org/GLM-OCR-GGUF catalog entry;
+  # this entry is the oMLX-served snapshot of that same upstream model.
+  glmOcr = modelCatalog."ggml-org/GLM-OCR-GGUF";
+  glmOcrProfile = glmOcr.profiles.mlx;
   mimo = modelCatalog."mlx-community/MiMo-V2.6-Distill-Qwen-9B-OptiQ-4bit";
   mimoProfile = mimo.profiles.mlx;
   mimoSwap = mimoProfile.swap;
@@ -40,16 +44,16 @@ in
   # default-role resident on every Mac. The limits mirror the shared catalog
   # entry for this model; the pin keeps the snapshot the serving path loads.
   glm-ocr = {
-    model = "mlx-community/GLM-OCR-bf16";
+    model = glmOcr.name;
     backend = "omlx";
     revision = "24f15402e83baa0a80eeeaecf5480e172abc6f2e";
     weightGb = 2.3;
     args = [ ];
-    contextWindowTokens = 16384;
-    maxOutputTokens = 4096;
-    concurrency = 2;
-    queueSize = 2;
-    concurrencyLimit = 4;
+    contextWindowTokens = glmOcrProfile.context_window;
+    maxOutputTokens = glmOcrProfile.max_output_tokens;
+    concurrency = glmOcrProfile.max_parallel_requests;
+    queueSize = glmOcrProfile.queue_size;
+    concurrencyLimit = glmOcrProfile.max_parallel_requests + glmOcrProfile.queue_size;
     fixedTimeoutSeconds = 90;
     classes = {
       swap.flags = { };

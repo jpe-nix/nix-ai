@@ -7,8 +7,8 @@ let
   qwen4ApiName = "mlx-community--Qwen4-35B-A3B-oQ6e-mtp";
   mimo = "mlx-community/MiMo-V2.6-Distill-Qwen-9B-OptiQ-4bit";
   mimoApiName = "mlx-community--MiMo-V2.6-Distill-Qwen-9B-OptiQ-4bit";
-  ocr = "mlx-community/GLM-OCR-bf16";
-  ocrApiName = "mlx-community--GLM-OCR-bf16";
+  ocr = "ggml-org/GLM-OCR-GGUF";
+  ocrApiName = "ggml-org--GLM-OCR-GGUF";
   modelCatalog = import ../../modules/mlx/model-catalog.nix;
   localCatalog = import ../../modules/mlx/catalog-data.nix;
   qwen4Entry = localCatalog.qwen4-35b-a3b-mlx;
