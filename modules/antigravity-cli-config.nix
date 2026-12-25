@@ -63,26 +63,13 @@ let
         "command(${homeDir}/${skillRoot}/fast-subagent/scripts/fast-subagent.sh)"
       ];
 
-  # Antigravity checks the resolved Home Manager store path for instruction files.
-  hmStorePath =
-    file:
-    let
-      source = toString file.source;
-    in
-    if builtins.hasContext source then
-      source
-    else
-      builtins.path {
-        path = file.source;
-        name = config.lib.strings.storeFileName (baseNameOf source);
-      };
-  instructionPermissions = lib.mapAttrsToList (_: file: "read_file(${hmStorePath file})") (
-    lib.filterAttrs (
-      _: file:
-      builtins.match "\\.agents/[^/]+\\.md" file.target != null
-      || builtins.match "\\.gemini/(antigravity-cli/)?AGENTS\\.md" file.target != null
-    ) config.home.file
-  );
+  # The sandbox mounts these folders read-only, so the shell and the tools from Nix start inside it.
+  # The instruction files are links into the store.
+  nixPermissions = [
+    "read_file(/nix/store)"
+    "read_file(/etc/profiles/per-user)"
+    "read_file(/run/current-system)"
+  ];
 
   # A headless worker reads files under the git workspace root without prompting.
   workspacePermissions = [
@@ -219,7 +206,7 @@ let
   allowRules = lib.unique (
     commandRules permissions.allow
     ++ fastSubagentPermissions
-    ++ instructionPermissions
+    ++ nixPermissions
     ++ workspacePermissions
     ++ a2aPermissions
   );

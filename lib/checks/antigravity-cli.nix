@@ -231,7 +231,13 @@ in
         "command(mkfs)"
       ];
     in
-    assert builtins.any (rule: lib.hasPrefix "read_file(" rule) allow;
+    assert
+      builtins.all (path: builtins.elem "read_file(${path})" allow) [
+        "/nix/store"
+        "/etc/profiles/per-user"
+        "/run/current-system"
+      ]
+      || throw "Antigravity's sandbox must be able to read the folders its shell and tools start from";
     assert builtins.any (rule: lib.hasPrefix "command(" rule) allow;
     assert
       builtins.all (rule: builtins.elem rule deny) expectedDeny
