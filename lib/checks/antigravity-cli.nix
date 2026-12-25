@@ -190,7 +190,7 @@ in
         expected = true;
       }
       {
-        name = "antigravity-cli runs commands without a prompt only in its sandbox";
+        name = "antigravity-cli starts commands in its sandbox and allows no unsandboxed rule";
         actual = {
           inherit (settings) enableTerminalSandbox toolPermission;
           sandboxExits = builtins.filter (
