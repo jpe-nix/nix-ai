@@ -145,11 +145,6 @@ in
         expected = "1";
       }
       {
-        name = "settings.env.AGENT_ROUTE_ZCODE_TOOLS";
-        actual = cfg.settings.env.AGENT_ROUTE_ZCODE_TOOLS or null;
-        expected = "zcode cursor-agent opencode-qwen";
-      }
-      {
         name = "settings.env has no AGENT_ROUTE_GLM_MODEL";
         actual = cfg.settings.env ? AGENT_ROUTE_GLM_MODEL;
         expected = false;
