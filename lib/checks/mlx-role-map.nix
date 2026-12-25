@@ -64,14 +64,6 @@ let
     catalogEntry.profiles.mlx = { };
     mlxCatalogEntry = { };
   };
-  mlxVisionLanguageModel = import ../../lib/model-serving.nix {
-    catalogEntry = { };
-    mlxCatalogEntry.backend = "mlx-vlm";
-  };
-  mlxNativeVisionModel = import ../../lib/model-serving.nix {
-    catalogEntry = { };
-    mlxCatalogEntry.backend = "mlx-vlm-native";
-  };
   mlxAudioModel = import ../../lib/model-serving.nix {
     catalogEntry = { };
     mlxCatalogEntry.backend = "mlx-audio";
@@ -83,7 +75,7 @@ let
         endpoint = "/v1/embeddings";
       };
     };
-    mlxCatalogEntry.backend = "mlx-vlm";
+    mlxCatalogEntry.backend = "omlx";
   };
 
   stage0RoleMap = {
@@ -212,9 +204,6 @@ in
       && !laya.mlxChat
       && mlxLanguageModel.serving.backend == "mlx-lm"
       && mlxLanguageModel.mlxChat
-      && mlxVisionLanguageModel.serving.backend == "mlx-vlm"
-      && mlxVisionLanguageModel.mlxChat
-      && mlxNativeVisionModel.mlxChat
       && mlxAudioModel.mlxAudio
       && !mlxAudioModel.mlxChat
       && !embeddingOnChatBackend.mlxChat

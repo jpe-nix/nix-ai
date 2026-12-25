@@ -1,4 +1,4 @@
-# mlx-audio speech and transcription serving path, mirroring ./mlx-vlm-server.nix.
+# mlx-audio speech and transcription serving path.
 # mlx_audio.server has no --model flag, so callers pass only --host and --port.
 {
   pkgs,

@@ -74,16 +74,6 @@ rec {
             "--model"
             modelArg
           ];
-      mtp =
-        cfg.modelMtpProfiles.${modelId} or {
-          enable = false;
-          drafterModel = null;
-          draftKind = "mtp";
-          maxKvTokens = 131072;
-          maxNumSeqs = 1;
-          tokenQueueTimeoutSeconds = 1800;
-          draftBlockSize = null;
-        };
       overrides = cfg.modelFlagOverrides.${modelId} or { };
       unknown = lib.filter (k: !(lib.elem k overridableFlags)) (lib.attrNames overrides);
       c =
@@ -155,32 +145,6 @@ rec {
         "--prefill-step-size"
         (toString c.prefillBatchSize)
       ];
-      mlxVlmFlags = [ "--trust-remote-code" ];
-      mlxVlmNativeFlags = [
-        "--trust-remote-code"
-        "--max-tokens"
-        (toString effectiveMlxLmMaxTokens)
-        "--max-kv-size"
-        (toString mtp.maxKvTokens)
-      ]
-      ++ lib.optionals mtp.enable (
-        [
-          "--draft-model"
-          mtp.drafterModel
-        ]
-        ++ lib.optionals (mtp.draftKind != null) [
-          "--draft-kind"
-          mtp.draftKind
-        ]
-        ++ [
-          "--max-num-seqs"
-          (toString mtp.maxNumSeqs)
-        ]
-      )
-      ++ lib.optionals (mtp.enable && mtp.draftBlockSize != null) [
-        "--draft-block-size"
-        (toString mtp.draftBlockSize)
-      ];
       # oMLX's model_settings.json has no per-model memory key (unknown keys
       # are dropped on load); the guard exists only as the per-process
       # --memory-guard-gb. Every oMLX resident is its own process, so the
@@ -210,8 +174,6 @@ rec {
           mlx-lm = mlxLmFlags;
           mlx-lm-pr = mlxLmPrFlags;
           omlx = omlxFlags;
-          mlx-vlm = mlxVlmFlags;
-          mlx-vlm-native = mlxVlmNativeFlags;
           mlx-audio = [ ];
           llama-cpp = llamaCppFlags;
         }

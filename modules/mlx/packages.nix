@@ -10,7 +10,6 @@ let
     cfg
     mlxModelServerPkg
     parakeetMlxVersion
-    mlxVlmInstallSpec
     apiUrl
     clientApiUrl
     uvPythonVersion
@@ -88,10 +87,6 @@ in
             exec ${pkgs.uv}/bin/uvx --python ${uvPythonVersion} --from "parakeet-mlx==${parakeetMlxVersion}" parakeet-mlx "$@"
           '';
         })
-
-        (pkgs.writeShellScriptBin "mlx-vlm-generate" ''
-          exec ${pkgs.uv}/bin/uvx --python ${uvPythonVersion} --from "${mlxVlmInstallSpec}" mlx_vlm.generate "$@"
-        '')
 
         (pkgs.writeShellScriptBin "vllm-mlx" ''
           exec ${pkgs.uv}/bin/uvx --python ${uvPythonVersion} --from "vllm-mlx==${vllmMlxVersion}" vllm-mlx "$@"

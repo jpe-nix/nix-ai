@@ -26,15 +26,13 @@
         "mlx-lm"
         "mlx-lm-pr"
         "omlx"
-        "mlx-vlm"
-        "mlx-vlm-native"
         "mlx-audio"
         "llama-cpp"
       ]
     );
     default = { };
     example = lib.literalExpression ''
-      { "mlx-community/<vision-language-model>" = "mlx-vlm"; }
+      { "mlx-community/<vision-language-model>" = "omlx"; }
     '';
     description = "Per-physical-model override of programs.mlx.modelServerBackend, for models the host backend cannot serve.";
   };

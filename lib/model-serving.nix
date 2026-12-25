@@ -21,8 +21,6 @@ let
     && builtins.elem backend [
       "mlx-lm"
       "mlx-lm-pr"
-      "mlx-vlm"
-      "mlx-vlm-native"
       "omlx"
       "llama-cpp"
     ]

@@ -100,7 +100,6 @@ in
   # mlx-core group).
   # renovate: datasource=pypi depName=parakeet-mlx
   parakeetMlx = "0.8.0";
-  mlxVlmInstallSpec = "mlx-vlm==${uvLock.version "mlx-vlm"}";
   inherit omlxVersion;
   inherit omlxWheelSha256;
   # The release wheel is built for CPython 3.13; change both together.

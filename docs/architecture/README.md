@@ -50,7 +50,7 @@ Per-secret runbooks live there and in the private docs repo.
 
 ### [mlx-stack.md](mlx-stack.md)
 
-The three user-facing MLX tools (parakeet-mlx, mlx-vlm, mlx-lm) and their shared library
+The three user-facing MLX tools (parakeet-mlx, omlx, mlx-lm) and their shared library
 dependencies. Includes the dependency graph, version management strategy, and operational
 notes covering tool-call parsing, idle eviction, and MoE vs dense throughput.
 

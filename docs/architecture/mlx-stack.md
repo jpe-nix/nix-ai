@@ -8,10 +8,10 @@ plus shared libraries and operational behaviour.
 | Role | Package | Purpose | Install Method |
 | ---- | ------- | ------- | -------------- |
 | Ears (Audio) | `parakeet-mlx` | Real-time speech-to-text | `uvx` wrapper (Nix derivation) |
-| Eyes (Vision) | `mlx-vlm` | Screen/camera image analysis | `uvx` wrapper (Nix derivation) |
+| Eyes (Vision) | `omlx` | Screen/camera image analysis and chat | `uvx` wrapper (static-resident LaunchAgents) |
 | Brain (LLM) | `mlx-lm` (`mlx_lm.server`) | LLM inference API server | Nix store (static-resident LaunchAgents) |
 
-`mlx-lm` is the text backend. A vision-language model may opt into `mlx-vlm` per model through
+`mlx-lm` is the text backend. Vision-language models run on `omlx`, selected per model through
 `programs.mlx.modelBackends`.
 
 ## Dependency Graph
@@ -21,7 +21,7 @@ graph TD
     subgraph "MLX Inference Stack"
         subgraph "User-Facing Tools"
             EARS["Ears — parakeet-mlx<br/><i>Speech-to-text</i>"]
-            EYES["Eyes — mlx-vlm<br/><i>Vision analysis</i>"]
+            EYES["Eyes — omlx<br/><i>Vision and chat</i>"]
             BRAIN["Brain — mlx_lm.server<br/><i>LLM inference API</i>"]
         end
 
@@ -38,17 +38,15 @@ graph TD
 
     subgraph "System Dependencies"
         FFMPEG["ffmpeg"]
-        OPENCV["opencv-python"]
     end
 
     EARS --> MLX
     EARS --> HF_HUB
     EARS --> FFMPEG
 
-    EYES --> MLX_LM
     EYES --> MLX
     EYES --> TRANSFORMERS
-    EYES --> OPENCV
+    EYES --> HF_HUB
 
     BRAIN --> MLX_LM
     BRAIN --> TRANSFORMERS
@@ -72,7 +70,7 @@ Two delivery paths, split by whether a working Nix package exists:
 | --------- | -------- | --- |
 | `mlx`, `mlx-lm`, `transformers` | Nix store (`modules/mlx/python-overlay.nix`) | Always-running serving path; needs dedup and GC |
 | `parakeet-mlx` | `uvx` wrapper | Not packaged in nixpkgs |
-| `mlx-vlm` | `uvx` wrapper | nixpkgs lags the pinned version |
+| `omlx` | `uvx` wrapper | Installed from the pinned release wheel |
 
 The serving stack moved off `uv run --with` because uv's cache is append-only
 by design: every distinct resolution mints a COMPLETE venv (~1.4 GB, hardlink
@@ -131,7 +129,6 @@ for a small MoE, ~60-120s for a 120B model.
 one's limits come from its catalog entry
 (`modules/mlx/catalog-data-residents.nix`):
 
-- A native mlx-vlm server caps each stream's KV window with `--max-kv-size`.
 - An mlx-lm server pins its prompt cache with `--prompt-cache-bytes`.
 - An mlx-audio server takes no `--model` flag and no revision pin. It loads the
   repo id that a request names.
