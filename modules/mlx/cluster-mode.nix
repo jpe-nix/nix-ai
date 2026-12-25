@@ -10,7 +10,7 @@
   ...
 }:
 let
-  inherit (mlxShared) cfg apiUrl;
+  inherit (mlxShared) cfg;
   ncfg = cfg.clusterMode;
   inherit (import ./serving-label.nix { inherit lib; }) isServingLabel;
   inherit (config.home) homeDirectory;
@@ -54,7 +54,7 @@ in
           RDMA_RESERVE = ncfg.rdma.reserve;
           CLUSTER_WIRED_MB = ncfg.wiredLimitMb;
           NORMAL_WIRED_MB = ncfg.standaloneWiredLimitMb;
-          NORMAL_API = apiUrl;
+          NORMAL_API = config.programs.litellmLocal.localEndpoint;
           QUIT_APPS = lib.concatStringsSep " " ncfg.quiesce.apps;
         };
         text = builtins.readFile ./scripts/mac-cluster.sh;

@@ -14,11 +14,17 @@ let
       lib.filter (agent: agent.enable) (lib.attrValues config.launchd.agents)
     );
   stopped = lib.subtractLists (labels cluster) (labels normal);
+  command = lib.findFirst (package: lib.getName package == "mac-cluster") null normal.home.packages;
   link = config: config.home.file."Library/Application Support/mlx-cluster/link-state".text;
 in
 {
   mlx-cluster =
     assert link normal == "down" && link cluster == "up";
+    # `off` waits for a server that runs in the normal mode.
+    assert lib.any (
+      contract:
+      lib.hasInfix "NORMAL_API=http://127.0.0.1:${toString contract.servicePort}/v1\n" command.text
+    ) (lib.attrValues normal.programs.mlx.staticResidentContracts);
     assert lib.subtractLists (labels normal) (labels cluster) == [ "dev.mlx-cluster.rank" ];
     assert lib.elem "dev.mlx-model-server" stopped && lib.elem "dev.litellm-local" stopped;
     assert !(lib.any (lib.hasPrefix "dev.mlx-model-server") (labels cluster));
