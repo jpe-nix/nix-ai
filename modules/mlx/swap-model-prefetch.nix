@@ -19,7 +19,7 @@ in
       lib.concatMapStrings (entry: ''
         run env HF_HOME=${lib.escapeShellArg cfg.huggingFaceHome} HF_HUB_DISABLE_IMPLICIT_TOKEN=1 \
           ${pkgs.uv}/bin/uvx --from huggingface-hub==${versions.huggingfaceHub} \
-          hf download ${entry.model} --revision ${entry.revision} --max-workers 1 || true
+          hf download ${lib.escapeShellArg entry.model} --revision ${lib.escapeShellArg entry.revision} --max-workers 1 || true
       '') pinned
     );
   };
