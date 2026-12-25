@@ -23,6 +23,13 @@
       description = "oMLX memory guard ceiling in GB, derived from clusterMode.standaloneWiredLimitMb; null when the host sets no wired cap.";
     };
 
+    omlxOnDemandTtls = lib.mkOption {
+      type = lib.types.attrsOf lib.types.ints.unsigned;
+      default = { };
+      internal = true;
+      description = "The per-model TTLs written as oMLX ttl_seconds (on-demand models only; the default resident is excluded).";
+    };
+
     defaultModel = lib.mkOption {
       type = lib.types.str;
       inherit (config.services.aiStack.models) default;

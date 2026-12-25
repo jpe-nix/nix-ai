@@ -167,6 +167,10 @@ in
       && c.modelAdmissionLimits.${ocr} == 4
       || throw "catalog: the on-demand OCR entry must select oMLX with its catalog concurrency and bounded admission";
     assert
+      c.omlxOnDemandTtls ? ${ocr}
+      && !(c.omlxOnDemandTtls ? ${qwen4})
+      || throw "catalog: omlxOnDemandTtls must include on-demand OCR and exclude the default oMLX resident";
+    assert
       builtins.match ".*--log-level INFO.*" uncataloguedCmd != null
       && builtins.match ".*--max-tokens 8192.*" uncataloguedCmd != null
       &&

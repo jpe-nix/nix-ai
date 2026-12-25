@@ -10,7 +10,11 @@
 let
   cfg = config.programs.mlx;
   versions = import ../../lib/versions.nix;
-  onDemandModels = lib.attrNames (lib.removeAttrs cfg.modelTtls [ cfg.defaultModel ]);
+  # Use the exact TTL set written as oMLX ttl_seconds so the cache matches the
+  # server. The default resident (which may itself be an oMLX model) is excluded
+  # by omlx-server.nix before it reaches omlxOnDemandTtls.
+  onDemandTtls = cfg.omlxOnDemandTtls;
+  onDemandModels = lib.attrNames onDemandTtls;
   downloads = map (modelId: {
     inherit modelId;
     revision = cfg.modelRevisions.${modelId} or null;

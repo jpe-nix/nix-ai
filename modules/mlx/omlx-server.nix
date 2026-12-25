@@ -26,6 +26,8 @@ let
   onDemandTtls = pkgs.lib.removeAttrs modelTtls (
     pkgs.lib.optionals (defaultModel != null) [ defaultModel ]
   );
+  # Expose the on-demand TTLs so the download module can match the server
+  # exactly: a non-omlx default model keeps the default resident in modelTtls.
   onDemandSettings = pkgs.lib.mapAttrs' (
     modelId: ttl:
     let
@@ -50,6 +52,9 @@ let
 in
 {
   omlxModelSettings = modelSettings;
+  # The exact set of TTLs written as ttl_seconds (resident default excluded).
+  # on-demand-download.nix uses this to decide which models to cache.
+  omlxOnDemandTtls = onDemandTtls;
   inherit memoryGuardGb;
   pkg = pkgs.writeShellScriptBin "omlx-model-server" ''
     settings_file=${modelSettingsFile}

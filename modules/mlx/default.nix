@@ -91,6 +91,7 @@ in
 
   programs.mlx.omlxModelSettings = omlxServer.omlxModelSettings;
   programs.mlx.omlxMemoryGuardGb = omlxServer.memoryGuardGb;
+  programs.mlx.omlxOnDemandTtls = omlxServer.omlxOnDemandTtls;
 
   # A serving agent whose launchd override is disabled stays down across converges,
   # so every declared serving label is enabled before the agents are set up.
