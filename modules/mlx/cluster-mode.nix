@@ -64,7 +64,6 @@ in
           RDMA_LIMIT = ncfg.rdma.limit;
           RDMA_RESERVE = ncfg.rdma.reserve;
           CLUSTER_WIRED_MB = ncfg.wiredLimitMb;
-          LOAD_PEAK_MB = ncfg.loadPeakMb;
           NORMAL_WIRED_MB = ncfg.standaloneWiredLimitMb;
           NORMAL_API = config.programs.litellmLocal.localEndpoint;
           QUIT_APPS = lib.concatStringsSep " " ncfg.quiesce.apps;

@@ -11,7 +11,7 @@ mkdir -p "$work/bin" "$work/home/Library/Application Support/mlx-cluster"
 export HOME="$work/home" CALLS="$work/calls" LATE="$work/late" PATH="$work/bin:$PATH"
 link="$HOME/Library/Application Support/mlx-cluster/link-state"
 mkdir -p "$work/omlx/lib/python3/site-packages/omlx-1.dist-info" "$work/omlx/bin"
-export PEER=peer OMLX="$work/omlx" RDMA_LIMIT=6 RDMA_RESERVE=5 CLUSTER_WIRED_MB=2 LOAD_PEAK_MB=4096 NORMAL_WIRED_MB=1
+export PEER=peer OMLX="$work/omlx" RDMA_LIMIT=6 RDMA_RESERVE=5 CLUSTER_WIRED_MB=4096 NORMAL_WIRED_MB=1
 export NORMAL_API=http://normal QUIT_APPS=app.example
 
 stub() { printf '#!%s\n%s\n' "$BASH" "$2" >"$work/bin/$1" && chmod +x "$work/bin/$1"; }
@@ -80,7 +80,7 @@ refuse "no answer from the other Mac" "other Mac: refuse: no answer" PEER_DOWN=1
 refuse "too little memory for the load" "this Mac: refuse: loading needs 4 GB, only 3 GB" AVAILABLE=4095
 refuse "too little memory on the other Mac" "other Mac: refuse: loading needs 4 GB, only 3 GB" PEER_AVAILABLE=4095
 
-cluster='sudo iogpu.wired_limit_mb=2,activate cluster,launchctl kickstart,'
+cluster='sudo iogpu.wired_limit_mb=4096,activate cluster,launchctl kickstart,'
 normal='sudo iogpu.wired_limit_mb=1,activate normal,launchctl kickstart,'
 going=$cluster$cluster
 on="${going}open port,"
