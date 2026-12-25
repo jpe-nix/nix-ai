@@ -84,32 +84,6 @@
       '';
     };
 
-    models = lib.mkOption {
-      type = lib.types.attrsOf (
-        lib.types.submodule {
-          options = {
-            extraArgs = lib.mkOption {
-              type = lib.types.listOf lib.types.str;
-              default = [ ];
-              description = "Additional arguments for the selected MLX model server";
-            };
-            ttl = lib.mkOption {
-              type = lib.types.ints.unsigned;
-              default = 0;
-              description = "Seconds of idle time before unloading. 0 = use proxy.idleTtl default.";
-            };
-            aliases = lib.mkOption {
-              type = lib.types.listOf lib.types.str;
-              default = [ ];
-              description = "Alternative model names that route to this model";
-            };
-          };
-        }
-      );
-      default = { };
-      description = "Additional non-resident models available for on-demand switching via llama-swap proxy. These form the swap tier; they are loaded only when requested and can carry their own TTLs, aliases, and serve-flag overrides.";
-    };
-
     # modelExtraArgs — extra selected-server arguments for REGISTRY models, keyed by
     # physical model id. The role registry (services.aiStack.models) builds one
     # backend per unique physical model with uniform global flags; this is the
@@ -117,7 +91,6 @@
     # e.g. a host serving gpt-oss (--tool-call-parser harmony) alongside a
     # Qwen coder (--tool-call-parser qwen3_coder) sets the global
     # toolCallParser to null and pins one parser per physical id here.
-    # (cfg.models.*.extraArgs already covers ad-hoc non-registry models.)
     modelExtraArgs = lib.mkOption {
       type = lib.types.attrsOf (lib.types.listOf lib.types.str);
       default = { };

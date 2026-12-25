@@ -188,7 +188,6 @@ in
         session.MLX_RESIDENT_MODEL_LIMITS_FILE
         == "${hmConfigStaticServing.config.home.homeDirectory}/.config/mlx/resident-model-limits.json"
       && cfg.modelTtls == { }
-      && cfg.models == { }
       && !(builtins.any (
         agent: builtins.elem "--auto-unload-idle-seconds" agent.config.ProgramArguments
       ) residentAgents)
