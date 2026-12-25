@@ -11,6 +11,8 @@
 }:
 let
   derive = import ./derive.nix { inherit lib; };
+  backendOf = entry: cfg.modelBackends.${entry.model} or cfg.modelServerBackend;
+  # Only an oMLX default server can load an on-demand model from the Hugging Face cache.
   defaultResidentName = lib.findFirst (
     name:
     let
@@ -18,6 +20,7 @@ let
     in
     enabled.${name}.class == "resident"
     && entry ? servicePort
+    && backendOf entry == "omlx"
     && (config.services.aiStack.models.default or null) == entry.model
   ) null (lib.attrNames enabled);
   defaultServicePort =
@@ -28,7 +31,7 @@ let
       entry = entryFor name;
     in
     (sel.class == "resident" && entry ? servicePort)
-    || (sel.class == "swap" && defaultServicePort != null)
+    || (sel.class == "swap" && backendOf entry == "omlx" && defaultServicePort != null)
   ) enabled;
 in
 lib.mapAttrs' (
@@ -56,7 +59,7 @@ lib.mapAttrs' (
           concurrency = servedConcurrency entry;
         };
     roles = lib.filterAttrs (_: model: model == entry.model) config.services.aiStack.models;
-    backend = cfg.modelBackends.${entry.model} or cfg.modelServerBackend;
+    backend = backendOf entry;
     serverModelName = import ../../lib/model-server-name.nix {
       inherit lib backend;
       modelId = entry.model;

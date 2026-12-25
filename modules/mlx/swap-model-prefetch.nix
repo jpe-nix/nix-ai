@@ -1,4 +1,4 @@
-# Download the pinned snapshot of each swap-class model on activation. `hf download` skips files that are on disk.
+# Download the pinned snapshot of each on-demand model this host serves. `hf download` skips files that are on disk.
 {
   config,
   lib,
@@ -8,9 +8,9 @@
 let
   cfg = config.programs.mlx;
   versions = import ../../lib/versions.nix;
-  swapNames = lib.attrNames (lib.filterAttrs (_: sel: sel.enable && sel.class == "swap") cfg.catalog);
+  onDemand = lib.filter (contract: contract.onDemand) (lib.attrValues cfg.staticResidentContracts);
   pinned = lib.filter (entry: entry ? revision) (
-    map (name: (import ./catalog-data.nix).${name}) swapNames
+    map (contract: (import ./catalog-data.nix).${contract.catalogKey}) onDemand
   );
 in
 {

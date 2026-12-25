@@ -66,6 +66,10 @@ let
     ];
   };
   cDefault = hmConfigWithDefault.config.programs.mlx;
+  cDefaultNotOmlx =
+    (hmConfigWithDefault.extendModules {
+      modules = [ { programs.mlx.modelBackends.${qwen4} = "mlx-lm"; } ];
+    }).config.programs.mlx;
   litellmCfg = hmConfigWithDefault.config.programs.litellmLocal.renderedConfig;
   ocrRoute = pkgs.lib.findFirst (r: r.model_name == "glm-ocr-resident") null litellmCfg.model_list;
   ocrGroup = pkgs.lib.findFirst (
@@ -183,8 +187,12 @@ in
         ]
       || throw "catalog: on-demand GLM-OCR must get a contract only when default exists, share its port with no launchd agent, and route ocr through LiteLLM";
     assert
-      pkgs.lib.hasInfix "hf download ${ocr} --revision ${localCatalog.glm-ocr.revision} " hmConfigCatalog.config.home.activation.mlxSwapModelPrefetch.data
-      || throw "catalog: activation must download the pinned snapshot of an on-demand model";
+      !(cDefault.staticResidentContracts ? ${mimo}) && !(cDefaultNotOmlx.staticResidentContracts ? ${ocr})
+      || throw "catalog: an on-demand contract needs an oMLX model and an oMLX default server";
+    assert
+      !(hmConfigCatalog.config.home.activation ? mlxSwapModelPrefetch)
+      && pkgs.lib.hasInfix "hf download ${ocr} --revision ${localCatalog.glm-ocr.revision} " hmConfigWithDefault.config.home.activation.mlxSwapModelPrefetch.data
+      || throw "catalog: activation must download the pinned snapshot only where the model has an on-demand contract";
     assert
       builtins.match ".*--log-level INFO.*" uncataloguedCmd != null
       && builtins.match ".*--max-tokens 8192.*" uncataloguedCmd != null
