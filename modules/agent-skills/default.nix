@@ -170,6 +170,9 @@ in
       # the agent-skills check fails the build the moment one is not.
       groups = lib.mkDefault config.programs.agentSkills.categories;
 
+      # Cribl organizations, and the Cribl repository families in any organization.
+      originGroups."^(cribl-community|jpe-cribl|vct-cribl)/|/(cribl$|cc-(edge|stream)-)" = [ "cribl" ];
+
       # B6 "topic-scoped skill groups": `iac`, `security`, `observability`,
       # `splunk`, `web`, and `cribl` are opt-in per repository. The linker adds
       # declared groups, and selects `cribl` for recognized Cribl origins; these

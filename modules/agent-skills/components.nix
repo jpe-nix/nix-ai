@@ -248,6 +248,7 @@ in
         "${skillRoot}/INDEX.md".text = skillIndex;
         "${skillRoot}/GROUPS.json".text = groupsJson;
         "${skillRoot}/GROUP-MCP.json".text = builtins.toJSON cfg.groupMcpServers;
+        "${skillRoot}/ORIGIN-GROUPS.json".text = builtins.toJSON cfg.originGroups;
         ".config/direnv/lib/agent-skill-groups.sh".source = ./repo-link/direnv-lib.sh;
       }
       // harnessSymlinks;
