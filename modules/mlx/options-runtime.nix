@@ -117,7 +117,6 @@
     # e.g. a host serving gpt-oss (--tool-call-parser harmony) alongside a
     # Qwen coder (--tool-call-parser qwen3_coder) sets the global
     # toolCallParser to null and pins one parser per physical id here.
-    # (cfg.models.*.extraArgs already covers ad-hoc non-registry models.)
     modelExtraArgs = lib.mkOption {
       type = lib.types.attrsOf (lib.types.listOf lib.types.str);
       default = { };
@@ -207,7 +206,7 @@
     preload = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ "default" ];
-      description = "Resident models (role aliases or physical ids) the warmup agent loads after proxy start. Every entry occupies memory concurrently until its idle TTL — size the list against the host's wired-memory budget. Swap-tier models belong in programs.mlx.models instead.";
+      description = "Resident models (role aliases or physical ids) the warmup agent loads after proxy start. Every entry occupies memory concurrently until its idle TTL — size the list against the host's wired-memory budget. Swap-tier models belong in the validated catalog (programs.mlx.catalog) instead.";
     };
   };
 }

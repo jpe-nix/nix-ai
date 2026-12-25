@@ -11,7 +11,7 @@
 # with (and can be overridden by) direct host settings:
 #   entry args         -> modelExtraArgs.<physical id>        (mkDefault)
 #   class flag profile -> modelFlagOverrides.<physical id>    (mkDefault per key)
-#   class == "swap"    -> models.<physical id> (llama-swap swap-tier entry)
+#   class == "swap"    -> modelTtls.<physical id> (on-demand idle TTL)
 #   selection roles     -> services.aiStack.roleOverrides.<role>
 # Hosts assign logical roles to catalog entries without repeating physical IDs.
 #
@@ -94,15 +94,13 @@ let
 
   # Physical ids already served by the role registry (services.aiStack.models).
   # A swap-class entry that is ALSO role-registered (e.g. a model owning the
-  # "default" role but demoted from preload) must keep its single registry
-  # backend — emitting a models.<id> entry too would collide in llama-swap's
-  # model table and clobber the alias/useModelName wiring. Its args therefore
-  # travel via modelExtraArgs and its swap profile via modelFlagOverrides.
+  # "default" role but demoted from preload) keeps its single registry backend;
+  # its args travel via modelExtraArgs and its swap profile via
+  # modelFlagOverrides.
   registryPhysicals = lib.attrValues config.services.aiStack.models;
   isRegistry = name: lib.elem (entryFor name).model registryPhysicals;
 
   argsViaExtraArgs = residents // lib.filterAttrs (name: _: isRegistry name) swaps;
-  swapsNonRegistry = lib.filterAttrs (name: _: !(isRegistry name)) swaps;
 
   residentWeightGb = lib.foldl' (acc: name: acc + (entryFor name).weightGb) 0.0 (
     lib.attrNames residents
@@ -148,10 +146,9 @@ in
       modelContextWindows = catalogContextWindows;
       inherit staticResidentContracts;
 
-      # Registry models (residents + role-registered swaps) read
-      # modelExtraArgs; non-registry swap args travel on the models.<id>
-      # entry instead. mkDefault everywhere: a direct host setting on the
-      # same physical id wins over the catalog.
+      # Registry models (residents + role-registered swaps) read modelExtraArgs.
+      # mkDefault everywhere: a direct host setting on the same physical id
+      # wins over the catalog.
       modelExtraArgs = lib.mapAttrs' (
         name: _sel: lib.nameValuePair (entryFor name).model (lib.mkDefault (entryFor name).args)
       ) argsViaExtraArgs;
@@ -235,24 +232,11 @@ in
         name: _sel: lib.nameValuePair (entryFor name).model (lib.mkDefault (entryFor name).snapshotFileArgs)
       ) (lib.filterAttrs (name: _sel: (entryFor name) ? snapshotFileArgs) enabled);
 
-      # Swap-class role models still compile into the role registry rather than
-      # cfg.models. Carry their catalog TTL to that registry entry so official
-      # mlx_lm workers unload after use even when the host's resident TTL is 0.
+      # On-demand (swap-class) idle TTLs keyed by physical id; omlx-server.nix
+      # writes them into the oMLX model settings as ttl_seconds.
       modelTtls = lib.mapAttrs' (
         name: sel: lib.nameValuePair (entryFor name).model (lib.mkDefault (swapTtlFor name sel))
       ) swaps;
-
-      models = lib.mapAttrs' (
-        name: sel:
-        lib.nameValuePair (entryFor name).model (
-          lib.mkDefault {
-            ttl = swapTtlFor name sel;
-            # The swap-tier cmd builder raw-concatenates extraArgs, so quote
-            # each token here (JSON kwargs contain shell metacharacters).
-            extraArgs = map lib.escapeShellArg (entryFor name).args;
-          }
-        )
-      ) swapsNonRegistry;
     };
 
     services.aiStack.roleOverrides = lib.mapAttrs (

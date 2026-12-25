@@ -21,8 +21,11 @@ let
   };
   gib = 1024 * 1024 * 1024;
   contracts = cfg.staticResidentContracts;
+  # On-demand contracts ride the default resident's server: no launchd agent of
+  # their own, and they add nothing to the resident count or weight.
+  residentContracts = lib.filterAttrs (_: contract: !(contract.onDemand or false)) contracts;
   residentWeightMb =
-    lib.foldl' (acc: contract: acc + contract.weightGb) 0 (lib.attrValues contracts) * 1024;
+    lib.foldl' (acc: contract: acc + contract.weightGb) 0 (lib.attrValues residentContracts) * 1024;
   localProxyRoutesEnabled =
     cfg.staticResidentLocalProxyConsumers || config.programs.litellmLocal.enable;
   byRole = lib.foldl' (
@@ -140,13 +143,13 @@ let
         };
       };
     };
-  staticAgents = lib.mapAttrs' agentFor contracts;
+  staticAgents = lib.mapAttrs' agentFor residentContracts;
 in
 {
   config = lib.mkIf (cfg.enable && contracts != { }) {
     assertions = [
       {
-        assertion = builtins.length (builtins.attrNames contracts) <= 5;
+        assertion = builtins.length (builtins.attrNames residentContracts) <= 5;
         message = "programs.mlx may render at most five static resident model servers.";
       }
       {
@@ -158,7 +161,7 @@ in
         message = "static resident weights (${toString residentWeightMb} MB) exceed programs.mlx.clusterMode.standaloneWiredLimitMb.";
       }
       {
-        assertion = lib.all (contract: contract.backend != null) (lib.attrValues contracts);
+        assertion = lib.all (contract: contract.backend != null) (lib.attrValues residentContracts);
         message = "each static resident must resolve a model-server backend.";
       }
       {

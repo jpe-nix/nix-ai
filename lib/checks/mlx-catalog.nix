@@ -6,7 +6,9 @@ let
   qwen4 = "mlx-community/Qwen4-35B-A3B-oQ6e-mtp";
   qwen4ApiName = "mlx-community--Qwen4-35B-A3B-oQ6e-mtp";
   mimo = "mlx-community/MiMo-V2.6-Distill-Qwen-9B-OptiQ-4bit";
-  ocr = "mlx-community/Unlimited-OCR-bf16";
+  mimoApiName = "mlx-community--MiMo-V2.6-Distill-Qwen-9B-OptiQ-4bit";
+  ocr = "mlx-community/GLM-OCR-bf16";
+  ocrApiName = "mlx-community--GLM-OCR-bf16";
   modelCatalog = import ../../modules/mlx/model-catalog.nix;
   localCatalog = import ../../modules/mlx/catalog-data.nix;
   qwen4Entry = localCatalog.qwen4-35b-a3b-mlx;
@@ -50,6 +52,8 @@ let
       entry.model;
   qwen35 = localCatalog.qwen35-9b;
   settings = c.omlxModelSettings;
+  ocrContract = c.staticResidentContracts.${ocr};
+  ocrRoute = helpers.routeFor hmConfigCatalog.config.programs.litellmLocal.renderedConfig "ocr";
   # The same command with the per-model guard stripped from the overrides:
   # what a catalog entry without memoryGuardGb compiles to.
   qwen4CmdWithoutGuard =
@@ -84,8 +88,18 @@ in
     assert
       settings.version == 3
       && settings.models.${qwen4ApiName}.trust_remote_code
-      && builtins.attrNames settings.models == [ qwen4ApiName ]
-      || throw "catalog: selected models with trustRemoteCode must render an oMLX model_settings.json entry";
+      && !(settings.models.${qwen4ApiName} ? ttl_seconds)
+      &&
+        builtins.sort builtins.lessThan (builtins.attrNames settings.models) == [
+          ocrApiName
+          mimoApiName
+          qwen4ApiName
+        ]
+      || throw "catalog: oMLX model settings must hold the trusted default model and one entry per on-demand model, with no TTL on the resident";
+    assert
+      settings.models.${ocrApiName}.ttl_seconds == 600
+      && settings.models.${mimoApiName}.ttl_seconds == mimoSwap.auto_unload_idle_seconds
+      || throw "catalog: on-demand models must carry their idle TTL in the oMLX model settings";
     assert
       (settings.models.${qwen4ApiName}.is_default or false) == (c.defaultModel == qwen4)
       || throw "catalog: only an oMLX-served default-role model is oMLX's is_default model";
@@ -112,6 +126,25 @@ in
       && hmConfigCatalog.config.services.aiStack.roleOverrides.judge == qwen4
       || throw "catalog: the Qwen4 contract id must resolve to its oMLX API name and assigned role";
     assert
+      ocrContract.onDemand
+      && ocrContract.servicePort == c.staticResidentContracts.${qwen4}.servicePort
+      && c.staticResidentContracts.${qwen4}.servicePort == 11427
+      && ocrContract.timeoutSeconds == 90
+      || throw "catalog: the on-demand contract must ride the default resident's port with its fixed timeout";
+    assert
+      builtins.all (
+        agent: !(builtins.any (arg: pkgs.lib.hasInfix "GLM-OCR" arg) agent.config.ProgramArguments)
+      ) (builtins.attrValues hmConfigCatalog.config.launchd.agents)
+      || throw "catalog: an on-demand model must not get its own launchd agent";
+    assert
+      ocrRoute != null
+      && ocrRoute.model_name == "glm-ocr-resident"
+      && ocrRoute.litellm_params.model == "custom_openai/${ocrApiName}"
+      && ocrRoute.litellm_params.api_base == "http://127.0.0.1:11427/v1"
+      && ocrRoute.litellm_params.max_parallel_requests == 2
+      && ocrRoute.litellm_params.timeout == 90
+      || throw "catalog: the ocr role must route to the on-demand model on the default resident's server";
+    assert
       c.modelFlagOverrides.${mimo}.cacheMemoryMb == 8192
       && builtins.match ".*--prompt-cache-bytes 8589934592.*" mimoCmd != null
       || throw "catalog: a direct host cache override must win for an mlx-lm catalog entry";
@@ -129,8 +162,10 @@ in
       && c.modelFlagOverrides.${mimo}.autoUnloadIdleSeconds == mimoSwap.auto_unload_idle_seconds
       || throw "catalog: MiMo backend and swap projections disagree with the shared model profile";
     assert
-      c.modelBackends.${ocr} == "mlx-vlm"
-      || throw "catalog: the OCR entry remains declared on its VLM backend";
+      c.modelBackends.${ocr} == "omlx"
+      && c.modelConcurrencyLimits.${ocr} == 2
+      && c.modelAdmissionLimits.${ocr} == 4
+      || throw "catalog: the on-demand OCR entry must select oMLX with its catalog concurrency and bounded admission";
     assert
       builtins.match ".*--log-level INFO.*" uncataloguedCmd != null
       && builtins.match ".*--max-tokens 8192.*" uncataloguedCmd != null

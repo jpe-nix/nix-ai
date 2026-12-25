@@ -52,4 +52,10 @@ let
   ) roleMap.models;
 in
 assert policyErrors == [ ] || throw (builtins.concatStringsSep "\n" policyErrors);
-roleMap // { inherit models; }
+roleMap
+// {
+  inherit models;
+  # One shared on-demand list: the role map names the swap models at the top
+  # level, and every host class keeps them.
+  hosts = builtins.mapAttrs (_: host: host // { swap = roleMap.swap; }) roleMap.hosts;
+}

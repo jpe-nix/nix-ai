@@ -17,12 +17,16 @@
         catalog = {
           qwen4-35b-a3b-mlx = {
             class = "resident";
-            roles = [ "judge" ];
+            roles = [
+              "default"
+              "judge"
+            ];
             memoryGuardGb = 36;
           };
           mimo-9b.class = "swap";
-          unlimited-ocr = {
+          glm-ocr = {
             class = "swap";
+            roles = [ "ocr" ];
             tweaks.ttl = 600;
           };
         };

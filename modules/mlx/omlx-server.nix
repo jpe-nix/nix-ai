@@ -6,6 +6,7 @@
   cacheDir,
   modelDir,
   modelTrustRemoteCode ? { },
+  modelTtls ? { },
   defaultModel ? null,
   memoryGuardGb ? null,
 }:
@@ -20,12 +21,25 @@ let
   trustedModels = pkgs.lib.mapAttrs' (
     modelId: _: pkgs.lib.nameValuePair (apiName modelId) { trust_remote_code = true; }
   ) (pkgs.lib.filterAttrs (_: trustRemoteCode: trustRemoteCode) modelTrustRemoteCode);
+  # On-demand models ride this server beside the resident and unload after
+  # their idle TTL; the resident itself keeps no TTL.
+  onDemandTtls = pkgs.lib.removeAttrs modelTtls (
+    pkgs.lib.optionals (defaultModel != null) [ defaultModel ]
+  );
+  onDemandSettings = pkgs.lib.mapAttrs' (
+    modelId: ttl:
+    let
+      name = apiName modelId;
+    in
+    pkgs.lib.nameValuePair name ((trustedModels.${name} or { }) // { ttl_seconds = ttl; })
+  ) onDemandTtls;
   # Without is_default, oMLX answers requests that name no model with the
   # alphabetically first model in the HF cache.
   modelSettings = {
     version = 3;
     models =
       trustedModels
+      // onDemandSettings
       // pkgs.lib.optionalAttrs (defaultModel != null) {
         ${apiName defaultModel} = (trustedModels.${apiName defaultModel} or { }) // {
           is_default = true;

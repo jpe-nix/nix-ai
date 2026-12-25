@@ -1,4 +1,4 @@
-# OCR backend and native mlx-vlm MTP command contracts.
+# VLM adapter backend and native mlx-vlm MTP command contracts.
 {
   pkgs,
   src,
@@ -20,17 +20,23 @@ let
     cacheDir = "/home/test-user/Library/Caches/omlx";
     modelDir = "/Volumes/HuggingFace/hub";
   };
-  ocr = "mlx-community/Unlimited-OCR-bf16";
-  ocrAdmission = (import ../../modules/mlx/catalog-data.nix).unlimited-ocr.concurrencyLimit;
-  ocrBuilder = import ../../modules/mlx/model-server-cmd.nix {
+  # Literal fixture model: the VLM adapter command path, independent of any
+  # catalog entry (the way mtpTarget below is).
+  vlmTarget = "mlx-community/test-vlm-adapter";
+  vlmCfg = c // {
+    modelBackends = c.modelBackends // {
+      ${vlmTarget} = "mlx-vlm";
+    };
+  };
+  vlmBuilder = import ../../modules/mlx/model-server-cmd.nix {
     inherit (pkgs) lib;
-    cfg = c;
+    cfg = vlmCfg;
     mlxModelServerPkg = pkgs.writeShellScriptBin "mlx-model-server" "";
     mlxModelServerPkgs = {
       mlx-vlm = pkgs.writeShellScriptBin "stub-mlx-vlm-server" "";
     };
   };
-  ocrCmd = ocrBuilder.mkModelCmd ocr;
+  vlmCmd = vlmBuilder.mkModelCmd vlmTarget;
   mtpTarget = "mlx-community/test-mtp-target";
   mtpDrafter = "mlx-community/test-mtp-drafter";
   mtpCfg = c // {
@@ -87,17 +93,11 @@ in
 {
   mlx-catalog-vlm =
     assert
-      builtins.match ".*stub-mlx-vlm-server --model ${ocr} .*" ocrCmd != null
-      && builtins.match ".*--trust-remote-code.*" ocrCmd != null
-      && builtins.match ".*--decode-concurrency.*" ocrCmd == null
-      && builtins.match ".*--prompt-cache-bytes.*" ocrCmd == null
-      || throw "catalog: OCR must compile onto the VLM adapter without mlx-lm-only flags: ${ocrCmd}";
-    assert
-      c.modelBackends.${ocr} == "mlx-vlm"
-      && c.modelServerBackend == "mlx-lm"
-      && c.modelAdmissionLimits.${ocr} == ocrAdmission
-      && c.modelConcurrencyLimits.${ocr} == ocrAdmission
-      || throw "catalog: OCR must retain its serialized worker and admission limits while overriding its backend";
+      builtins.match ".*stub-mlx-vlm-server --model ${vlmTarget} .*" vlmCmd != null
+      && builtins.match ".*--trust-remote-code.*" vlmCmd != null
+      && builtins.match ".*--decode-concurrency.*" vlmCmd == null
+      && builtins.match ".*--prompt-cache-bytes.*" vlmCmd == null
+      || throw "catalog: the VLM adapter backend must compile without mlx-lm-only flags: ${vlmCmd}";
     pkgs.runCommand "check-mlx-catalog-vlm" { } "touch $out";
 
   mlx-vlm-install-spec =

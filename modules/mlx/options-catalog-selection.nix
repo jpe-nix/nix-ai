@@ -63,7 +63,7 @@ lib.mkOption {
     {
       qwen4-35b-a3b-mlx.class = "resident";
       mimo-9b.class = "resident";
-      unlimited-ocr.class = "swap";
+      glm-ocr.class = "swap";
     }
   '';
   description = "Validated-model catalog selections. Keys name entries in modules/mlx/catalog-data.nix; the catalog owns parser stacks and per-class flag profiles, the host only picks entries, classes, and bounded tweaks.";
