@@ -27,6 +27,17 @@ let
   # release here when it is.
   omlx = "${homeDirectory}/.omlx-cluster/venv";
 
+  # The local judge of the publish gate is one of the stopped servers, so the clustered model answers for it.
+  limitsFile = ".config/mlx/resident-model-limits.json";
+  clusterJudge.clients.ghGuard = {
+    # The worker reaches the server through the return port of `mac-cluster on`.
+    url = "http://127.0.0.1:${
+      if ncfg.role == "coordinator" then "11440" else "11442"
+    }/v1/chat/completions";
+    inherit (ncfg) model;
+    timeoutSeconds = 60;
+  };
+
   stopped = lib.filterAttrs (
     _: agent:
     isServingLabel agent.config.Label || lib.elem agent.config.Label ncfg.quiesce.launchdLabels
@@ -65,7 +76,15 @@ in
     home.file = stateFiles false;
 
     specialisation.cluster.configuration = {
-      home.file = lib.mapAttrs (_: lib.mkForce) (stateFiles true);
+      home.file =
+        lib.mapAttrs (_: lib.mkForce) (stateFiles true)
+        // lib.optionalAttrs (config.home.file ? ${limitsFile}) {
+          ${limitsFile}.text = lib.mkForce (
+            builtins.toJSON (
+              lib.recursiveUpdate (builtins.fromJSON config.home.file.${limitsFile}.text) clusterJudge
+            )
+          );
+        };
       launchd.agents =
         lib.mapAttrs (_: _: { enable = lib.mkForce false; }) stopped
         // lib.optionalAttrs (ncfg.role == "coordinator") {

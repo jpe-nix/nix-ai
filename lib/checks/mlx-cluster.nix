@@ -15,6 +15,9 @@ let
     );
   stopped = lib.subtractLists (labels cluster) (labels normal);
   command = lib.findFirst (package: lib.getName package == "mac-cluster") null normal.home.packages;
+  judge =
+    config:
+    (builtins.fromJSON config.home.file.".config/mlx/resident-model-limits.json".text).clients.ghGuard;
   link = config: config.home.file."Library/Application Support/mlx-cluster/link-state".text;
 in
 {
@@ -26,6 +29,11 @@ in
       lib.hasInfix "NORMAL_API=http://127.0.0.1:${toString contract.servicePort}/v1\n" command.text
     ) (lib.attrValues normal.programs.mlx.staticResidentContracts);
     assert lib.subtractLists (labels normal) (labels cluster) == [ "dev.mlx-cluster.rank" ];
+    # The publish gate asks the server that runs, and only the judge changes.
+    assert
+      (judge cluster).url == "http://127.0.0.1:11440/v1/chat/completions"
+      && (judge cluster).model == cluster.programs.mlx.clusterMode.model
+      && (judge normal).url != (judge cluster).url;
     assert lib.elem "dev.mlx-model-server" stopped && lib.elem "dev.litellm-local" stopped;
     assert !(lib.any (lib.hasPrefix "dev.mlx-model-server") (labels cluster));
     # omlx is a Python file that names its own interpreter, so launchd starts it directly.
