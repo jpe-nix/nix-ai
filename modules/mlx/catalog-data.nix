@@ -6,7 +6,7 @@
 # KV geometry stay local.
 let
   modelCatalog = import ./model-catalog.nix;
-  ocr = modelCatalog."mlx-community/Unlimited-OCR-bf16";
+  ocr = modelCatalog."mlx-community/GLM-OCR-bf16";
   mimo = modelCatalog."mlx-community/MiMo-V2.6-Distill-Qwen-9B-OptiQ-4bit";
   mimoProfile = mimo.profiles.mlx;
   mimoSwap = mimoProfile.swap;
@@ -37,16 +37,19 @@ let
 in
 (import ./catalog-data-residents.nix { inherit modelCatalog; })
 // {
-  # Keep this entry while the pinned role map still names the vision model.
-  # It is outside a host's static resident set unless explicitly selected.
-  unlimited-ocr = {
+  # On-demand OCR model served through the default oMLX server's --hf-cache.
+  glm-ocr = {
     model = ocr.name;
-    backend = "mlx-vlm";
-    weightGb = 6.7;
-    args = [ ];
+    backend = "omlx";
+    revision = "24f15402e83baa0a80eeeaecf5480e172abc6f2e";
+    weightGb = 2.3;
     contextWindowTokens = ocr.context_window;
+    maxOutputTokens = ocr.max_output_tokens;
     concurrency = ocr.max_parallel_requests;
-    concurrencyLimit = ocr.max_parallel_requests;
+    queueSize = 2;
+    concurrencyLimit = ocr.max_parallel_requests + 2;
+    fixedTimeoutSeconds = 90;
+    args = [ ];
     classes = {
       swap.flags = { };
     };

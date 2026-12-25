@@ -50,6 +50,7 @@ let
     else
       model // { inherit concurrency; } // serving
   ) roleMap.models;
+  hosts = builtins.mapAttrs (_: host: host // { inherit (roleMap) swap; }) roleMap.hosts;
 in
 assert policyErrors == [ ] || throw (builtins.concatStringsSep "\n" policyErrors);
-roleMap // { inherit models; }
+roleMap // { inherit models hosts; }
