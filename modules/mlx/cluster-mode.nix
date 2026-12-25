@@ -10,7 +10,7 @@
   ...
 }:
 let
-  inherit (mlxShared) cfg apiUrl;
+  inherit (mlxShared) cfg;
   ncfg = cfg.clusterMode;
   inherit (import ./serving-label.nix { inherit lib; }) isServingLabel;
   inherit (config.home) homeDirectory;
@@ -26,6 +26,17 @@ let
   # frees locked memory after a stop. Its engine patches are kept in ~/.omlx-cluster/patches/window2. Use the pinned
   # release here when it is.
   omlx = "${homeDirectory}/.omlx-cluster/venv";
+
+  # The local judge of the publish gate is one of the stopped servers, so the clustered model answers for it.
+  limitsFile = ".config/mlx/resident-model-limits.json";
+  clusterJudge.clients.ghGuard = {
+    # The worker reaches the server through the return port of `mac-cluster on`.
+    url = "http://127.0.0.1:${
+      if ncfg.role == "coordinator" then "11440" else "11442"
+    }/v1/chat/completions";
+    inherit (ncfg) model;
+    timeoutSeconds = 60;
+  };
 
   stopped = lib.filterAttrs (
     _: agent:
@@ -54,7 +65,7 @@ in
           RDMA_RESERVE = ncfg.rdma.reserve;
           CLUSTER_WIRED_MB = ncfg.wiredLimitMb;
           NORMAL_WIRED_MB = ncfg.standaloneWiredLimitMb;
-          NORMAL_API = apiUrl;
+          NORMAL_API = config.programs.litellmLocal.localEndpoint;
           QUIT_APPS = lib.concatStringsSep " " ncfg.quiesce.apps;
         };
         text = builtins.readFile ./scripts/mac-cluster.sh;
@@ -64,7 +75,15 @@ in
     home.file = stateFiles false;
 
     specialisation.cluster.configuration = {
-      home.file = lib.mapAttrs (_: lib.mkForce) (stateFiles true);
+      home.file =
+        lib.mapAttrs (_: lib.mkForce) (stateFiles true)
+        // lib.optionalAttrs (config.home.file ? ${limitsFile}) {
+          ${limitsFile}.text = lib.mkForce (
+            builtins.toJSON (
+              lib.recursiveUpdate (builtins.fromJSON config.home.file.${limitsFile}.text) clusterJudge
+            )
+          );
+        };
       launchd.agents =
         lib.mapAttrs (_: _: { enable = lib.mkForce false; }) stopped
         // lib.optionalAttrs (ncfg.role == "coordinator") {

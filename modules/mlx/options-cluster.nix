@@ -38,10 +38,16 @@ in
       description = "SSH destination of the worker. Only the coordinator needs it.";
     };
 
+    model = mkOption {
+      type = types.str;
+      default = "mlx-community--DeepSeek-V4.1-Flash-1214-oQ2e-mtp";
+      description = "The clustered model's name on the oMLX server, for local clients. The saved plan decides what runs.";
+    };
+
     wiredLimitMb = mkOption {
       type = types.ints.unsigned;
       default = 0;
-      description = "iogpu.wired_limit_mb while the cluster runs; 0 is the macOS default. Needs a matching sudo rule.";
+      description = "iogpu.wired_limit_mb while the cluster runs; 0 is the macOS default. Needs a matching sudo rule. A start needs all but 1 GiB of it available.";
     };
 
     standaloneWiredLimitMb = mkOption {
