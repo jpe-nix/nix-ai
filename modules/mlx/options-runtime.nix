@@ -20,14 +20,25 @@
 #
 { lib, ... }:
 {
+  imports = [
+    (lib.mkRemovedOptionModule [
+      "programs"
+      "mlx"
+      "modelMtpProfiles"
+    ] "No backend takes an MTP profile.")
+    (lib.mkRemovedOptionModule [
+      "programs"
+      "mlx"
+      "models"
+    ] "Declare on-demand models in programs.mlx.catalog.")
+  ];
+
   options.programs.mlx = {
     enabledBackends = lib.mkOption {
       type = lib.types.listOf (
         lib.types.enum [
           "mlx-lm"
           "omlx"
-          "mlx-vlm"
-          "mlx-vlm-native"
           "mlx-audio"
         ]
       );
@@ -39,8 +50,6 @@
       type = lib.types.enum [
         "mlx-lm"
         "omlx"
-        "mlx-vlm"
-        "mlx-vlm-native"
       ];
       default = "mlx-lm";
       description = "Implementation used by every standalone MLX model server. The selected value must also be present in enabledBackends.";
@@ -132,8 +141,7 @@
       description = "Per-physical-model MLX worker decode/prompt concurrency, keyed by physical model id. Models without an override use the serial worker default of 1.";
     };
 
-    # modelMtpProfiles and modelBackends — per-model backend capabilities —
-    # live in dedicated files at the 12 KB gate.
+    # modelBackends lives in ./options-model-backends.nix at the 12 KB gate.
 
     # Per-physical-id llama-swap lifecycle for role-registry models. This is
     # backend-neutral: the proxy TTL unloads official mlx_lm workers.

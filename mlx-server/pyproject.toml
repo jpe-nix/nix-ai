@@ -12,7 +12,6 @@ dependencies = [
   # The CPU backend the Linux CI build of the serving env installs.
   "mlx[cpu]==0.32.5; sys_platform == 'linux'",
   "mlx-lm==0.32.2",
-  "mlx-vlm==0.8.3",
   # renovate: datasource=pypi depName=mlx-audio
   "mlx-audio==0.6.9",
   "transformers==5.25.1",
@@ -27,5 +26,4 @@ constraint-dependencies = [
   "certifi>=2026.10.23",
   "filelock>=4.2.1",
 ]
-# mlx-vlm 0.8.3 is the first release that loads the Qwen4 model family.
-exclude-newer-package = { certifi = "18 hours", mlx-vlm = "1 hour" }
+exclude-newer-package = { certifi = "18 hours" }

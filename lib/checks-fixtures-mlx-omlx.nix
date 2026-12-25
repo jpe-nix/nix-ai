@@ -12,7 +12,6 @@
         enabledBackends = [
           "mlx-lm"
           "omlx"
-          "mlx-vlm"
         ];
         catalog = {
           qwen4-35b-a3b-mlx = {

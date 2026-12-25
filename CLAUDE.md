@@ -128,8 +128,8 @@ instead. Design decisions in [`docs/adr/`](docs/adr/README.md).
 
 ## MLX Ecosystem
 
-Three tools — `parakeet-mlx` (audio), `mlx-vlm` (vision), `mlx-lm` (LLM). The first two are
-`uvx` wrappers; `mlx_lm.server` runs as up to four always-loaded LaunchAgents
+Three tools — `parakeet-mlx` (audio), `omlx` (vision and chat), `mlx-lm` (LLM). `parakeet-mlx` is a
+`uvx` wrapper; `mlx_lm.server` and oMLX run as up to four always-loaded LaunchAgents
 (`modules/mlx/static-residents.nix`). Full dependency
 graph, version management, and operational notes (tool-call parser, idle eviction, MoE
 throughput) in [`docs/architecture/mlx-stack.md`](docs/architecture/mlx-stack.md).

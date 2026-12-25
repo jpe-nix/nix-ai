@@ -48,9 +48,8 @@ let
     inherit pkgs;
     inherit (fixtures) hmConfigCatalog;
   };
-  mlxCatalogVlmChecks = import (src + "/lib/checks/mlx-catalog-vlm.nix") {
-    inherit pkgs src;
-    inherit (fixtures) hmConfigCatalog;
+  mlxOmlxInstallSpecChecks = import (src + "/lib/checks/mlx-omlx-install-spec.nix") {
+    inherit pkgs;
   };
   mlxCatalogRoleChecks = import (src + "/lib/checks/mlx-catalog-roles.nix") {
     inherit pkgs;
@@ -122,7 +121,7 @@ in
       hmConfig = fixtures.hmConfigStaticServing;
     })
     // mlxCatalogChecks
-    // mlxCatalogVlmChecks
+    // mlxOmlxInstallSpecChecks
     // mlxCatalogRoleChecks
     // {
       inherit (mlxOmlxRuntimeChecks) mlx-omlx-runtime;
