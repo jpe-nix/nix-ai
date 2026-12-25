@@ -236,6 +236,7 @@ in
         "/nix/store"
         "/etc/profiles/per-user"
         "/run/current-system"
+        "${hmConfig.config.home.homeDirectory}/.gemini/antigravity-cli/skills"
       ]
       || throw "Antigravity's sandbox must be able to read the folders its shell and tools start from";
     assert builtins.any (rule: lib.hasPrefix "command(" rule) allow;

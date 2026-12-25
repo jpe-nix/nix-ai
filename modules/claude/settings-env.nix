@@ -82,10 +82,6 @@
 
   # Effort level via env var (alternative to settings.json key)
   # CLAUDE_CODE_EFFORT_LEVEL = "medium";
-
-  # Sandbox tools the delegation routing hook may pick (space-separated);
-  # widened per tool once it is proven.
-  AGENT_ROUTE_ZCODE_TOOLS = "zcode cursor-agent opencode-qwen";
 }
 // lib.optionalAttrs (aiStack.agentQuotaQueryUrl != null) {
   AGENT_QUOTA_QUERY_URL = aiStack.agentQuotaQueryUrl;

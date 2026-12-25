@@ -169,13 +169,27 @@ in
             ;
         };
 
-        enabled = enabledPlugins // {
-          # Host-specific opinion (was nix-darwin hosts/macbook-m4/home.nix):
-          # playwright plugin disabled globally — only useful in specific
-          # projects. playwright@claude-skills (skills-only, no MCP) stays
-          # enabled via 04-community.nix.
-          "playwright@claude-plugins-official" = false;
-        };
+        enabled =
+          enabledPlugins
+          // {
+            # Host-specific opinion (was nix-darwin hosts/macbook-m4/home.nix):
+            # playwright plugin disabled globally — only useful in specific
+            # projects. playwright@claude-skills (skills-only, no MCP) stays
+            # enabled via 04-community.nix.
+            "playwright@claude-plugins-official" = false;
+          }
+          # Plugins that the claude.ai account syncs into the terminal and that its sessions do not call.
+          // lib.genAttrs (map (name: "${name}@synced") [
+            "cloudflare"
+            "cowork-plugin-management"
+            "design"
+            "engineering"
+            "langfuse"
+            "product-management"
+            "productivity"
+            "project-artifact"
+            "qdrant"
+          ]) (_: false);
         allowRuntimeInstall = true;
       };
 
@@ -207,6 +221,10 @@ in
         alwaysThinkingEnabled = false;
 
         cleanupPeriodDays = 180;
+        # Every call resends the whole context, so compact well below the model's window.
+        autoCompactWindow = "250000";
+        # Longer output goes to a file; Claude gets its path and a preview.
+        bashOutputMaxChars = 8000;
         # Lessons live in the shared, git-tracked agent instructions that every
         # CLI reads, not in Claude's per-machine memory directory.
         autoMemoryEnabled = false;

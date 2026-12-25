@@ -132,14 +132,17 @@ in
         expected = 180;
       }
       {
+        name = "settings context limits";
+        actual = { inherit (cfg.settings) autoCompactWindow bashOutputMaxChars; };
+        expected = {
+          autoCompactWindow = "250000";
+          bashOutputMaxChars = 8000;
+        };
+      }
+      {
         name = "settings.env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS";
         actual = cfg.settings.env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS or null;
         expected = "1";
-      }
-      {
-        name = "settings.env.AGENT_ROUTE_ZCODE_TOOLS";
-        actual = cfg.settings.env.AGENT_ROUTE_ZCODE_TOOLS or null;
-        expected = "zcode cursor-agent opencode-qwen";
       }
       {
         name = "settings.env has no AGENT_ROUTE_GLM_MODEL";

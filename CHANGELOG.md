@@ -1,5 +1,17 @@
 # Changelog
 
+## [8.94.0](https://github.com/jpe-nix/nix-ai/compare/v8.93.0...v8.94.0) (2026-12-25)
+
+
+### Features
+
+* **ai-clis:** bound the context that every call resends ([#3581](https://github.com/jpe-nix/nix-ai/issues/3581)) ([caea5a1](https://github.com/jpe-nix/nix-ai/commit/caea5a1b2a62b02199093bad7acee00a57a77a4c))
+
+
+### Bug Fixes
+
+* **antigravity-cli:** let headless workers read their own skills and temp files ([#3580](https://github.com/jpe-nix/nix-ai/issues/3580)) ([8f38875](https://github.com/jpe-nix/nix-ai/commit/8f388755f50e9d0275db36e7d5aa41815d72b222))
+
 ## [8.93.0](https://github.com/jpe-nix/nix-ai/compare/v8.92.0...v8.93.0) (2026-12-25)
 
 
