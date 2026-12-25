@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # mac-cluster on|off|status: share one large model between both Macs, or go back.
-# Each Mac answers check, ceiling, versions, leftovers and profile for itself; the coordinator asks the other one over SSH.
+# Each Mac answers check, versions, leftovers and profile for itself; the coordinator asks the other one over SSH.
 # The worker has no PEER, so its `off` changes only itself.
 
 state="$HOME/Library/Application Support/mlx-cluster"
@@ -18,34 +18,20 @@ versions() { (cd "$OMLX"/lib/python*/site-packages && echo omlx-*.dist-info mlx*
 wired_gb() { vm_stat | awk '/page size of/{p=$8} /wired down/{print int($4 * p / 1e9)}'; }
 deployments() { curl -fsS -m 10 "$api/admin/api/cluster/deployments" | jq -r ".deployments[] | $1"; }
 
-# The bytes oMLX admits on this Mac in cluster mode: what it measures now, plus what the normal model servers hold.
-ceiling() {
+# The memory in MB that a load can use here: what oMLX measures now, plus what the normal model servers hold.
+available_mb() {
   local pids
   pids=$(launchctl list | awk '$3 ~ /^dev\.mlx-model-server/ && $1 + 0 {print $1}')
   # shellcheck disable=SC2046,SC2086 # one word per process
   "$OMLX/bin/python" -c 'import sys
 from omlx.cluster.memory_guard import ceiling_breakdown
 from omlx.utils.proc_memory import get_phys_footprint
-now, wired = ceiling_breakdown(), int(sys.argv[1]) << 20
-held = sum(get_phys_footprint(int(pid)) for pid in sys.argv[2:])
-print(min(now["static"], now["dynamic"] + held, wired or now["static"]))' \
-    "$CLUSTER_WIRED_MB" $pids $(pgrep -P "$(echo $pids | tr ' ' ,)" . 2>/dev/null)
-}
-
-# oMLX's own check before a start, asked while the normal model servers still run.
-fits() {
-  "$OMLX/bin/python" -c 'import pathlib, sys
-from omlx.cluster import launch, registry
-plan = registry.ClusterRegistry(pathlib.Path.home() / ".omlx-cluster").list()[0]
-try:
-    launch._validate_deployment_admission(
-        plan, [{"rank": rank, "admission_ceiling_bytes": size} for rank, size in enumerate(sys.argv[1:])])
-except launch.DistributedLaunchError as reason:
-    print("refuse:", reason)' "$(ceiling)" "$(peer ceiling)" || echo "refuse: oMLX does not say whether the model fits"
+print(ceiling_breakdown()["dynamic"] + sum(get_phys_footprint(int(pid)) for pid in sys.argv[1:]) >> 20)' \
+    $pids $(pgrep -P "$(echo $pids | tr ' ' ,)" . 2>/dev/null)
 }
 
 check() {
-  local counts pattern='ProtectionDomain = ([0-9]+).*Port = ([0-9]+)'
+  local counts available pattern='ProtectionDomain = ([0-9]+).*Port = ([0-9]+)'
   counts=$(ioclasscount AppleThunderboltRDMAProtectionDomain AppleThunderboltRDMAPort | tr '\n' ' ')
   if ! [[ $counts =~ $pattern ]]; then
     echo "refuse: the RDMA count is unreadable"
@@ -62,7 +48,11 @@ check() {
   df -Pk /System/Volumes/Data | awk 'NR == 2 && $4 / $2 < 0.05 {print "refuse: less than 5 % of the disk is free"}'
   sysctl -n vm.swapusage | awk '$6 + 0 > 8000 {print "warning: more than 8 GB of swap in use"}'
   sysctl -n kern.boottime | awk -v now="$(date +%s)" 'now - $4 > 14 * 86400 {print "warning: last restart more than 14 days ago"}'
-  [ -z "$PEER" ] || fits
+  # oMLX asks only for the finished size before a start and stops a load whose peak goes higher.
+  available=$(available_mb)
+  if ((available < LOAD_PEAK_MB)); then
+    echo "refuse: loading needs $((LOAD_PEAK_MB / 1024)) GB, only $((available / 1024)) GB are available; close apps"
+  fi
 }
 
 # Waits up to 150 seconds: a rank that lost the other Mac ends by itself after 120 seconds without data.
@@ -148,6 +138,8 @@ start() {
   model=$(deployments .deployment_id | head -1)
   log "loading ${model:?oMLX has no saved cluster plan}"
   ask "$model"
+  # A crash leaves the socket file behind, and ssh would then run without one.
+  rm -f "$return_port"
   # While this connection lives, the gate on the other Mac reaches the model at its own port 11442.
   ssh -fNM -S "$return_port" -o BatchMode=yes -o ConnectTimeout=8 -o ServerAliveInterval=15 \
     -o ExitOnForwardFailure=yes -R 127.0.0.1:11442:127.0.0.1:11440 "$PEER" >/dev/null 2>>"$logs/return-port.log" ||
@@ -156,14 +148,16 @@ start() {
 }
 
 case "${1:-}" in
-check | ceiling | versions | leftovers) "$1" ;;
+check | versions | leftovers) "$1" ;;
 profile) profile "$2" ;;
 start) start "${@:2}" ;;
 on)
   both check "${2:-}" || exit 1
   "$0" start "${2:-}" && exit
   sysctl -n kern.bootsessionuuid >"$state/failed-boot"
-  log "the start failed; going back"
+  # The newest job of the server names the reason; no log does.
+  reason=$(curl -fsS -m 10 "$api/admin/api/cluster/runtime" | jq -r '.jobs // [] | max_by(.updated_at).error // empty') || true
+  log "the start failed: ${reason:-no reason given}; going back"
   "$0" off
   exit 1
   ;;

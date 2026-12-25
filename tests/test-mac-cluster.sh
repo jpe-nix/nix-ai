@@ -11,7 +11,7 @@ mkdir -p "$work/bin" "$work/home/Library/Application Support/mlx-cluster"
 export HOME="$work/home" CALLS="$work/calls" LATE="$work/late" PATH="$work/bin:$PATH"
 link="$HOME/Library/Application Support/mlx-cluster/link-state"
 mkdir -p "$work/omlx/lib/python3/site-packages/omlx-1.dist-info" "$work/omlx/bin"
-export PEER=peer OMLX="$work/omlx" RDMA_LIMIT=6 RDMA_RESERVE=5 CLUSTER_WIRED_MB=2 NORMAL_WIRED_MB=1
+export PEER=peer OMLX="$work/omlx" RDMA_LIMIT=6 RDMA_RESERVE=5 CLUSTER_WIRED_MB=2 LOAD_PEAK_MB=4096 NORMAL_WIRED_MB=1
 export NORMAL_API=http://normal QUIT_APPS=app.example
 
 stub() { printf '#!%s\n%s\n' "$BASH" "$2" >"$work/bin/$1" && chmod +x "$work/bin/$1"; }
@@ -24,10 +24,8 @@ stub ../generation/specialisation/cluster/activate 'echo "activate cluster" >>"$
 stub ssh 'case "$*" in *" -R "*) echo "open port" >>"$CALLS"; exit "${NO_PORT:-0}" ;; *" -O exit "*) echo "close port" >>"$CALLS"; exit ;; esac
 [ -n "$PEER" ] && [ -z "${PEER_DOWN:-}" ] || exit 255
 while [ "$1" != peer ]; do shift; done; shift
-export PEER= DOMAINS=${PEER_DOMAINS:-3} BUILD=${PEER_BUILD:-A} WIRED=${PEER_WIRED:-100000} CEILING=${PEER_CEILING:-95}; exec "$@"'
-# Each Mac can hold CEILING; the plan needs 92 on both.
-stub ../omlx/bin/python 'case "$2" in *ceiling_breakdown*) echo "${CEILING:-95}" ;;
-*) [ -n "${4:-}" ] || exit 1; [ "$3" -ge 92 ] && [ "$4" -ge 92 ] || echo "refuse: Model does not fit: $3 $4" ;; esac'
+export PEER= DOMAINS=${PEER_DOMAINS:-3} BUILD=${PEER_BUILD:-A} WIRED=${PEER_WIRED:-100000} AVAILABLE=${PEER_AVAILABLE:-4096}; exec "$@"'
+stub ../omlx/bin/python 'echo "${AVAILABLE:-4096}"'
 stub ioclasscount '[ -z "${BROKEN:-}" ] || exit 1
 echo "AppleThunderboltRDMAProtectionDomain = ${DOMAINS:-3}, AppleThunderboltRDMAPort = 3"'
 stub diskutil 'echo "Name: com.apple.os.update-${SNAPSHOT:-ABC}"'
@@ -49,7 +47,7 @@ stub curl 'case "$*" in
   echo "{\"choices\":[{\"message\":{\"tool_calls\":[{\"function\":{\"name\":\"multiply\",\"arguments\":\"{\\\"a\\\":${ANSWER:-17},\\\"b\\\":23}\"}}]}}]}" ;;
 */unload*) echo unload >>"$CALLS" ;;
 */deployments*) echo "{\"deployments\":[{\"model\":\"m\",\"deployment_id\":\"d\"}]}" ;;
-*/runtime*) echo "{\"model\":{\"aggregate_decode_tps\":7.5}}" ;;
+*/runtime*) echo "{\"model\":{\"aggregate_decode_tps\":7.5},\"jobs\":[{\"updated_at\":\"2\",\"error\":\"newest\"},{\"updated_at\":\"1\",\"error\":\"older\"}]}" ;;
 esac'
 echo down >"$link"
 
@@ -79,8 +77,8 @@ refuse "full disk" "less than 5 % of the disk" DISK=4
 refuse "different versions" "different versions" PEER_BUILD=B
 refuse "no answer from the other Mac" "other Mac: refuse: no answer" PEER_DOWN=1
 
-refuse "a plan that does not fit here" "does not fit: 90 95" CEILING=90
-refuse "a plan that does not fit on the other Mac" "does not fit: 95 90" PEER_CEILING=90
+refuse "too little memory for the load" "this Mac: refuse: loading needs 4 GB, only 3 GB" AVAILABLE=4095
+refuse "too little memory on the other Mac" "other Mac: refuse: loading needs 4 GB, only 3 GB" PEER_AVAILABLE=4095
 
 cluster='sudo iogpu.wired_limit_mb=2,activate cluster,launchctl kickstart,'
 normal='sudo iogpu.wired_limit_mb=1,activate normal,launchctl kickstart,'
@@ -108,7 +106,7 @@ expect "off waits for a rank that ends late" 0 "servers answer" "$back" mac-clus
 expect "off stops at a refused memory limit" 1 "" "$stop${normal%%,*},${normal%%,*}," NO_SUDO=1 mac-cluster off
 expect "status" 0 "tokens per second: 7.5" '' mac-cluster status
 expect "unknown word" 64 "usage" '' mac-cluster maybe
-expect "a wrong answer goes back" 1 "going back" "$going$back" ANSWER=18 mac-cluster on
+expect "a wrong answer goes back" 1 "the start failed: newest; going back" "$going$back" ANSWER=18 mac-cluster on
 refuse "earlier failed start" "a start failed since the last restart"
 expect "on --force never goes on beside a rank" 1 "going back" "$going$stop" RANK=1 mac-cluster on --force
 

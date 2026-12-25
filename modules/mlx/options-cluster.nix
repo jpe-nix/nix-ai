@@ -44,6 +44,13 @@ in
       description = "iogpu.wired_limit_mb while the cluster runs; 0 is the macOS default. Needs a matching sudo rule.";
     };
 
+    # Measured with the two-Mac plan of DeepSeek V4.1 Flash oQ2e: 86.4 GiB per Mac when loaded, 97.6 GiB while loading.
+    loadPeakMb = mkOption {
+      type = types.ints.unsigned;
+      default = 98 * 1024;
+      description = "Memory that must be available on each Mac before a start. A load peaks above its finished size.";
+    };
+
     standaloneWiredLimitMb = mkOption {
       type = types.ints.unsigned;
       default = 0;
