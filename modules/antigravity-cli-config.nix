@@ -71,9 +71,14 @@ let
     "read_file(/run/current-system)"
   ];
 
-  # A headless worker reads files under the git workspace root without prompting.
-  workspacePermissions = [
-    "read_file(${gitDir})"
+  # A headless worker reads the git workspace, its own skills and rules, and temp files without prompting.
+  # A rule matches the path as the worker writes it, so the folder that holds a link needs its own rule.
+  workspacePermissions = map (path: "read_file(${path})") [
+    gitDir
+    "${homeDir}/${cfg.settingsDir}/skills"
+    "${homeDir}/.agents"
+    "/tmp"
+    "/private/tmp"
   ];
 
   # An enabled A2A agent's bridge tools run without a prompt, as Claude Code allows mcp__<name>__*.
