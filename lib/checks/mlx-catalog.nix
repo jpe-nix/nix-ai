@@ -183,6 +183,9 @@ in
         ]
       || throw "catalog: on-demand GLM-OCR must get a contract only when default exists, share its port with no launchd agent, and route ocr through LiteLLM";
     assert
+      pkgs.lib.hasInfix "hf download ${ocr} --revision ${localCatalog.glm-ocr.revision} " hmConfigCatalog.config.home.activation.mlxSwapModelPrefetch.data
+      || throw "catalog: activation must download the pinned snapshot of an on-demand model";
+    assert
       builtins.match ".*--log-level INFO.*" uncataloguedCmd != null
       && builtins.match ".*--max-tokens 8192.*" uncataloguedCmd != null
       &&

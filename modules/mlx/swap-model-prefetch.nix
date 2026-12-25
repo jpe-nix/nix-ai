@@ -1,4 +1,4 @@
-# Prefetch missing pinned swap-class model snapshots into HF_HOME on activation.
+# Download the pinned snapshot of each swap-class model on activation. `hf download` skips files that are on disk.
 {
   config,
   lib,
@@ -7,30 +7,20 @@
 }:
 let
   cfg = config.programs.mlx;
-  catalogData = import ./catalog-data.nix;
   versions = import ../../lib/versions.nix;
-  swaps = lib.filterAttrs (_: sel: sel.enable && sel.class == "swap") cfg.catalog;
-  swapSpecs = lib.concatMap (
-    name:
-    let
-      entry = catalogData.${name};
-    in
-    lib.optional (entry ? revision) "${entry.model}@${entry.revision}"
-  ) (lib.attrNames swaps);
-  prefetchScript = pkgs.writeShellApplication {
-    name = "mlx-swap-model-prefetch";
-    runtimeInputs = [ pkgs.findutils ];
-    text = builtins.readFile ./scripts/swap-model-prefetch.sh;
-  };
+  swapNames = lib.attrNames (lib.filterAttrs (_: sel: sel.enable && sel.class == "swap") cfg.catalog);
+  pinned = lib.filter (entry: entry ? revision) (
+    map (name: (import ./catalog-data.nix).${name}) swapNames
+  );
 in
 {
-  config = lib.mkIf (cfg.enable && swapSpecs != [ ]) {
-    home.activation.mlxSwapModelPrefetch = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      run ${lib.getExe prefetchScript} \
-        ${pkgs.uv}/bin/uvx \
-        ${lib.escapeShellArg versions.huggingfaceHub} \
-        ${lib.escapeShellArg cfg.huggingFaceHome} \
-        ${lib.concatMapStringsSep " " lib.escapeShellArg swapSpecs} || true
-    '';
+  config = lib.mkIf (cfg.enable && pinned != [ ]) {
+    home.activation.mlxSwapModelPrefetch = lib.hm.dag.entryAfter [ "writeBoundary" ] (
+      lib.concatMapStrings (entry: ''
+        run env HF_HOME=${lib.escapeShellArg cfg.huggingFaceHome} HF_HUB_DISABLE_IMPLICIT_TOKEN=1 \
+          ${pkgs.uv}/bin/uvx --from huggingface-hub==${versions.huggingfaceHub} \
+          hf download ${entry.model} --revision ${entry.revision} --max-workers 1 || true
+      '') pinned
+    );
   };
 }
