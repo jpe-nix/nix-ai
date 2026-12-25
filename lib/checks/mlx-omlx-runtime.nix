@@ -26,7 +26,6 @@ let
     lib.all (backend: modelServerNameFor backend == "mlx-community/example-model")
       [
         "mlx-lm"
-        "mlx-vlm"
         "mlx-audio"
       ];
   limits =

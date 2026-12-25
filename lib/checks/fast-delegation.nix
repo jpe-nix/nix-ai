@@ -21,12 +21,10 @@ let
   skillDir = hmConfig.config.programs.agentSkills.deployedSkillPaths."${skillRoot}/fast-subagent";
   helperPath = "${hmConfig.config.home.homeDirectory}/${skillRoot}/fast-subagent/scripts/fast-subagent.sh";
   antigravityAllow = hmConfig.config.programs.antigravity-cli.generatedSettings.permissions.allow;
-  agentsMd = toString hmConfig.config.home.file.".agents/AGENTS.md".source;
   antigravityPermissions = [
     "read_file(${skillDir}/SKILL.md)"
     "read_file(${skillDir}/scripts/fast-subagent.sh)"
     "command(${helperPath})"
-    "read_file(${agentsMd})"
   ];
   proxyAuthority = builtins.head (
     pkgs.lib.strings.splitString "/" (
@@ -71,7 +69,7 @@ in
   antigravity-cli-fast-subagent-permissions =
     assert
       builtins.all (permission: builtins.elem permission antigravityAllow) antigravityPermissions
-      || throw "Antigravity native allow rules must include the fast-subagent files, helper command, and shared AGENTS.md";
+      || throw "Antigravity native allow rules must include the fast-subagent files and helper command";
     assert
       !(builtins.elem "command(doppler)" antigravityAllow)
       || throw "Antigravity native allow rules must not approve Doppler";

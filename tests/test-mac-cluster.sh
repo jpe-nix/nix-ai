@@ -10,8 +10,8 @@ trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/bin" "$work/home/Library/Application Support/mlx-cluster"
 export HOME="$work/home" CALLS="$work/calls" LATE="$work/late" PATH="$work/bin:$PATH"
 link="$HOME/Library/Application Support/mlx-cluster/link-state"
-mkdir -p "$work/omlx/lib/python3/site-packages/omlx-1.dist-info"
-export PEER=peer OMLX="$work/omlx" RDMA_LIMIT=6 RDMA_RESERVE=5 CLUSTER_WIRED_MB=2 NORMAL_WIRED_MB=1
+mkdir -p "$work/omlx/lib/python3/site-packages/omlx-1.dist-info" "$work/omlx/bin"
+export PEER=peer OMLX="$work/omlx" RDMA_LIMIT=6 RDMA_RESERVE=5 CLUSTER_WIRED_MB=4096 NORMAL_WIRED_MB=1
 export NORMAL_API=http://normal QUIT_APPS=app.example
 
 stub() { printf '#!%s\n%s\n' "$BASH" "$2" >"$work/bin/$1" && chmod +x "$work/bin/$1"; }
@@ -21,9 +21,11 @@ mkdir -p "$work/generation/specialisation/cluster"
 stub ../generation/activate 'echo "activate normal" >>"$CALLS"'
 stub ../generation/specialisation/cluster/activate 'echo "activate cluster" >>"$CALLS"'
 # The other Mac runs the same commands, with PEER_* values and without a peer of its own.
-stub ssh '[ -n "$PEER" ] && [ -z "${PEER_DOWN:-}" ] || exit 255
+stub ssh 'case "$*" in *" -R "*) echo "open port" >>"$CALLS"; exit "${NO_PORT:-0}" ;; *" -O exit "*) echo "close port" >>"$CALLS"; exit ;; esac
+[ -n "$PEER" ] && [ -z "${PEER_DOWN:-}" ] || exit 255
 while [ "$1" != peer ]; do shift; done; shift
-export PEER= DOMAINS=${PEER_DOMAINS:-3} BUILD=${PEER_BUILD:-A} WIRED=${PEER_WIRED:-100000}; exec "$@"'
+export PEER= DOMAINS=${PEER_DOMAINS:-3} BUILD=${PEER_BUILD:-A} WIRED=${PEER_WIRED:-100000} AVAILABLE=${PEER_AVAILABLE:-3072}; exec "$@"'
+stub ../omlx/bin/python 'echo "${AVAILABLE:-3072}"'
 stub ioclasscount '[ -z "${BROKEN:-}" ] || exit 1
 echo "AppleThunderboltRDMAProtectionDomain = ${DOMAINS:-3}, AppleThunderboltRDMAPort = 3"'
 stub diskutil 'echo "Name: com.apple.os.update-${SNAPSHOT:-ABC}"'
@@ -37,7 +39,7 @@ stub pkill 'echo "pkill $1" >>"$CALLS"'
 stub sleep 'rm -f "$LATE"'
 stub osascript 'cat >/dev/null; echo'
 stub sudo 'echo "sudo ${*: -1}" >>"$CALLS"; [ -z "${NO_SUDO:-}" ]'
-stub launchctl 'echo "launchctl $1" >>"$CALLS"'
+stub launchctl '[ "$1" = list ] || echo "launchctl $1" >>"$CALLS"'
 stub memory_pressure 'echo free'
 stub curl 'case "$*" in
 */chat/completions*) # The server knows a saved plan by its id, not by the path of its model.
@@ -45,7 +47,7 @@ stub curl 'case "$*" in
   echo "{\"choices\":[{\"message\":{\"tool_calls\":[{\"function\":{\"name\":\"multiply\",\"arguments\":\"{\\\"a\\\":${ANSWER:-17},\\\"b\\\":23}\"}}]}}]}" ;;
 */unload*) echo unload >>"$CALLS" ;;
 */deployments*) echo "{\"deployments\":[{\"model\":\"m\",\"deployment_id\":\"d\"}]}" ;;
-*/runtime*) echo "{\"model\":{\"aggregate_decode_tps\":7.5}}" ;;
+*/runtime*) echo "{\"model\":{\"aggregate_decode_tps\":7.5},\"jobs\":[{\"updated_at\":\"2\",\"error\":\"newest\"},{\"updated_at\":\"1\",\"error\":\"older\"}]}" ;;
 esac'
 echo down >"$link"
 
@@ -75,15 +77,20 @@ refuse "full disk" "less than 5 % of the disk" DISK=4
 refuse "different versions" "different versions" PEER_BUILD=B
 refuse "no answer from the other Mac" "other Mac: refuse: no answer" PEER_DOWN=1
 
-cluster='sudo iogpu.wired_limit_mb=2,activate cluster,launchctl kickstart,'
+refuse "too little memory for the load" "this Mac: refuse: loading needs 3 GB, only 2 GB" AVAILABLE=3071
+refuse "too little memory on the other Mac" "other Mac: refuse: loading needs 3 GB, only 2 GB" PEER_AVAILABLE=3071
+
+cluster='sudo iogpu.wired_limit_mb=4096,activate cluster,launchctl kickstart,'
 normal='sudo iogpu.wired_limit_mb=1,activate normal,launchctl kickstart,'
 going=$cluster$cluster
-stop='unload,launchctl bootout,'
+on="${going}open port,"
+stop='close port,unload,launchctl bootout,'
 back=$stop$normal$normal
-expect "starts on both Macs" 0 "right tool call" "$going" mac-cluster on
-expect "warns and starts" 0 "warning: more than 8 GB of swap" "$going" SWAP=9000.00 mac-cluster on
-expect "warns about a long uptime" 0 "warning: last restart" "$going" BOOTED=1 mac-cluster on
-expect "--force goes on and is logged" 0 "going on because of --force" "$going" DISK=4 mac-cluster on --force
+expect "starts on both Macs" 0 "right tool call" "$on" mac-cluster on
+expect "starts without a way for the gate" 0 "does not reach the model" "$on" NO_PORT=255 mac-cluster on
+expect "warns and starts" 0 "warning: more than 8 GB of swap" "$on" SWAP=9000.00 mac-cluster on
+expect "warns about a long uptime" 0 "warning: last restart" "$on" BOOTED=1 mac-cluster on
+expect "--force goes on and is logged" 0 "going on because of --force" "$on" DISK=4 mac-cluster on --force
 expect "off keeps normal servers that never stopped" 0 "servers answer" "$back" WIRED=900000 mac-cluster off
 echo up >"$link"
 expect "off starts the normal profile" 0 "the normal model servers answer" "$back" mac-cluster off
@@ -99,7 +106,7 @@ expect "off waits for a rank that ends late" 0 "servers answer" "$back" mac-clus
 expect "off stops at a refused memory limit" 1 "" "$stop${normal%%,*},${normal%%,*}," NO_SUDO=1 mac-cluster off
 expect "status" 0 "tokens per second: 7.5" '' mac-cluster status
 expect "unknown word" 64 "usage" '' mac-cluster maybe
-expect "a wrong answer goes back" 1 "going back" "$going$back" ANSWER=18 mac-cluster on
+expect "a wrong answer goes back" 1 "the start failed: newest; going back" "$going$back" ANSWER=18 mac-cluster on
 refuse "earlier failed start" "a start failed since the last restart"
 expect "on --force never goes on beside a rank" 1 "going back" "$going$stop" RANK=1 mac-cluster on --force
 

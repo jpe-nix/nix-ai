@@ -9,7 +9,7 @@ let
   cfg = config.programs.mlx;
   versions = import ../../lib/versions.nix;
   parakeetMlxVersion = versions.parakeetMlx;
-  inherit (versions) mlxVlmInstallSpec mlxAudioInstallSpec;
+  inherit (versions) mlxAudioInstallSpec;
   inherit (versions) omlxPythonVersion;
   uvPythonVersion = (import ../../lib/python.nix { inherit pkgs; }).pythonVersion;
 
@@ -20,9 +20,6 @@ let
       versions
       uvPythonVersion
       ;
-  };
-  mlxVlmServer = import ./mlx-vlm-server.nix {
-    inherit pkgs mlxVlmInstallSpec uvPythonVersion;
   };
   omlxBasePath = "${config.home.homeDirectory}/.config/mlx/omlx";
   omlxServer = import ./omlx-server.nix {
@@ -57,8 +54,6 @@ let
     mlx-lm = mlxLmServer.pkg;
     mlx-lm-pr = mlxLmServer.prPkg;
     omlx = omlxServer.pkg;
-    mlx-vlm = mlxVlmServer.pkg;
-    mlx-vlm-native = mlxVlmServer.nativePkg;
     mlx-audio = mlxAudioServer.pkg;
     llama-cpp = llamaCppServer;
   };
@@ -73,7 +68,7 @@ let
     )
   );
 
-  inherit (import ./worker-env.nix { inherit lib cfg; }) workerEnv;
+  inherit (import ./worker-env.nix { inherit cfg; }) workerEnv;
   inherit
     (import ./model-server-cmd.nix {
       inherit
@@ -111,7 +106,6 @@ in
       mkModelArgs
       workerEnv
       parakeetMlxVersion
-      mlxVlmInstallSpec
       omlxBasePath
       ;
     inherit

@@ -196,15 +196,6 @@ in
         name: _sel: lib.nameValuePair (entryFor name).model (entryFor name).trustRemoteCode
       ) (lib.filterAttrs (name: _sel: (entryFor name).trustRemoteCode or false) enabled);
 
-      # Native mlx-vlm servers bound each stream's KV cache with --max-kv-size,
-      # carried by the MTP profile. Set it per entry without enabling MTP.
-      modelMtpProfiles = lib.mapAttrs' (
-        name: _sel:
-        lib.nameValuePair (entryFor name).model {
-          maxKvTokens = lib.mkDefault (entryFor name).maxKvTokens;
-        }
-      ) (lib.filterAttrs (name: _sel: (entryFor name) ? maxKvTokens) enabled);
-
       modelRevisions = lib.mapAttrs' (
         name: _sel:
         let
