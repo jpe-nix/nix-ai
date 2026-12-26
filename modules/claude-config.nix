@@ -30,9 +30,6 @@ let
   # (allow/ask/deny/domains) now comes from `nix-claude-code.lib.permissions`
   # (Checkpoint 3, step 2; data true-up verified in jpe-nix/nix-claude-code#50);
   # only the formatter API stays local.
-  # No exclusions: the categories Claude used to trim (shell, network) and
-  # the individual commands (npm run, npm test) were removed from the
-  # upstream deny data itself, so every consumer now gets the same list.
   aiCommon = import ./common {
     inherit lib config nix-claude-code;
   };
@@ -123,7 +120,12 @@ in
 
       # Default for every model without its own entry in modelSettings.
       effortLevel = "xhigh";
-      settings.modelSettings.claude-opus-5-6.effortLevel = "medium";
+      # A model without a window here compacts at the point that Claude Code tunes for it.
+      settings.modelSettings = {
+        claude-opus-5-6.effortLevel = "medium";
+        claude-sonnet-5-5.autoCompactWindow = 333000;
+        claude-sonnet-5-6.autoCompactWindow = 333000;
+      };
 
       # Output style: concise responses by default
       # See: https://code.claude.com/docs/en/output-styles
@@ -224,9 +226,6 @@ in
         alwaysThinkingEnabled = false;
 
         cleanupPeriodDays = 180;
-        # Every call resends the whole context, so compact near 333k tokens; about 100k stay each time.
-        autoCompactWindow = "400000";
-        autoCompactThresholdPercent = 83;
         # Longer output goes to a file; Claude gets its path and a preview.
         bashOutputMaxChars = 8000;
         # Lessons live in the shared, git-tracked agent instructions that every
