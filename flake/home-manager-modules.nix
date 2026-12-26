@@ -122,6 +122,7 @@ in
       # User-facing values (model, marketplaces, hooks, settings.*) live in
       # this module — nix-claude-code only declares the option schema.
       ../modules/claude-config.nix
+      ../modules/claude/langfuse-hook.nix
       ../modules/agent-launchers.nix
       # userConfig option surface (claude-config reads it via common →
       # permissions). Imported here so standalone consumers get the same

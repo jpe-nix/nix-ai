@@ -116,6 +116,7 @@ in
     # `flake/home-manager-modules.nix` (not here, to avoid `imports`
     # depending on `_module.args.nix-claude-code` — infinite recursion).
     ./claude-config.nix
+    ./claude/langfuse-hook.nix
     ./claude/instructions.nix
     ./codex
     ./copilot-hooks.nix
