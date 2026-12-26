@@ -37,6 +37,12 @@ in
     pkgs.runCommand "check-agent-nofile-launchers" { } ''
       touch "$out"
     '';
+  claude-session-name =
+    pkgs.runCommand "check-claude-session-name" { nativeBuildInputs = [ pkgs.jq ]; }
+      ''
+        ${pkgs.bash}/bin/bash ${./scripts/claude-session-name-test.sh} ${src}/modules/scripts/claude-session-name.sh
+        touch "$out"
+      '';
   agent-nofile-no-literals = pkgs.runCommand "check-agent-nofile-no-literals" { } ''
     if grep -nE '(agentNofile|nofile|ulimit).*[0-9]' ${src}/modules/agent-launchers.nix; then
       echo "consumer defines a numeric file limit" >&2
