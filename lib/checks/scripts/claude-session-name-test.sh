@@ -1,6 +1,10 @@
 set -euo pipefail
 script="$1"
-herdr() { [ "$LABEL" != fail ] && printf '{"result":{"tab":{"label":"%s"}}}' "$LABEL"; }
+herdr() {
+  [ "$LABEL" != fail ] || return 0
+  # Use jq to safely build JSON with proper escaping
+  jq -n --arg label "$LABEL" '{result:{tab:{label:$label}}}'
+}
 export -f herdr
 export REAL_CLAUDE=echo HERDR_TAB_ID=w1:t1 LABEL
 
@@ -21,3 +25,6 @@ expect "mcp list" mcp list
 LABEL=2 expect "--resume abc" --resume abc
 LABEL=fail expect "--resume abc" --resume abc
 HERDR_TAB_ID="" expect ""
+# Test labels with special characters (quotes, backslashes)
+LABEL='my "tab"' expect '--name my "tab"'
+LABEL='back\slash' expect '--name back\slash'
