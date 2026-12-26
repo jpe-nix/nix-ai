@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.98.0](https://github.com/jpe-nix/nix-ai/compare/v8.97.0...v8.98.0) (2026-12-26)
+
+
+### Features
+
+* **claude:** print the compaction instructions before a compaction ([#3597](https://github.com/jpe-nix/nix-ai/issues/3597)) ([f963152](https://github.com/jpe-nix/nix-ai/commit/f9631524a2709421d03396eb571d03faac424d16))
+
 ## [8.97.0](https://github.com/jpe-nix/nix-ai/compare/v8.96.0...v8.97.0) (2026-12-26)
 
 
