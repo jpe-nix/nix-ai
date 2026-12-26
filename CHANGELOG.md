@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.96.0](https://github.com/jpe-nix/nix-ai/compare/v8.95.1...v8.96.0) (2026-12-26)
+
+
+### Features
+
+* **claude:** default to xhigh effort ([#3591](https://github.com/jpe-nix/nix-ai/issues/3591)) ([c4ab660](https://github.com/jpe-nix/nix-ai/commit/c4ab66018ee8fda721717deca7c981e2098931d5))
+
 ## [8.95.1](https://github.com/jpe-nix/nix-ai/compare/v8.95.0...v8.95.1) (2026-12-26)
 
 
