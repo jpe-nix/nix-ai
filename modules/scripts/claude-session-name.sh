@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # The Claude app fixes a session's title when the session first connects, so the herdr tab label goes in at the start.
 label=""
 case "${1:-}" in
