@@ -164,17 +164,15 @@ in
         expected = "concise";
       }
       {
-        # nix-ai sets no top-level effort, so models keep their upstream default.
         name = "effortLevel";
         actual = cfg.effortLevel;
-        expected = null;
+        expected = "xhigh";
       }
       {
-        # Sonnet 5.5 is the one deliberate effort pin.
         name = "settings.modelSettings";
         actual = cfg.settings.modelSettings;
         expected = {
-          claude-sonnet-5-5.effortLevel = "xhigh";
+          claude-opus-5-6.effortLevel = "medium";
         };
       }
       {
