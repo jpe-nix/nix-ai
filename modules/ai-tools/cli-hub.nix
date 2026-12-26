@@ -14,7 +14,10 @@ python3Packages.buildPythonApplication {
     requests
   ];
 
-  doCheck = false;
+  nativeCheckInputs = [ python3Packages.pytest ];
+  pytestCheckPhase = ''
+    pytest --ignore=tests/test_cli_hub.py --ignore=tests/test_matrix_skill_dist.py
+  '';
   makeWrapperArgs = [
     "--set"
     "CLI_HUB_NO_ANALYTICS"
@@ -24,7 +27,7 @@ python3Packages.buildPythonApplication {
   meta = {
     description = "Search the CLI-Anything hub";
     homepage = "https://github.com/HKUDS/CLI-Anything";
-    license = lib.licenses.apache20;
+    license = lib.licenses.mit;
     mainProgram = "cli-hub";
   };
 }

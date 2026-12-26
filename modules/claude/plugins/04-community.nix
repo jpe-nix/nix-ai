@@ -14,6 +14,7 @@
 #   - autoresearch (uditgoenka/autoresearch, 5300★)         — autonomous iteration engine
 #   - claude-community (anthropics/claude-plugins-community) — Anthropic's community catalog
 #   - agentops-marketplace (boshu2/agentops, 457★)           — planning, orchestration, review, docs
+#   - cli-anything (HKUDS/CLI-Anything) — CLI-Anything harness builder
 
 _:
 
@@ -214,7 +215,9 @@ _:
     # ========================================================================
     # CLI-Anything — HKUDS/CLI-Anything
     # ========================================================================
-    # Build, refine, test, list, and validate CLI-Anything harnesses.
-    "cli-anything@cli-anything" = true;
+    # The plugin exposes the build/refine/test/list/validate methodology as
+    # session commands. Keep it disabled globally; enable it in a project's own
+    # .claude/settings.json when building CLI-Anything harnesses.
+    "cli-anything@cli-anything" = false;
   };
 }
