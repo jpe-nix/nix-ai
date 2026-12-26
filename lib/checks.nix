@@ -247,6 +247,7 @@ in
     hmConfigVctCli
     ;
 })
+// (import ./checks/cli-hub.nix { inherit pkgs hmConfig; })
 // (import ./checks/mcp-catalog-pins.nix { inherit pkgs; })
 // (import ./checks/mcp.nix {
   inherit

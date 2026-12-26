@@ -370,6 +370,22 @@
         "type": "github"
       }
     },
+    "cli-anything": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1790042488,
+        "narHash": "sha256-7l0VNER4czrpTk3aocmvzHM5XPnSf9Bz7RSrcw97ank=",
+        "owner": "HKUDS",
+        "repo": "CLI-Anything",
+        "rev": "34f519533bc175d2fe287ab8316b0dd99bb9cc43",
+        "type": "github"
+      },
+      "original": {
+        "owner": "HKUDS",
+        "repo": "CLI-Anything",
+        "type": "github"
+      }
+    },
     "collie-upstream": {
       "inputs": {
         "nixpkgs": [
@@ -2098,6 +2114,7 @@
         "awesome-claude-skills": "awesome-claude-skills",
         "browser-use-skills": "browser-use-skills",
         "claude-code-plugins": "claude-code-plugins_2",
+        "cli-anything": "cli-anything",
         "context-engineering-kit": "context-engineering-kit",
         "cribl-app-plugins": "cribl-app-plugins",
         "dashmotion": "dashmotion",

@@ -323,6 +323,7 @@ rec {
     "flock-check"
     "autoresearch"
     "claude-api"
+    "codex-skill"
     "codex-adversarial-review"
     "codex-cancel"
     "codex-cli-runtime"

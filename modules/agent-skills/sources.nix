@@ -63,6 +63,11 @@
     skills = "all";
     claude = [ ];
   };
+  cli-anything = {
+    input = "cli-anything";
+    skills = [ "codex-skill" ];
+    claude = [ ];
+  };
   claude-code-plugins-plus = {
     input = "claude-code-plugins-plus";
     skills = "all";

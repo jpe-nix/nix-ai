@@ -14,6 +14,7 @@
 #   - autoresearch (uditgoenka/autoresearch, 5300★)         — autonomous iteration engine
 #   - claude-community (anthropics/claude-plugins-community) — Anthropic's community catalog
 #   - agentops-marketplace (boshu2/agentops, 457★)           — planning, orchestration, review, docs
+#   - cli-anything (HKUDS/CLI-Anything, 75951★) — CLI-Anything harness builder
 
 _:
 
@@ -210,5 +211,13 @@ _:
     # ========================================================================
     # In the `diagrams` pack: it starts its own `drawio` MCP server.
     "next-ai-drawio@claude-community" = false;
+
+    # ========================================================================
+    # CLI-Anything — HKUDS/CLI-Anything
+    # ========================================================================
+    # The plugin exposes the build/refine/test/list/validate methodology as
+    # session commands. Keep it disabled globally; enable it in a project's own
+    # .claude/settings.json when building CLI-Anything harnesses.
+    "cli-anything@cli-anything" = false;
   };
 }
