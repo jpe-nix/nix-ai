@@ -225,7 +225,7 @@ in
         # real options.
         alwaysThinkingEnabled = false;
 
-        cleanupPeriodDays = 180;
+        cleanupPeriodDays = 90;
         # Longer output goes to a file; Claude gets its path and a preview.
         bashOutputMaxChars = 8000;
         # Lessons live in the shared, git-tracked agent instructions that every
