@@ -35,8 +35,6 @@ in
     programs.claude = {
       rules.local = config.programs.agentInstructions.localContextFiles;
       settings = {
-        modelSettings.claude-sonnet-5-5.effortLevel = "xhigh";
-
         # Load each directory's AGENTS.md beside its CLAUDE.md files. By default
         # Claude Code skips AGENTS.md wherever a CLAUDE.md or CLAUDE.local.md exists.
         pluginConfigs."cc-plugin-agents-md@builtin".options.instructionFiles = "claude-md-and-agents-md";
