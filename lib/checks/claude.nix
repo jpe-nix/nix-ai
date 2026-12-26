@@ -130,7 +130,7 @@ in
       {
         name = "cleanupPeriodDays";
         actual = cfg.settings.cleanupPeriodDays;
-        expected = 36500;
+        expected = 90;
       }
       {
         name = "settings context limits";
