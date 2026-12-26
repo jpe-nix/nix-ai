@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.97.0](https://github.com/jpe-nix/nix-ai/compare/v8.96.0...v8.97.0) (2026-12-26)
+
+
+### Features
+
+* **launchers:** name Claude sessions after their herdr tab ([#3594](https://github.com/jpe-nix/nix-ai/issues/3594)) ([3e09721](https://github.com/jpe-nix/nix-ai/commit/3e0972132d3cf873fe1a12b717848e517266af05))
+
 ## [8.96.0](https://github.com/jpe-nix/nix-ai/compare/v8.95.1...v8.96.0) (2026-12-26)
 
 
