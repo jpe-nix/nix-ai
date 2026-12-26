@@ -17,8 +17,20 @@
   #   worktreesUnderRepo    worktreeCreate/worktreeRemove place every worktree
   #                         at `<repo>/.worktrees/<name>/`.
   # Both are implemented in nix-claude-code (modules/hooks.nix).
+  #   PreCompact            Claude Code takes the printed text as instructions
+  #                         for the summary.
   hooks = {
     refreshMarketplaces = true;
     worktreesUnderRepo = true;
+    events.PreCompact = [
+      {
+        hooks = [
+          {
+            type = "command";
+            command = "cat ~/.agents/agentsmd/compaction.md";
+          }
+        ];
+      }
+    ];
   };
 }
