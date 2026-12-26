@@ -13,7 +13,6 @@
 let
   sandboxDefaults = import ./sandbox-defaults.nix;
   mcpClient = import ../mcp/client.nix { inherit lib; };
-  hookType = lib.types.nullOr (lib.types.either lib.types.path lib.types.lines);
   nullableStr = lib.types.nullOr lib.types.str;
   reasoningEffort = lib.types.enum [ "xhigh" ];
   nullableVerbosity = lib.types.nullOr (
@@ -35,29 +34,6 @@ in
         package, so it cannot be merged as an option value at evaluation time.
       '';
     };
-    # Hooks
-    hooks = {
-      notification = lib.mkOption {
-        type = hookType;
-        default = null;
-        description = "Codex notification hook (path or inline script)";
-      };
-
-      # General vessel for Codex lifecycle hooks (SessionStart, PreToolUse,
-      # …), keyed by Codex event name, each value the list of matcher/hooks
-      # entries hooks.json expects for that event. Rendered to
-      # ~/.codex/hooks.json by settings.nix as `{ hooks = <events>; }` and
-      # merged across every contributor (herdr's SessionStart entry, this
-      # module's own PreToolUse guard, …) rather than each one writing the
-      # file itself — two `home.file` writers of the same path is a Nix
-      # eval error, and this option is what lets them coexist.
-      events = lib.mkOption {
-        type = lib.types.attrsOf (lib.types.listOf lib.types.attrs);
-        default = { };
-        description = "Codex lifecycle hook entries, keyed by Codex event name, rendered into hooks.json's `hooks` table.";
-      };
-    };
-
     # Feature flags (maps to [features] table in config.toml)
     features = lib.mkOption {
       type = lib.types.attrsOf lib.types.bool;

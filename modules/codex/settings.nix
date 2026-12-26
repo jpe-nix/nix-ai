@@ -301,11 +301,9 @@ in
         }
       ];
     }
-    # Codex reads hooks.json only behind this flag. A non-empty hooks.events
-    # implies it, so every contributor (herdr, the worktree-add guard, …)
-    # doesn't also have to remember to flip it on; mkDefault so an explicit
-    # `programs.codex.features.hooks = false;` still wins.
-    (lib.mkIf (cfg.enable && cfg.hooks.events != { }) {
+    # Codex reads hooks.json only behind this flag, so any hook turns it on.
+    # An explicit `programs.codex.features.hooks = false;` still wins.
+    (lib.mkIf (cfg.enable && cfg.hooks != { }) {
       programs.codex.features.hooks = lib.mkDefault true;
     })
     (lib.mkIf cfg.enable {
@@ -336,12 +334,7 @@ in
           lib.mapAttrs' (
             role: toml: lib.nameValuePair "${configDir}/${role}.config.toml" { source = toml; }
           ) litellmProfileTomls
-        )
-        // lib.optionalAttrs (cfg.hooks.events != { }) {
-          ".codex/hooks.json".source = pkgs.writers.writeJSON "codex-hooks.json" {
-            hooks = cfg.hooks.events;
-          };
-        };
+        );
       };
     })
   ];

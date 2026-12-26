@@ -154,7 +154,7 @@ in
       file = lib.optionalAttrs untrusted copilotFiles // agentsMdFiles;
 
       activation = {
-        brewTrustStore = lib.mkIf pkgs.stdenv.isDarwin (
+        brewTrustStore = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
           lib.hm.dag.entryAfter [ "writeBoundary" ] ''
             target="$HOME/.homebrew/trust.json"
             $DRY_RUN_CMD mkdir -p "$HOME/.homebrew"
