@@ -50,7 +50,19 @@ let
       };
       fixtures = import ../lib/checks-fixtures.nix {
         inherit home-manager pkgs;
-        aiModule = self.homeManagerModules.default;
+        # Keep the router fixture off the full stack and its marketplace inputs.
+        aiModule = {
+          # Codex imports agent-skills, which owns the nested skills options.
+          disabledModules = [ "programs/antigravity-cli.nix" ];
+          imports = [
+            self.homeManagerModules.codex
+            ../modules/ai-stack
+            ../modules/litellm-local
+            ../modules/opencode
+            ../modules/qwen-code/options.nix
+            ../modules/fabric/options.nix
+          ];
+        };
       };
       cfg = fixtures.hmConfigRouter.config.programs;
       claudeRouterNames = (pkgs.callPackage ../modules/claude-router-pkgs.nix { }).routerNames;
