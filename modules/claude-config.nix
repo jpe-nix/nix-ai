@@ -221,8 +221,9 @@ in
         alwaysThinkingEnabled = false;
 
         cleanupPeriodDays = 180;
-        # Every call resends the whole context, so compact well below the model's window.
-        autoCompactWindow = "250000";
+        # Every call resends the whole context, so compact well below the model's window, but leave a
+        # long session, which keeps about 100k tokens after each compaction, room to work.
+        autoCompactWindow = "400000";
         # Longer output goes to a file; Claude gets its path and a preview.
         bashOutputMaxChars = 8000;
         # Lessons live in the shared, git-tracked agent instructions that every
