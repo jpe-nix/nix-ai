@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.100.0](https://github.com/jpe-nix/nix-ai/compare/v8.99.0...v8.100.0) (2026-12-26)
+
+
+### Features
+
+* run on release 26.11 of nixpkgs and Home Manager ([#3609](https://github.com/jpe-nix/nix-ai/issues/3609)) ([8781f74](https://github.com/jpe-nix/nix-ai/commit/8781f7445e00e9c03d1be517d874525bd1d74b7f))
+
 ## [8.99.0](https://github.com/jpe-nix/nix-ai/compare/v8.98.1...v8.99.0) (2026-12-26)
 
 
