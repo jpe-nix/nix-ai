@@ -169,6 +169,13 @@ in
         expected = "xhigh";
       }
       {
+        name = "settings.modelSettings";
+        actual = cfg.settings.modelSettings;
+        expected = {
+          claude-opus-5-6.effortLevel = "medium";
+        };
+      }
+      {
         name = "validateSettings.enable";
         actual = cfg.validateSettings.enable;
         expected = true;

@@ -123,6 +123,7 @@ in
 
       # Default for every model without its own entry in modelSettings.
       effortLevel = "xhigh";
+      settings.modelSettings.claude-opus-5-6.effortLevel = "medium";
 
       # Output style: concise responses by default
       # See: https://code.claude.com/docs/en/output-styles
