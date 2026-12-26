@@ -30,22 +30,20 @@ let
   versions = import ../../lib/versions.nix;
   py = pkgs.python3Packages;
 
+  # fastmcp (for fabric-mcp) and huggingface-mcp-server need the 1.x line of mcp.
+  # Upstream's tests of the rebuilt packages stay out of the user build.
+  pyMcp1 = py.overrideScope (
+    _: prev: {
+      mcp = prev.mcp_1;
+      fastmcp = prev.fastmcp.overridePythonAttrs { doCheck = false; };
+    }
+  );
+
   # PyPI serves wheel FILES under the underscored form of the project name,
   # while the project itself is hyphenated. fetchPypi uses `pname` for both the
   # URL directory and the filename, so it must get the underscored form or the
   # fetch 404s.
   wheelName = pname: pkgs.lib.replaceStrings [ "-" ] [ "_" ] pname;
-
-  # fastmcp needs py-key-value-aio at runtime, but their upstream test suites
-  # pull optional DuckDB/PyArrow dependencies into every uncached build.
-  # Keep the runtime packages without putting those tests in the user closure.
-  pyKeyValueAio = py.py-key-value-aio.overridePythonAttrs (_: {
-    doCheck = false;
-  });
-  fastmcp = (py.fastmcp.override { py-key-value-aio = pyKeyValueAio; }).overridePythonAttrs (_: {
-    doCheck = false;
-    dontCheckRuntimeDeps = true;
-  });
 
   # A pure-python wheel from PyPI, installed into the store.
   wheelApp =
@@ -81,11 +79,11 @@ let
     };
 
   # Not in nixpkgs; a dependency of fabric-mcp rather than a server itself.
-  modelcontextprotocol = py.buildPythonPackage {
+  modelcontextprotocol = pyMcp1.buildPythonPackage {
     pname = "modelcontextprotocol";
     version = "1.0.1";
     format = "wheel";
-    src = py.fetchPypi {
+    src = pyMcp1.fetchPypi {
       pname = wheelName "modelcontextprotocol";
       version = "1.0.1";
       format = "wheel";
@@ -95,7 +93,7 @@ let
       platform = "any";
       hash = "sha256-py2wHSblDtTak178rtwVG4nf+T4abWuRYW20xEPKLv0=";
     };
-    propagatedBuildInputs = with py; [
+    propagatedBuildInputs = with pyMcp1; [
       click
       jinja2
       loguru
@@ -113,8 +111,9 @@ in
     version = versions.fabricMcp;
     hash = "sha256-i1fB7d6fql8YlUQMz53CEP0sVQotWJ30o7szlWN4O6U=";
     deps =
-      (with py; [
+      (with pyMcp1; [
         click
+        fastmcp
         httpx
         httpx-retries
         httpx-sse
@@ -122,7 +121,6 @@ in
         rich
       ])
       ++ [
-        fastmcp
         modelcontextprotocol
       ];
   };
@@ -143,7 +141,7 @@ in
     pname = "huggingface-mcp-server";
     version = versions.hfMcpServer;
     hash = "sha256-HpMuEGDX4A5KQiU8P7RCmePnxDBb11uj3fnWYOzv2Ak=";
-    deps = with py; [
+    deps = with pyMcp1; [
       huggingface-hub
       mcp
     ];

@@ -142,7 +142,7 @@ in
     })
 
     (lib.mkIf (cfg.worktreeAddGuard.enable && config.programs.codex.enable) {
-      programs.codex.hooks.events.PreToolUse = [
+      programs.codex.hooks.PreToolUse = [
         {
           matcher = "Bash";
           hooks = [

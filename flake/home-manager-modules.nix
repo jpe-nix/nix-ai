@@ -78,9 +78,11 @@ in
         }:
         {
           # The dispatcher client is safe on Darwin; keep its connection config opt-in.
-          home.packages = lib.optionals (pkgs.stdenv.isDarwin && config.programs.untrusted-job.disabled) [
-            config.programs.untrusted-job.package
-          ];
+          home.packages =
+            lib.optionals (pkgs.stdenv.hostPlatform.isDarwin && config.programs.untrusted-job.disabled)
+              [
+                config.programs.untrusted-job.package
+              ];
         }
       )
     ];

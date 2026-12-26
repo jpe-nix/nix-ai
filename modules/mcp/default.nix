@@ -265,7 +265,7 @@ in
         && !(lib.elem name specialistOwned)
         && !(lib.elem name config.programs.aiMcp.excludedServers)
         && !(lib.elem name onDemandNames)
-        && !(name == "apple-events" && !pkgs.stdenv.isDarwin)
+        && !(name == "apple-events" && !pkgs.stdenv.hostPlatform.isDarwin)
       ) config.programs.aiMcp.sourceServers
     );
     onDemandEnabledServers = withLaunchPrefix (
@@ -275,7 +275,7 @@ in
         && !(lib.elem name specialistOwned)
         && !(lib.elem name config.programs.aiMcp.excludedServers)
         && lib.elem name onDemandNames
-        && !(name == "apple-events" && !pkgs.stdenv.isDarwin)
+        && !(name == "apple-events" && !pkgs.stdenv.hostPlatform.isDarwin)
       ) config.programs.aiMcp.sourceServers
     );
     specialistServers = withLaunchPrefix (
