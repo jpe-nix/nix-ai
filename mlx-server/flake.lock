@@ -407,11 +407,11 @@
       },
       "locked": {
         "dir": "shells/mlx-server",
-        "lastModified": 1796602587,
-        "narHash": "sha256-91Lx7+KOmK/JVF5mDA7JPLE92Fd1ANE41oMkaYRb+oU=",
+        "lastModified": 1798009909,
+        "narHash": "sha256-bDIXgOt/swT/Fe5OwOZ3k2+vnKJRgDxqoR0AKAfibSg=",
         "owner": "jpe-nix",
         "repo": "nix-devenv",
-        "rev": "41d8cd00e566affbc9bd8ceda95ceb40f8d66d40",
+        "rev": "33497f699d21e7d43d0f01b01907a00faa7397b8",
         "type": "github"
       },
       "original": {
@@ -489,11 +489,11 @@
         "treefmt-nix": "treefmt-nix_3"
       },
       "locked": {
-        "lastModified": 1796602587,
-        "narHash": "sha256-91Lx7+KOmK/JVF5mDA7JPLE92Fd1ANE41oMkaYRb+oU=",
+        "lastModified": 1798009909,
+        "narHash": "sha256-bDIXgOt/swT/Fe5OwOZ3k2+vnKJRgDxqoR0AKAfibSg=",
         "owner": "jpe-nix",
         "repo": "nix-devenv",
-        "rev": "41d8cd00e566affbc9bd8ceda95ceb40f8d66d40",
+        "rev": "33497f699d21e7d43d0f01b01907a00faa7397b8",
         "type": "github"
       },
       "original": {
