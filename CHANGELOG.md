@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.95.1](https://github.com/jpe-nix/nix-ai/compare/v8.95.0...v8.95.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **ai-clis:** compact Claude near 333k tokens ([#3588](https://github.com/jpe-nix/nix-ai/issues/3588)) ([c1b7e20](https://github.com/jpe-nix/nix-ai/commit/c1b7e20e2ee662fff18a9edd6832986d69d93bd8))
+
 ## [8.95.0](https://github.com/jpe-nix/nix-ai/compare/v8.94.0...v8.95.0) (2026-12-25)
 
 
