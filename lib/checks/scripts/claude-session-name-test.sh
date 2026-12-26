@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -euo pipefail
 script="$1"
 herdr() {
