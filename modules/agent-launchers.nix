@@ -65,12 +65,25 @@ let
       };
       text = builtins.readFile ./scripts/agy-model-policy.sh;
     };
+  claudeSessionNameWrapperFor =
+    target:
+    pkgs.writeShellApplication {
+      name = "claude-session-name";
+      runtimeInputs = [ pkgs.jq ];
+      runtimeEnv.REAL_CLAUDE = target;
+      text = builtins.readFile ./scripts/claude-session-name.sh;
+    };
   executableFor =
     name: tool:
     let
       target = realExecutableFor name tool;
     in
-    if name == "agy" then "${agyModelPolicyWrapperFor target}/bin/agy-model-policy" else target;
+    if name == "agy" then
+      "${agyModelPolicyWrapperFor target}/bin/agy-model-policy"
+    else if name == "claude" then
+      "${claudeSessionNameWrapperFor target}/bin/claude-session-name"
+    else
+      target;
   gatewayWrapperFor =
     name: target: gateway:
     pkgs.writeShellScript "${name}-gateway-launcher" ''
