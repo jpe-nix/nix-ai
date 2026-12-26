@@ -322,6 +322,7 @@ rec {
     # Read-only status of the other agents in the local herdr server.
     "flock-check"
     "autoresearch"
+    "codex-skill"
     "claude-api"
     "codex-adversarial-review"
     "codex-cancel"

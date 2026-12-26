@@ -160,6 +160,14 @@ let
       };
       flakeInput = marketplaceInputs.autoresearch;
     };
+    # CLI-Anything has a native marketplace; the input pins its plugin source.
+    "cli-anything" = {
+      source = {
+        type = "github";
+        url = "HKUDS/CLI-Anything";
+      };
+      flakeInput = marketplaceInputs.cli-anything;
+    };
     # trailofbits lives in nix-ai (input + tier entry). Ships a native
     # .claude-plugin/marketplace.json; only the `goal-prompt` plugin is enabled.
     "trailofbits" = {

@@ -210,5 +210,11 @@ _:
     # ========================================================================
     # In the `diagrams` pack: it starts its own `drawio` MCP server.
     "next-ai-drawio@claude-community" = false;
+
+    # ========================================================================
+    # CLI-Anything — HKUDS/CLI-Anything
+    # ========================================================================
+    # Build, refine, test, list, and validate CLI-Anything harnesses.
+    "cli-anything@cli-anything" = true;
   };
 }
