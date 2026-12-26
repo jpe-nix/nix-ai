@@ -172,6 +172,8 @@ let
       network_access = true;
       writable_roots = writableRoots;
     };
+    # uvx writes to its tool folder, whose default lies outside the writable roots.
+    shell_environment_policy.set.UV_TOOL_DIR = "${homeDir}/.cache/uv-tools";
     mcp_servers = mcpServers;
     # Every call resends the history and its tool output, so both are bounded.
     model_auto_compact_token_limit = 180000;
@@ -191,12 +193,8 @@ let
   // lib.optionalAttrs (features != { }) {
     inherit features;
   }
-  # Local LiteLLM proxy as an ADDITIONAL provider, not the default one: the
-  # top-level model/model_provider above stay as they are, so the primary model
-  # is unchanged. Capability profiles opt into the routed model names.
-  #
-  # wire_api = "responses" because Codex speaks only the Responses API; the
-  # proxy translates /v1/responses to chat for backends that lack it.
+  # Local LiteLLM proxy as an additional provider; only capability profiles use it.
+  # Codex speaks only the Responses API; the proxy translates it for chat backends.
   // otelAttrs
   // lib.optionalAttrs litellmLocal.enable {
     model_providers.litellm = {
