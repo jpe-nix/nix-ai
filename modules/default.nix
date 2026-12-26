@@ -116,6 +116,7 @@ in
     # `flake/home-manager-modules.nix` (not here, to avoid `imports`
     # depending on `_module.args.nix-claude-code` — infinite recursion).
     ./claude-config.nix
+    ./claude/langfuse-hook.nix
     ./claude/instructions.nix
     ./codex
     ./copilot-hooks.nix
@@ -141,7 +142,10 @@ in
       # language servers are spliced in from their own file: ai-tools.nix sits
       # at its file-size ceiling.
       packages =
-        (import ./ai-tools.nix { inherit pkgs llm-agents; }).packages
+        (import ./ai-tools.nix {
+          inherit pkgs llm-agents;
+          cli-anything-src = marketplaceInputs.cli-anything;
+        }).packages
         ++ import ./ai-tools/lsp-servers.nix { inherit pkgs; }
         ++ lib.optionals untrusted (
           import ./ai-tools/untrusted-clis.nix { inherit pkgs llm-agents ohMyOpenagentDisabled; }

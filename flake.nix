@@ -256,6 +256,12 @@
       flake = false;
     };
 
+    # CLI-Anything's hub and builder skill; Claude consumes its marketplace.
+    cli-anything = {
+      url = "github:HKUDS/CLI-Anything";
+      flake = false;
+    };
+
     # Trail of Bits skills marketplace. Only its goal-prompt plugin is enabled:
     # it drafts one /goal line under the 4,000-character cap. Dual-channel.
     trailofbits-skills = {

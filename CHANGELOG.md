@@ -1,5 +1,13 @@
 # Changelog
 
+## [8.99.0](https://github.com/jpe-nix/nix-ai/compare/v8.98.1...v8.99.0) (2026-12-26)
+
+
+### Features
+
+* add the CLI-Anything hub and its builder skills ([#3605](https://github.com/jpe-nix/nix-ai/issues/3605)) ([915582c](https://github.com/jpe-nix/nix-ai/commit/915582c41ddfda879ec8d996880ebca49b4dfd18))
+* **claude:** add an opt-in async Langfuse Stop hook ([#3606](https://github.com/jpe-nix/nix-ai/issues/3606)) ([350a762](https://github.com/jpe-nix/nix-ai/commit/350a762e980fd22cf13e00b4bf84d6eb7d384023))
+
 ## [8.98.1](https://github.com/jpe-nix/nix-ai/compare/v8.98.0...v8.98.1) (2026-12-26)
 
 

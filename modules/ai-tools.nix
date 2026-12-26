@@ -59,7 +59,12 @@
 #   1. Verify availability: nix search nixpkgs <package>
 #   2. Add to packages list below
 
-{ pkgs, llm-agents, ... }:
+{
+  pkgs,
+  llm-agents,
+  cli-anything-src,
+  ...
+}:
 let
   versions = import ../lib/versions.nix;
   chatgptCliVersion = versions.chatgptCli;
@@ -89,6 +94,12 @@ in
     # checks them against its lockfile.
     # Source: https://github.com/microsoft/apm
     llm-agents.packages.${stdenv.hostPlatform.system}.apm
+
+    # CLI-Anything catalog hub; no catalog CLIs are installed by this module.
+    (import ./ai-tools/cli-hub.nix {
+      inherit pkgs;
+      src = "${cli-anything-src}/cli-hub";
+    })
 
     # ==========================================================================
     # MCP Servers (Model Context Protocol)

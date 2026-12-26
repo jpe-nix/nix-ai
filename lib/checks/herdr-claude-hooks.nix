@@ -56,8 +56,19 @@ in
           }
         ];
       };
+      langfuse = hmConfig.extendModules {
+        modules = [
+          {
+            programs.claude.langfuseHook = {
+              enable = true;
+              baseUrl = "https://fixture-base-url";
+            };
+          }
+        ];
+      };
       composedActivation = pkgs.writeText "claude-composed-activation" composed.config.home.activation.claudeSettingsMerge.data;
       legacyActivation = pkgs.writeText "claude-legacy-activation" legacy.config.home.activation.claudeSettingsMerge.data;
+      langfuseActivation = pkgs.writeText "claude-langfuse-activation" langfuse.config.home.activation.claudeSettingsMerge.data;
     in
     pkgs.runCommand "check-herdr-claude-rendered-hooks" { nativeBuildInputs = [ pkgs.jq ]; } ''
       set -euo pipefail
@@ -80,6 +91,15 @@ in
         ($commands | map(select(. == "fixture-caller-one")) | length) == 1 and
         ($commands | map(select(. == "fixture-caller-two")) | length) == 1
       ' "$legacy_json" >/dev/null
+      langfuse_json=$(grep -o '/nix/store/[a-z0-9]*-claude-settings\.json' ${langfuseActivation} | head -1)
+      jq -e '
+        [.hooks.Stop[]?.hooks[]? | select((.command // "") | contains("langfuse_hook.py"))] as $hooks |
+        ($hooks | length) == 1 and
+        $hooks[0].async == true and
+        ($hooks[0].command | contains("LANGFUSE_BASE_URL=https://fixture-base-url")) and
+        ($hooks[0].command | contains("LANGFUSE_OTEL_TRACES_EXPORT_PATH=v1/traces")) and
+        ($hooks[0].command | contains("CC_LANGFUSE_CAPTURE_IMAGES=false"))
+      ' "$langfuse_json" >/dev/null
       touch "$out"
     '';
 }
