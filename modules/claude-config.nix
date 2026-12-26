@@ -215,14 +215,14 @@ in
 
         # No built-in desktop banner; the attention-notify plugin raises it.
         preferredNotifChannel = "notifications_disabled";
-        # Was forced `true`; upstream default is also `true` (not nullable),
-        # so it must be set explicitly to turn off. Thinking is effort's job
-        # now; forcing it removed low/medium as real options.
+        # Upstream defaults to `true`, which removes low and medium effort as
+        # real options.
         alwaysThinkingEnabled = false;
 
         cleanupPeriodDays = 180;
-        # Every call resends the whole context, so compact well below the model's window.
-        autoCompactWindow = "250000";
+        # Every call resends the whole context, so compact near 333k tokens; about 100k stay each time.
+        autoCompactWindow = "400000";
+        autoCompactThresholdPercent = 83;
         # Longer output goes to a file; Claude gets its path and a preview.
         bashOutputMaxChars = 8000;
         # Lessons live in the shared, git-tracked agent instructions that every

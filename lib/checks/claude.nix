@@ -69,6 +69,7 @@ in
 
       expectedSettingsOptions = [
         "alwaysThinkingEnabled"
+        "autoCompactThresholdPercent"
         "autoCompactWindow"
         "cleanupPeriodDays"
         "env"
@@ -133,9 +134,12 @@ in
       }
       {
         name = "settings context limits";
-        actual = { inherit (cfg.settings) autoCompactWindow bashOutputMaxChars; };
+        actual = {
+          inherit (cfg.settings) autoCompactThresholdPercent autoCompactWindow bashOutputMaxChars;
+        };
         expected = {
-          autoCompactWindow = "250000";
+          autoCompactThresholdPercent = 83;
+          autoCompactWindow = "400000";
           bashOutputMaxChars = 8000;
         };
       }
