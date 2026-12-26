@@ -1,5 +1,13 @@
 # Changelog
 
+## [8.98.1](https://github.com/jpe-nix/nix-ai/compare/v8.98.0...v8.98.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **claude:** set the compaction window per model ([#3601](https://github.com/jpe-nix/nix-ai/issues/3601)) ([6f6a5cf](https://github.com/jpe-nix/nix-ai/commit/6f6a5cf2e62c09042dad9990f1d7eaf97e300e4d))
+* **codex:** keep the uv tool folder inside the writable roots ([#3600](https://github.com/jpe-nix/nix-ai/issues/3600)) ([b034cf4](https://github.com/jpe-nix/nix-ai/commit/b034cf46cafb10e99283a17a48705364a3e87b78))
+
 ## [8.98.0](https://github.com/jpe-nix/nix-ai/compare/v8.97.0...v8.98.0) (2026-12-26)
 
 
