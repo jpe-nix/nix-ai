@@ -15,14 +15,11 @@ python3Packages.buildPythonApplication {
   ];
 
   nativeCheckInputs = [ python3Packages.pytest ];
-  # The ignored upstream suites depend on their source-checkout layout for
-  # cache paths and local repository resolution. The remaining tests still run
-  # under pytest, and lib/checks/cli-hub.nix covers the packaged CLI entry point
-  # and CLI_HUB_NO_ANALYTICS=1 wrapper.
+  # The matrix-skill distribution suite needs the repository-root matrix
+  # content that this package source does not include. The CLI suite is kept:
+  # its registry and installer HTTP calls are mocked, so it runs hermetically.
   pytestCheckPhase = ''
-    pytest \
-      --ignore=tests/test_cli_hub.py \
-      --ignore=tests/test_matrix_skill_dist.py
+    pytest --ignore=tests/test_matrix_skill_dist.py
   '';
   makeWrapperArgs = [
     "--set"

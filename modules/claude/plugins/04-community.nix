@@ -14,7 +14,7 @@
 #   - autoresearch (uditgoenka/autoresearch, 5300★)         — autonomous iteration engine
 #   - claude-community (anthropics/claude-plugins-community) — Anthropic's community catalog
 #   - agentops-marketplace (boshu2/agentops, 457★)           — planning, orchestration, review, docs
-#   - cli-anything (HKUDS/CLI-Anything) — CLI-Anything harness builder
+#   - cli-anything (HKUDS/CLI-Anything, 75951★) — CLI-Anything harness builder
 
 _:
 
