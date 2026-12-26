@@ -135,18 +135,14 @@ jobs:
             fallback = true
             log-lines = 1000
 
-      - name: Cache Nix Store
-        uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7
+      - name: Cache Nix downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.lock') }}
-          restore-prefixes-first-match: |
-            nix-${{ runner.os }}-
-          gc-max-store-size-linux: 6G
-          # Restore only. This key is the one the shared Nix Validate job saves,
-          # and a cache key can be written once. This eval-only job finishes
-          # minutes before Validate, so saving here stored an eval-only store
-          # under the key and Validate's built store was never kept.
-          save: false
+          path: |
+            ~/.cache/nix/tarball-cache-*
+            ~/.cache/nix/fetcher-cache-*
+          key: lane-inputs-${{ runner.os }}-${{ hashFiles('flake.lock') }}
+          restore-keys: lane-inputs-${{ runner.os }}-
 
       - name: Evaluate lane alias names
         run: nix eval --json .#lib.laneAliasParityNames > lane-alias-parity-nix-ai.json
