@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.100.2](https://github.com/jpe-nix/nix-ai/compare/v8.100.1...v8.100.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **ai-tools:** take whisper-cpp from unstable so that it builds on macOS ([#3614](https://github.com/jpe-nix/nix-ai/issues/3614)) ([3af0658](https://github.com/jpe-nix/nix-ai/commit/3af0658c1e6df94ee6fbe4c23290c4e2103d4e7c))
+
 ## [8.100.1](https://github.com/jpe-nix/nix-ai/compare/v8.100.0...v8.100.1) (2026-12-27)
 
 
