@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.101.0](https://github.com/jpe-nix/nix-ai/compare/v8.100.2...v8.101.0) (2026-12-27)
+
+
+### Features
+
+* **homebrew:** install Claude Duet with Claude Desktop ([#3619](https://github.com/jpe-nix/nix-ai/issues/3619)) ([1555e84](https://github.com/jpe-nix/nix-ai/commit/1555e8410b32898c9c30306ccd032d4cdd980c48))
+
 ## [8.100.2](https://github.com/jpe-nix/nix-ai/compare/v8.100.1...v8.100.2) (2026-12-27)
 
 

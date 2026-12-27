@@ -32,6 +32,10 @@
         name = "claude";
         greedy = true;
       }
+      {
+        name = "claude-duet";
+        greedy = true;
+      }
     ];
 
     codexDesktop = [
