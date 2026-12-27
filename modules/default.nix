@@ -14,6 +14,7 @@
   nix-claude-code,
   marketplaceInputs,
   llm-agents,
+  nixpkgs-unstable,
   ...
 }:
 
@@ -143,7 +144,7 @@ in
       # at its file-size ceiling.
       packages =
         (import ./ai-tools.nix {
-          inherit pkgs llm-agents;
+          inherit pkgs llm-agents nixpkgs-unstable;
           cli-anything-src = marketplaceInputs.cli-anything;
         }).packages
         ++ import ./ai-tools/lsp-servers.nix { inherit pkgs; }

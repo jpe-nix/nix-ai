@@ -63,6 +63,7 @@
   pkgs,
   llm-agents,
   cli-anything-src,
+  nixpkgs-unstable,
   ...
 }:
 let
@@ -84,7 +85,9 @@ in
     # Moved from nix-darwin environment.systemPackages — these are AI tools,
     # not system bootstrapping. sox/portaudio remain in nix-darwin (general C libs).
 
-    whisper-cpp # Local speech-to-text (OpenAI Whisper C++ port, CoreML/Metal)
+    # Local speech-to-text (OpenAI Whisper C++ port, CoreML/Metal). Unstable, because
+    # the llama-cpp that 26.11 links into it fails its own test suite on macOS.
+    nixpkgs-unstable.legacyPackages.${stdenv.hostPlatform.system}.whisper-cpp
     openai-whisper # Original OpenAI Whisper (Python, GPU/CPU, broader model support)
 
     # ==========================================================================
