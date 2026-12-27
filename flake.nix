@@ -29,9 +29,12 @@
     nix-herdr = {
       # Follows the floating major tag; flake.lock holds the exact revision.
       url = "github:jpe-nix/nix-herdr?ref=v0";
-      # Herdr builds on nixpkgs-unstable; share this flake's unstable root.
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-      inputs.home-manager.follows = "home-manager";
+      inputs = {
+        pins.follows = "pins";
+        # Herdr builds on nixpkgs-unstable; share this flake's unstable root.
+        nixpkgs.follows = "nixpkgs-unstable";
+        home-manager.follows = "home-manager";
+      };
     };
 
     home-manager.follows = "pins/home-manager";
