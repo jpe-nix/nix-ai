@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.100.1](https://github.com/jpe-nix/nix-ai/compare/v8.100.0...v8.100.1) (2026-12-27)
+
+
+### Performance
+
+* **ci:** cache only the downloads for lane alias names ([#3611](https://github.com/jpe-nix/nix-ai/issues/3611)) ([c6f883a](https://github.com/jpe-nix/nix-ai/commit/c6f883a275f7e066781699a62be13da85c83665f))
+
 ## [8.100.0](https://github.com/jpe-nix/nix-ai/compare/v8.99.0...v8.100.0) (2026-12-26)
 
 
