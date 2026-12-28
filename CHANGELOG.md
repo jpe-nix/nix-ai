@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.104.0](https://github.com/jpe-nix/nix-ai/compare/v8.103.0...v8.104.0) (2026-12-28)
+
+
+### Features
+
+* **claude:** default Claude Code to the latest Opus ([#3628](https://github.com/jpe-nix/nix-ai/issues/3628)) ([0bf2881](https://github.com/jpe-nix/nix-ai/commit/0bf28815c4849fcc8ab404dc655e7841db63670e))
+
 ## [8.103.0](https://github.com/jpe-nix/nix-ai/compare/v8.102.0...v8.103.0) (2026-12-28)
 
 
