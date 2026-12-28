@@ -115,8 +115,8 @@ in
       # nix-claude-code picks the install method and binaryPath.
       package = lib.mkDefault llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code;
 
-      # Model: opusplan — Opus for planning, Sonnet for execution (1M context).
-      model = "opusplan";
+      # Model: the opus alias, which always resolves to the latest Opus.
+      model = "opus";
 
       # Default for every model without its own entry in modelSettings.
       effortLevel = "xhigh";

@@ -156,7 +156,7 @@ in
       {
         name = "model";
         actual = cfg.model;
-        expected = "opusplan";
+        expected = "opus";
       }
       {
         name = "outputStyle";
