@@ -52,6 +52,12 @@
       description = "Path to HuggingFace model cache (dedicated APFS volume)";
     };
 
+    cacheHome = lib.mkOption {
+      type = lib.types.str;
+      default = "/Volumes/llm-cache";
+      description = "Path for regenerable model-server caches (dedicated APFS volume with a 50 GB quota)";
+    };
+
     telemetry = {
       enable = lib.mkEnableOption "OpenTelemetry trace export from the MLX inference stack";
 
