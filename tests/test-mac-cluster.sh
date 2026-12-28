@@ -43,7 +43,7 @@ stub launchctl '[ "$1" = list ] || echo "launchctl $1" >>"$CALLS"'
 stub memory_pressure 'echo free'
 stub curl 'case "$*" in
 */chat/completions*) # The server knows a saved plan by its id, not by the path of its model.
-  [ "$(jq -r .model)" = d ] || exit 22
+  [ "$(jq -r "[.model, .reasoning_effort] | join(\" \")")" = "d low" ] || exit 22
   echo "{\"choices\":[{\"message\":{\"tool_calls\":[{\"function\":{\"name\":\"multiply\",\"arguments\":\"{\\\"a\\\":${ANSWER:-17},\\\"b\\\":23}\"}}]}}]}" ;;
 */unload*) echo unload >>"$CALLS" ;;
 */deployments*) echo "{\"deployments\":[{\"model\":\"m\",\"deployment_id\":\"d\"}]}" ;;
