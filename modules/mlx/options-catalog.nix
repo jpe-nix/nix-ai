@@ -196,6 +196,10 @@ in
         name: _sel: lib.nameValuePair (entryFor name).model (entryFor name).trustRemoteCode
       ) (lib.filterAttrs (name: _sel: (entryFor name).trustRemoteCode or false) enabled);
 
+      modelChatTemplateKwargs = lib.mapAttrs' (
+        name: _sel: lib.nameValuePair (entryFor name).model (entryFor name).chatTemplateKwargs
+      ) (lib.filterAttrs (name: _sel: (entryFor name) ? chatTemplateKwargs) enabled);
+
       modelRevisions = lib.mapAttrs' (
         name: _sel:
         let
