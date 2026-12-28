@@ -116,9 +116,9 @@ function run(ids) {
 JXA
 }
 
-# One real question. Only the right tool call counts.
+# One real question at a low level, so the answer fits the token limit. Only the right tool call counts.
 ask() {
-  jq -n --arg model "$1" '{model: $model, temperature: 0, max_tokens: 4000,
+  jq -n --arg model "$1" '{model: $model, temperature: 0, max_tokens: 4000, reasoning_effort: "low",
     messages: [{role: "user", content: "Use the tool to multiply 17 by 23."}],
     tools: [{type: "function", function: {name: "multiply", parameters: {type: "object",
       properties: {a: {type: "integer"}, b: {type: "integer"}}, required: ["a", "b"]}}}]}' |
