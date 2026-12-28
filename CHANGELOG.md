@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.105.0](https://github.com/jpe-nix/nix-ai/compare/v8.104.0...v8.105.0) (2026-12-28)
+
+
+### Features
+
+* **herdr-hail:** keep screen text out of notices from chosen folders ([#3632](https://github.com/jpe-nix/nix-ai/issues/3632)) ([3a9b3fb](https://github.com/jpe-nix/nix-ai/commit/3a9b3fb608ebb1b2f06b64889d57172afc88b802))
+
 ## [8.104.0](https://github.com/jpe-nix/nix-ai/compare/v8.103.0...v8.104.0) (2026-12-28)
 
 
