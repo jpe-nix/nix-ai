@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.103.0](https://github.com/jpe-nix/nix-ai/compare/v8.102.0...v8.103.0) (2026-12-28)
+
+
+### Features
+
+* **mlx:** default the workstation Qwen4 to xhigh reasoning effort ([#3625](https://github.com/jpe-nix/nix-ai/issues/3625)) ([037d205](https://github.com/jpe-nix/nix-ai/commit/037d20572dfc692e2a514fe4dae0c8d525b44741))
+
 ## [8.102.0](https://github.com/jpe-nix/nix-ai/compare/v8.101.0...v8.102.0) (2026-12-28)
 
 

@@ -6,6 +6,7 @@
   cacheDir,
   modelDir,
   modelTrustRemoteCode ? { },
+  modelChatTemplateKwargs ? { },
   modelTtls ? { },
   defaultModel ? null,
   memoryGuardGb ? null,
@@ -21,6 +22,9 @@ let
   trustedModels = pkgs.lib.mapAttrs' (
     modelId: _: pkgs.lib.nameValuePair (apiName modelId) { trust_remote_code = true; }
   ) (pkgs.lib.filterAttrs (_: trustRemoteCode: trustRemoteCode) modelTrustRemoteCode);
+  templateModels = pkgs.lib.mapAttrs' (
+    modelId: kwargs: pkgs.lib.nameValuePair (apiName modelId) { chat_template_kwargs = kwargs; }
+  ) modelChatTemplateKwargs;
   onDemandTtls = pkgs.lib.filterAttrs (
     modelId: ttl: modelId != defaultModel && ttl != null
   ) modelTtls;
@@ -29,6 +33,7 @@ let
   ) onDemandTtls;
   allModelApiNames = pkgs.lib.unique (
     builtins.attrNames trustedModels
+    ++ builtins.attrNames templateModels
     ++ builtins.attrNames ttlModels
     ++ pkgs.lib.optional (defaultModel != null) (apiName defaultModel)
   );
@@ -41,6 +46,7 @@ let
         name:
         pkgs.lib.nameValuePair name (
           (trustedModels.${name} or { })
+          // (templateModels.${name} or { })
           // (ttlModels.${name} or { })
           // pkgs.lib.optionalAttrs (defaultModel != null && name == apiName defaultModel) {
             is_default = true;

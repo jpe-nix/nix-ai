@@ -21,6 +21,13 @@
       description = "Catalog trust-remote-code settings keyed by physical model id.";
     };
 
+    modelChatTemplateKwargs = lib.mkOption {
+      type = lib.types.attrsOf lib.types.attrs;
+      default = { };
+      internal = true;
+      description = "Catalog chat-template defaults for oMLX models keyed by physical model id; a request's own values win.";
+    };
+
     modelContextWindows = lib.mkOption {
       type = lib.types.attrsOf lib.types.ints.positive;
       default = { };

@@ -120,6 +120,12 @@ in
         ]
       || throw "catalog: oMLX model_settings.json must include trust_remote_code for Qwen4 (without ttl_seconds) and ttl_seconds for on-demand models";
     assert
+      settings.models.${qwen4ApiName}.chat_template_kwargs == {
+        reasoning_effort = "xhigh";
+      }
+      && !(settings.models.${mimoApiName} ? chat_template_kwargs)
+      || throw "catalog: Qwen4's chatTemplateKwargs, and no other model's, must reach oMLX's model_settings.json";
+    assert
       (settings.models.${qwen4ApiName}.is_default or false) == (c.defaultModel == qwen4)
       || throw "catalog: only an oMLX-served default-role model is oMLX's is_default model";
     assert

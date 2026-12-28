@@ -28,7 +28,7 @@ let
     # Time Machine leaves ~/Library/Caches out.
     cacheDir = "${config.home.homeDirectory}/Library/Caches/omlx";
     inherit (versions) omlxInstallSpec;
-    inherit (cfg) modelTrustRemoteCode modelTtls;
+    inherit (cfg) modelTrustRemoteCode modelChatTemplateKwargs modelTtls;
     defaultModel =
       if (cfg.modelBackends.${cfg.defaultModel} or null) == "omlx" then cfg.defaultModel else null;
     modelDir = "${cfg.huggingFaceHome}/hub";

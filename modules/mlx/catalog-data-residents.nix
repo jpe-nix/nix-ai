@@ -19,6 +19,8 @@ in
     model = qwen4.name;
     backend = "omlx";
     trustRemoteCode = true;
+    # Default for requests that name no level. A request's own level or enable_thinking=false still wins.
+    chatTemplateKwargs.reasoning_effort = "xhigh";
     weightGb = 30.0;
     contextWindowTokens = qwen4Profile.context_window;
     maxOutputTokens = qwen4.max_output_tokens;
