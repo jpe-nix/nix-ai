@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.102.0](https://github.com/jpe-nix/nix-ai/compare/v8.101.0...v8.102.0) (2026-12-28)
+
+
+### Features
+
+* **mlx:** declare the clustered model's reasoning level ([#3622](https://github.com/jpe-nix/nix-ai/issues/3622)) ([0231d79](https://github.com/jpe-nix/nix-ai/commit/0231d798a22f67a34b2c844a7d24261987e228a1))
+
 ## [8.101.0](https://github.com/jpe-nix/nix-ai/compare/v8.100.2...v8.101.0) (2026-12-27)
 
 
