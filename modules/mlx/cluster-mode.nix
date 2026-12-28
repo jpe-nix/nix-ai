@@ -38,6 +38,16 @@ let
     timeoutSeconds = 60;
   };
 
+  # The server owns the rest of its settings file, so only these keys are declared. A request's own level wins.
+  modelSettings = pkgs.writeText "mlx-cluster-model-settings.json" (
+    builtins.toJSON {
+      models.${ncfg.model} = {
+        chat_template_kwargs.reasoning_effort = "max";
+        thinking_budget_enabled = false;
+      };
+    }
+  );
+
   stopped = lib.filterAttrs (
     _: agent:
     isServingLabel agent.config.Label || lib.elem agent.config.Label ncfg.quiesce.launchdLabels
@@ -84,6 +94,17 @@ in
             )
           );
         };
+      # Runs before the server starts. The first run keeps the file it found; copy that back to undo the change.
+      home.activation = lib.optionalAttrs (ncfg.role == "coordinator") {
+        clusterModelSettings = lib.hm.dag.entryBetween [ "setupLaunchAgents" ] [ "writeBoundary" ] ''
+          settings_file="$HOME/.omlx-cluster/model_settings.json"
+          export PATH="${pkgs.jq}/bin:$PATH"
+          if [[ -f "$settings_file" && ! -e "$settings_file.before-nix" ]]; then
+            $DRY_RUN_CMD cp -p "$settings_file" "$settings_file.before-nix"
+          fi
+          $DRY_RUN_CMD ${pkgs.runtimeShell} ${../scripts/merge-json-settings.sh} "${modelSettings}" "$settings_file"
+        '';
+      };
       launchd.agents =
         lib.mapAttrs (_: _: { enable = lib.mkForce false; }) stopped
         // lib.optionalAttrs (ncfg.role == "coordinator") {

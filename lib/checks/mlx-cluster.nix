@@ -40,9 +40,24 @@ in
     assert lib.hasSuffix "/bin/omlx" (
       lib.head cluster.launchd.agents.mlx-cluster-rank.config.ProgramArguments
     );
+    assert !(normal.home.activation ? clusterModelSettings);
     builtins.deepSeq cluster.launchd.agents.mlx-cluster-rank.config (
       pkgs.runCommand "check-mlx-cluster" { nativeBuildInputs = [ pkgs.jq ]; } ''
         bash ${src}/tests/test-mac-cluster.sh ${src}/modules/mlx/scripts/mac-cluster.sh
+
+        # The cluster profile sets the clustered model's level, keeps every other value and saves the first file.
+        export HOME=$PWD/home DRY_RUN_CMD= model=${cluster.programs.mlx.clusterMode.model}
+        file=$HOME/.omlx-cluster/model_settings.json
+        mkdir -p "$(dirname "$file")"
+        jq -n '{version: 4, models: {other: {max_tokens: 1}, (env.model): {max_tokens: 2,
+          chat_template_kwargs: {reasoning_effort: "high", kept: true}, thinking_budget_enabled: true}}}' >"$file"
+        cp "$file" before.json
+        for _ in 1 2; do
+          bash -eu ${pkgs.writeText "activation" cluster.home.activation.clusterModelSettings.data}
+        done
+        cmp before.json "$file.before-nix"
+        jq '.models[env.model] |= (.chat_template_kwargs.reasoning_effort = "max" | .thinking_budget_enabled = false)' \
+          before.json | diff - <(jq . "$file")
         touch $out
       ''
     );
