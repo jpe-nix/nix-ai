@@ -1,21 +1,24 @@
 diff --git a/src/config.ts b/src/config.ts
-index ba5fa0c..0da6a7e 100644
+index ba5fa0c..c09b598 100644
 --- a/src/config.ts
 +++ b/src/config.ts
-@@ -33,6 +33,8 @@ export interface Config {
+@@ -33,6 +33,10 @@ export interface Config {
    /** Read source used to fetch context for a notification. */
    contextSource: "visible" | "recent" | "recent_unwrapped" | "detection";
    contextLines: number;
 +  /** Working folders whose agents never cause a notice; matches the folder or a descendant. */
 +  ignoreFolders: string[];
++  /** Working folders whose notices carry no screen text and no answer buttons; matched the same way. */
++  noTextFolders: string[];
    summarizer: {
      enabled: boolean;
      baseUrl: string;
-@@ -49,6 +51,7 @@ const DEFAULTS: Config = {
+@@ -49,6 +53,8 @@ const DEFAULTS: Config = {
    pollIntervalMs: 1500,
    contextSource: "visible",
    contextLines: 12,
 +  ignoreFolders: [],
++  noTextFolders: [],
    summarizer: {
      enabled: false,
      baseUrl: "http://127.0.0.1:11434/v1",
@@ -59,7 +62,7 @@ index 0329564..fb4ddb9 100644
          }
 
 diff --git a/src/notification.test.ts b/src/notification.test.ts
-index ff4c432..d4c9b4a 100644
+index ff4c432..9c9794f 100644
 --- a/src/notification.test.ts
 +++ b/src/notification.test.ts
 @@ -1,7 +1,7 @@
@@ -71,13 +74,13 @@ index ff4c432..d4c9b4a 100644
  import "./repeat.test.js";
 
  const summarizer: Config["summarizer"] = {
-@@ -74,3 +74,49 @@ test("summarizer never sends pane output to a non-loopback endpoint", async () =
+@@ -74,3 +74,61 @@ test("summarizer never sends pane output to a non-loopback endpoint", async () =
    );
    assert.equal(called, false);
  });
 +
 +test("contextLines 0 keeps the notice but never reads the screen", () => {
-+  const plan = noticePlan({ cwd: "/work/repo" }, "blocked", { ignoreFolders: [], contextLines: 0 });
++  const plan = noticePlan({ cwd: "/work/repo" }, "blocked", { ignoreFolders: [], noTextFolders: [], contextLines: 0 });
 +  assert.deepEqual(plan, { notify: true, readContext: false });
 +
 +  const notification = buildNotification(
@@ -105,7 +108,7 @@ index ff4c432..d4c9b4a 100644
 +});
 +
 +test("an ignored folder suppresses the notice", () => {
-+  const cfg = { ignoreFolders: ["/work/quiet"], contextLines: 12 };
++  const cfg = { ignoreFolders: ["/work/quiet"], noTextFolders: [], contextLines: 12 };
 +  assert.deepEqual(noticePlan({ cwd: "/work/quiet/repo" }, "blocked", cfg), {
 +    notify: false,
 +    readContext: false,
@@ -113,7 +116,7 @@ index ff4c432..d4c9b4a 100644
 +});
 +
 +test("an agent in another folder still notifies", () => {
-+  const cfg = { ignoreFolders: ["/work/quiet"], contextLines: 12 };
++  const cfg = { ignoreFolders: ["/work/quiet"], noTextFolders: [], contextLines: 12 };
 +  for (const cwd of ["/work/loud/repo", "/work/quiet-backups/repo", "/tmp/work/quiet/repo"]) {
 +    assert.deepEqual(noticePlan({ cwd }, "blocked", cfg), {
 +      notify: true,
@@ -121,11 +124,23 @@ index ff4c432..d4c9b4a 100644
 +    });
 +  }
 +});
++
++test("an agent in a no-text folder notifies without reading the screen", () => {
++  const cfg = { ignoreFolders: [], noTextFolders: ["/work/client"], contextLines: 12 };
++  assert.deepEqual(noticePlan({ cwd: "/work/client/repo" }, "blocked", cfg), {
++    notify: true,
++    readContext: false,
++  });
++  assert.deepEqual(noticePlan({ cwd: "/work/own" }, "blocked", cfg), {
++    notify: true,
++    readContext: true,
++  });
++});
 diff --git a/src/notification.ts b/src/notification.ts
-index c0fd196..82c30b2 100644
+index c0fd196..5193efa 100644
 --- a/src/notification.ts
 +++ b/src/notification.ts
-@@ -129,5 +129,27 @@ export async function summarizeContext(
+@@ -129,6 +129,31 @@ export async function summarizeContext(
    }
  }
 
@@ -139,16 +154,19 @@ index c0fd196..82c30b2 100644
 +export function noticePlan(
 +  agent: Pick<Agent, "cwd">,
 +  status: AgentStatus,
-+  cfg: Pick<Config, "ignoreFolders" | "contextLines">,
++  cfg: Pick<Config, "ignoreFolders" | "noTextFolders" | "contextLines">,
 +): { notify: boolean; readContext: boolean } {
-+  const notify = !cfg.ignoreFolders.some((ignored) => {
-+    const normalizedIgnored = ignored.replace(/\/+$/, "");
-+    return (
-+      agent.cwd === normalizedIgnored ||
-+      agent.cwd?.startsWith(`${normalizedIgnored}/`)
-+    );
-+  });
-+  return { notify, readContext: notify && status === "blocked" && cfg.contextLines > 0 };
++  const inside = (folders: string[]) =>
++    folders.some((folder) => {
++      const normalized = folder.replace(/\/+$/, "");
++      return agent.cwd === normalized || agent.cwd?.startsWith(`${normalized}/`);
++    });
++  const notify = !inside(cfg.ignoreFolders);
++  return {
++    notify,
++    readContext:
++      notify && status === "blocked" && cfg.contextLines > 0 && !inside(cfg.noTextFolders),
++  };
 +}
 +
  // The "Chat about this" menu row ends the question without an answer; it gets no button or excerpt line.
