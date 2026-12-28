@@ -76,7 +76,7 @@ in
       --hf-cache \
       --headless \
       --paged-ssd-cache-dir "${cacheDir}" \
-      --paged-ssd-cache-max-size 50GB \
+      --paged-ssd-cache-max-size 40GB \
       ${pkgs.lib.optionalString (memoryGuardGb != null) "--memory-guard-gb ${toString memoryGuardGb}"} \
       "$@"
   '';

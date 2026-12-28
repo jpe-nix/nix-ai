@@ -11,7 +11,7 @@ let
     inherit pkgs;
     inherit omlxInstallSpec omlxPythonVersion;
     basePath = "/home/test-user/.config/mlx/omlx";
-    cacheDir = "/home/test-user/Library/Caches/omlx";
+    cacheDir = "/Volumes/llm-cache/omlx";
     modelDir = "/Volumes/HuggingFace/hub";
   };
 in
@@ -32,8 +32,8 @@ in
       grep -F -- "--model-dir \"/Volumes/HuggingFace/hub\"" "$wrapper"
       grep -F -- "--hf-cache" "$wrapper"
       grep -F -- "--headless" "$wrapper"
-      grep -F -- "--paged-ssd-cache-dir \"/home/test-user/Library/Caches/omlx\"" "$wrapper"
-      grep -F -- "--paged-ssd-cache-max-size 50GB" "$wrapper"
+      grep -F -- "--paged-ssd-cache-dir \"/Volumes/llm-cache/omlx\"" "$wrapper"
+      grep -F -- "--paged-ssd-cache-max-size 40GB" "$wrapper"
       if grep -F -- "--model " "$wrapper"; then
         echo "oMLX wrapper must not pass a single-model CLI flag" >&2
         exit 1
