@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.106.0](https://github.com/jpe-nix/nix-ai/compare/v8.105.0...v8.106.0) (2026-12-28)
+
+
+### Features
+
+* **mlx:** keep the oMLX cache on the llm-cache volume ([#3631](https://github.com/jpe-nix/nix-ai/issues/3631)) ([214f0a6](https://github.com/jpe-nix/nix-ai/commit/214f0a6c9f5625c7648508c18f9c3be1c1ed917d))
+
 ## [8.105.0](https://github.com/jpe-nix/nix-ai/compare/v8.104.0...v8.105.0) (2026-12-28)
 
 
