@@ -28,6 +28,7 @@ in
       ./patches/mcp-a2a-card-base-slash.patch
       ./patches/mcp-a2a-refresh-agent-cards.patch
       ./patches/mcp-a2a-token-origin.patch
+      ./patches/mcp-a2a-follow-moved-peer.patch
     ];
 
     pnpmDeps = fetchPnpmDeps {
