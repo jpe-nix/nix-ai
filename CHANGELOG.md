@@ -1,5 +1,13 @@
 # Changelog
 
+## [8.107.2](https://github.com/jpe-nix/nix-ai/compare/v8.107.1...v8.107.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* **agent-skills:** drop a disabled group server from .mcp.json ([#3646](https://github.com/jpe-nix/nix-ai/issues/3646)) ([541e06a](https://github.com/jpe-nix/nix-ai/commit/541e06a91c20f8e1245fcfce3c0146b0136b493e))
+* **nixos:** use the orca-server defaults on the herdr guest ([#3647](https://github.com/jpe-nix/nix-ai/issues/3647)) ([42bdbed](https://github.com/jpe-nix/nix-ai/commit/42bdbedd8c59b1f5fb9e8cbc8f8b13dc45c02b59))
+
 ## [8.107.1](https://github.com/jpe-nix/nix-ai/compare/v8.107.0...v8.107.1) (2026-12-29)
 
 
