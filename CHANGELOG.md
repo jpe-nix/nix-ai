@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.107.1](https://github.com/jpe-nix/nix-ai/compare/v8.107.0...v8.107.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **mcp-a2a:** follow a peer that changes its address ([#3643](https://github.com/jpe-nix/nix-ai/issues/3643)) ([d10b15d](https://github.com/jpe-nix/nix-ai/commit/d10b15ded1289c6e7bdaf546b58fafe07a75e29c))
+
 ## [8.107.0](https://github.com/jpe-nix/nix-ai/compare/v8.106.1...v8.107.0) (2026-12-29)
 
 
