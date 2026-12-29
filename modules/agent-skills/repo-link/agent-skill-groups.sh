@@ -62,13 +62,16 @@ declared="$(printf '%s\n' "$(frontmatter_list skill-groups)" "$origin_groups" | 
 
 # MCP servers: the frontmatter `mcp-servers:` list plus those the declared
 # groups imply (GROUP-MCP.json, group -> [server]). Managed servers are the
-# ones with an attach file; .mcp.json is rebuilt from them on every run, any
-# other server already in an untracked .mcp.json is kept, and a tracked one is
-# never touched.
+# ones with an attach file or a name in GROUP-MCP.json, so a disabled server
+# leaves the file; .mcp.json is rebuilt from them on every run, any other
+# server already in an untracked .mcp.json is kept, and a tracked one is never
+# touched.
 mcp_avail="${AGENT_MCP_CLAUDE_DIR:-$HOME/.claude/mcp-available}"
 group_mcp_file="${AGENT_SKILL_GROUP_MCP_FILE:-$(dirname "$groups_file")/GROUP-MCP.json}"
 group_mcp=""
+group_mcp_all=""
 if [ -f "$group_mcp_file" ]; then
+  group_mcp_all="$(jq -r '.[][]' "$group_mcp_file")"
   for g in $declared; do
     group_mcp+="$(jq -r --arg g "$g" '.[$g] // [] | .[]' "$group_mcp_file")"$'\n'
   done
@@ -190,7 +193,10 @@ done
 # until it declares `mcp-servers: []`; tracking ownership would need a state file.
 if { grep -qs '^mcp-servers:' AGENTS.md || [ -n "$group_mcp" ]; } &&
   ! git ls-files --error-unmatch -- .mcp.json >/dev/null 2>&1; then
-  managed="$(find "$mcp_avail" -maxdepth 1 -name '*.json' -exec basename {} .json \; 2>/dev/null | jq -Rn '[inputs]')"
+  managed="$({
+    find "$mcp_avail" -maxdepth 1 -name '*.json' -exec basename {} .json \; 2>/dev/null
+    printf '%s\n' "$group_mcp_all"
+  } | jq -Rn '[inputs]')"
   kept='{}'
   [ -f .mcp.json ] && kept="$(jq --argjson m "$managed" '.mcpServers |= with_entries(select(.key as $k | $m | index($k) | not))' .mcp.json)"
   merged="$(printf '%s' "$kept" | jq -s 'reduce .[] as $f ({}; . * $f)' - "${mcp_frags[@]}")"

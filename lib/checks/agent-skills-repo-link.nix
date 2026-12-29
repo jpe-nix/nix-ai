@@ -87,6 +87,12 @@
         printf -- '---\nskill-groups: [core]\nmcp-servers: []\n---\n' > AGENTS.md
         agent-skill-groups link
         [ "$(jq -r '.mcpServers | keys | join(",")' .mcp.json)" = "aws" ]
+        # A group's server whose attach file is gone leaves the file.
+        printf -- '---\nskill-groups: [homelab]\n---\n' > AGENTS.md
+        agent-skill-groups link
+        rm "$HOME/avail/zam.json"
+        agent-skill-groups link
+        [ "$(jq -r '.mcpServers | keys | join(",")' .mcp.json)" = "aws" ]
         rm -f .mcp.json "$HOME/GROUP-MCP.json"
 
         # A skill in ~/.claude/skills is already listed in EVERY Claude session,
