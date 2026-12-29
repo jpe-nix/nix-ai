@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.107.0](https://github.com/jpe-nix/nix-ai/compare/v8.106.1...v8.107.0) (2026-12-29)
+
+
+### Features
+
+* **mcp-a2a:** send the bearer token to declared peer origins only ([#3640](https://github.com/jpe-nix/nix-ai/issues/3640)) ([7a21544](https://github.com/jpe-nix/nix-ai/commit/7a215447e86422545ba0f1132c1e86838c6668c0))
+
 ## [8.106.1](https://github.com/jpe-nix/nix-ai/compare/v8.106.0...v8.106.1) (2026-12-29)
 
 

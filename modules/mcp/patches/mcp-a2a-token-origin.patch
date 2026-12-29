@@ -1,0 +1,53 @@
+diff --git a/src/client/fetch.ts b/src/client/fetch.ts
+index 159fc52..d36ffa9 100644
+--- a/src/client/fetch.ts
++++ b/src/client/fetch.ts
+@@ -17,8 +17,10 @@ const sleep = (ms: number): Promise<void> =>
+
+ export type A2AFetchOptions = {
+   fetch?: typeof fetch;
+-  /** Shared bearer for this machine's loopback mesh. Omitted when unset. */
++  /** Shared bearer token. Omitted when unset. */
+   token?: string | undefined;
++  /** Declared peer base URLs. Only a request to one of their origins carries the token. */
++  peers: string[];
+   maxRetries: number;
+   userAgent: string;
+   logger?: Logger;
+@@ -29,7 +31,7 @@ export type A2AFetchOptions = {
+  * transports as `fetchImpl`.
+  *
+  * It exists rather than being handed the global `fetch` for three reasons: the
+- * bearer token belongs on every request and nowhere in the SDK's call surface;
++ * bearer token belongs on requests to declared peers and nowhere in the SDK's call surface;
+  * retry policy is ours to own; and it is the seam the test suite replaces, which
+  * is what lets tools be driven end to end through the real SDK with no network.
+  *
+@@ -39,11 +41,14 @@ export type A2AFetchOptions = {
+  */
+ export const createA2AFetch = (opts: A2AFetchOptions): typeof fetch => {
+   const impl = opts.fetch ?? globalThis.fetch;
++  // Scheme, host and port must all match; a shared string prefix is not enough.
++  const tokenOrigins = new Set(opts.peers.map((peer) => new URL(peer).origin));
+   // `Parameters<typeof fetch>[0]` rather than `RequestInfo`: the DOM lib is not
+   // loaded here, so the global name does not exist even though `fetch` does.
+   return async (input: Parameters<typeof fetch>[0], init?: RequestInit): Promise<Response> => {
+     const headers = new Headers(init?.headers);
+-    if (opts.token) headers.set("Authorization", `Bearer ${opts.token}`);
++    const { origin } = new URL(input instanceof Request ? input.url : input);
++    if (opts.token && tokenOrigins.has(origin)) headers.set("Authorization", `Bearer ${opts.token}`);
+     if (!headers.has("User-Agent")) headers.set("User-Agent", opts.userAgent);
+
+     let attempt = 0;
+diff --git a/src/client/peer.ts b/src/client/peer.ts
+index 27bb746..ef2b653 100644
+--- a/src/client/peer.ts
++++ b/src/client/peer.ts
+@@ -74,6 +74,7 @@ export class PeerClient {
+       maxRetries: opts.maxRetries,
+       userAgent: opts.userAgent,
+       token: opts.token,
++      peers: opts.configuredPeers,
+       ...(opts.fetch ? { fetch: opts.fetch } : {}),
+       ...(opts.logger ? { logger: opts.logger } : {}),
+     });
