@@ -1,0 +1,58 @@
+diff --git a/src/client/peer.ts b/src/client/peer.ts
+--- a/src/client/peer.ts
++++ b/src/client/peer.ts
+@@ -79,5 +79,13 @@ export class PeerClient {
+       ...(opts.logger ? { logger: opts.logger } : {}),
+     });
+-    this.rpcFetch = fetchImpl;
++    // A peer that moved refuses the address on its old card. Read the card again and
++    // repeat the request once: a refused request was not carried out.
++    const peerFetch: typeof fetch = async (input, init) => {
++      const res = await fetchImpl(input, init);
++      if (res.status !== 403 && res.status !== 404) return res;
++      const moved = await this.movedAddress(String(input));
++      return moved ? await fetchImpl(moved, init) : res;
++    };
++    this.rpcFetch = peerFetch;
+     this.resolver = new DefaultAgentCardResolver({ fetchImpl });
+     this.factory = new ClientFactory(
+@@ -88,6 +96,6 @@ export class PeerClient {
+         // and no local agent runtime speaks it today.
+         transports: [
+-          new JsonRpcTransportFactory({ fetchImpl }),
+-          new RestTransportFactory({ fetchImpl }),
++          new JsonRpcTransportFactory({ fetchImpl: peerFetch }),
++          new RestTransportFactory({ fetchImpl: peerFetch }),
+         ],
+         clientConfig: {
+@@ -104,4 +112,18 @@ export class PeerClient {
+   }
+
++  /** The address that replaced `address` on its peer's newly fetched card, if it changed. */
++  private async movedAddress(address: string): Promise<string | undefined> {
++    for (const [base, card] of this.refreshedCards) {
++      const old = card.supportedInterfaces.find((candidate) => candidate.url === address);
++      if (!old) continue;
++      const fresh = await this.discover(base).catch(() => undefined);
++      const next = fresh?.supportedInterfaces.find(
++        (candidate) => candidate.protocolBinding === old.protocolBinding,
++      );
++      return next?.url === address ? undefined : next?.url;
++    }
++    return undefined;
++  }
++
+   /** Fetch a peer's card, cache it, and return it. Always refetches. */
+   async discover(url: string): Promise<AgentCard> {
+diff --git a/src/client/shape.ts b/src/client/shape.ts
+--- a/src/client/shape.ts
++++ b/src/client/shape.ts
+@@ -156,6 +156,6 @@ export const summarizeCard = (card: AgentCard): Rec => ({
+     name: skill.name,
+     description: skill.description,
+-    ...(skill.tags.length ? { tags: skill.tags } : {}),
+-    ...(skill.examples.length ? { examples: skill.examples.slice(0, 3) } : {}),
++    ...(skill.tags?.length ? { tags: skill.tags } : {}),
++    ...(skill.examples?.length ? { examples: skill.examples.slice(0, 3) } : {}),
+   })),
+   ...(card.provider ? { provider: card.provider.organization } : {}),
