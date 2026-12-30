@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.107.6](https://github.com/jpe-nix/nix-ai/compare/v8.107.5...v8.107.6) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** update the plugin marketplace to 6.119.0 ([#3660](https://github.com/jpe-nix/nix-ai/issues/3660)) ([c928d75](https://github.com/jpe-nix/nix-ai/commit/c928d7584c3781873bfb68237da4f0cca7d3f2e8))
+
 ## [8.107.5](https://github.com/jpe-nix/nix-ai/compare/v8.107.4...v8.107.5) (2026-12-30)
 
 
