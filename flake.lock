@@ -42,11 +42,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798309038,
-        "narHash": "sha256-pcxxq0GqYRLhEO1vEhKjXxPKu+6wxfVYRqpKFHBzF70=",
+        "lastModified": 1798597778,
+        "narHash": "sha256-27khZcNxYcfxs83VzkGb8jLIxZqbBEvH9tdqHqs91Ns=",
         "owner": "jpe-ai-agents",
         "repo": "ai-llm-prompts",
-        "rev": "19445a947d2c0f020a880b4aedd897a51728fb66",
+        "rev": "4fa34d793382e6e62895455f871f5d8273420979",
         "type": "github"
       },
       "original": {
@@ -1257,11 +1257,11 @@
     "jacobpevans-cc-plugins": {
       "flake": false,
       "locked": {
-        "lastModified": 1798507045,
-        "narHash": "sha256-cIrS8nN8l3y+UwFHgavAidXRYyTMg3mebHZsrouethI=",
+        "lastModified": 1798597833,
+        "narHash": "sha256-HozYZs04XsEvpuAmZ95f7Bllzkpb1vtmHMLipyNPLPU=",
         "owner": "JacobPEvans-ai",
         "repo": "claude-code-plugins",
-        "rev": "e673bd2c8990f9a5663544ff8126fd74ff4678a2",
+        "rev": "38ba9dbd1525696947eed63ae25b29825811b5ae",
         "type": "github"
       },
       "original": {
