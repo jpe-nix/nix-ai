@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.107.5](https://github.com/jpe-nix/nix-ai/compare/v8.107.4...v8.107.5) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** update the sandbox client to 1.47.0 ([#3657](https://github.com/jpe-nix/nix-ai/issues/3657)) ([f27c27f](https://github.com/jpe-nix/nix-ai/commit/f27c27fd53831ae8f3707f4001161bce85ba93e5))
+
 ## [8.107.4](https://github.com/jpe-nix/nix-ai/compare/v8.107.3...v8.107.4) (2026-12-30)
 
 
