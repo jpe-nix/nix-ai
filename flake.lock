@@ -1475,11 +1475,11 @@
     "nix-agent-sandbox-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1798215581,
-        "narHash": "sha256-i0hspCOfKY4RMQsO0GzC/o5XqbXbP/VJhj7WN3GkIrY=",
+        "lastModified": 1798618344,
+        "narHash": "sha256-w5A1eC4sfm4jGchmJN8sR7rzdePuLvZQMxE/fD/hd40=",
         "owner": "dryvist",
         "repo": "nix-agent-sandbox",
-        "rev": "de0430233230405c30a567059fcd53bb73f7dd11",
+        "rev": "ef10bbcce59571d99fa7f94fa9ec4a89b04dbb0d",
         "type": "github"
       },
       "original": {
