@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.107.3](https://github.com/jpe-nix/nix-ai/compare/v8.107.2...v8.107.3) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** update the plugin marketplace to 6.117.1 and the shared rules to 1.252.1 ([#3650](https://github.com/jpe-nix/nix-ai/issues/3650)) ([2e2ea02](https://github.com/jpe-nix/nix-ai/commit/2e2ea02420b6491c33c7118264bbdaaef8eaa201))
+
 ## [8.107.2](https://github.com/jpe-nix/nix-ai/compare/v8.107.1...v8.107.2) (2026-12-29)
 
 
