@@ -178,7 +178,6 @@ in
     '')
 
     (import ./ai-tools/langfuse-cli.nix { inherit pkgs langfuseCliVersion; })
-    (import ./ai-tools/rulesync.nix { inherit pkgs versions; })
 
     # ==========================================================================
     # MCP Runtime Wrappers — moved to modules/mcp/module.nix (sub-flake)

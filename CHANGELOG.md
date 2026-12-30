@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.107.4](https://github.com/jpe-nix/nix-ai/compare/v8.107.3...v8.107.4) (2026-12-30)
+
+
+### Bug Fixes
+
+* **ai-tools:** remove the unused rulesync command ([#3654](https://github.com/jpe-nix/nix-ai/issues/3654)) ([f653a83](https://github.com/jpe-nix/nix-ai/commit/f653a83a4d0648d8220b7e633387236c70583570))
+
 ## [8.107.3](https://github.com/jpe-nix/nix-ai/compare/v8.107.2...v8.107.3) (2026-12-30)
 
 
