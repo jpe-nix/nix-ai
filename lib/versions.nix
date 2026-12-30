@@ -37,10 +37,6 @@ in
   openwhisprCli = "0.3.0";
   # renovate: datasource=npm depName=langfuse-cli
   langfuseCli = "1.4.0";
-  # Agent-config synchronizer. The npm package is dyoshikawa/rulesync; at least
-  # six unrelated projects share the name, so pin and verify against that repo.
-  # renovate: datasource=npm depName=rulesync
-  rulesync = "52.0.0";
   # oh-my-openagent Senpi edition (standalone `omo` command). Follow the beta
   # release stream instead of npm's separate `latest` dist-tag.
   # renovate: datasource=npm depName=omo-ai
