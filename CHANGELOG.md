@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.110.0](https://github.com/jpe-nix/nix-ai/compare/v8.109.0...v8.110.0) (2026-12-31)
+
+
+### Features
+
+* **claude:** load fewer unused skills at session start ([#3673](https://github.com/jpe-nix/nix-ai/issues/3673)) ([11ec303](https://github.com/jpe-nix/nix-ai/commit/11ec303db8faa70fcbb64c2b5c8eb868a3e4a338))
+
 ## [8.109.0](https://github.com/jpe-nix/nix-ai/compare/v8.108.0...v8.109.0) (2026-12-31)
 
 
