@@ -115,11 +115,8 @@ in
   # NOTE: These are BUILT-IN tools (like Read), not shell commands.
   toolSpecific = {
     # Claude built-in tools (non-shell)
-    # NOTE: Deny rules (denyRead) take precedence over allow rules (builtin)
-    # as enforced by Claude Code at runtime when it evaluates these patterns,
-    # not by this Nix configuration itself. Even though Read allows reading
-    # any file, the denyRead patterns will block sensitive files (.env, SSH keys,
-    # etc.) when Claude Code processes the permission lists.
+    # A deny rule wins over an allow rule in Claude Code, so `Read` here does not
+    # open the files that formatters/claude.nix denies.
     claude = {
       # Core built-in tools (unconditional approval)
       # Pattern format per Claude Code schema: Tool names without wildcards
@@ -144,9 +141,7 @@ in
         "Read(/nix/store/**)"
       ];
 
-      # Deny patterns for sensitive files (Claude-specific Read tool)
-      # Populated from nix-claude-code deny data's patterns field
-      # This will be transformed by formatters.nix to Read(...) format
+      # The `Read()` deny rules for secret files stand in formatters/claude.nix.
     };
   };
 }
