@@ -84,11 +84,13 @@ in
           name = "parakeet-mlx";
           runtimeInputs = [ pkgs.ffmpeg ];
           text = ''
+            export UV_CACHE_DIR="$HOME/${(import ../../lib/uv-caches.nix).parakeetMlx}"
             exec ${pkgs.uv}/bin/uvx --python ${uvPythonVersion} --from "parakeet-mlx==${parakeetMlxVersion}" parakeet-mlx "$@"
           '';
         })
 
         (pkgs.writeShellScriptBin "vllm-mlx" ''
+          export UV_CACHE_DIR="$HOME/${(import ../../lib/uv-caches.nix).vllmMlx}"
           exec ${pkgs.uv}/bin/uvx --python ${uvPythonVersion} --from "vllm-mlx==${vllmMlxVersion}" vllm-mlx "$@"
         '')
       ];

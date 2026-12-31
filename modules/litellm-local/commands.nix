@@ -88,6 +88,7 @@ let
         ''OPENAI_API_KEY="''${OPENAI_API_KEY:?litellm-local: OPENAI_API_KEY unset; launchPrefix must provide the router bearer}"''
     }
     export OPENAI_API_KEY
+    export UV_CACHE_DIR="$HOME/${(import ../../lib/uv-caches.nix).litellm}"
     exec ${pkgs.uv}/bin/uvx --python ${uvPythonVersion} \
       --exclude-newer-package 'litellm=false' \
       --exclude-newer-package 'litellm-proxy=false' \
