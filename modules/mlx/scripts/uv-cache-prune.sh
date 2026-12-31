@@ -1,28 +1,36 @@
 #!/usr/bin/env bash
-# Reclaim unused objects from the uv cache, at activation time.
-#
-# Every distinct `uv run --with` / `uvx` resolution materializes a complete venv
-# in the cache (torch + mlx ~= 1.4 GB, nothing shared), and uv never evicts one.
-#
-# Why activation and not a launchd agent: a rebuild is an operator-initiated
-# change with someone watching it. A timer firing on its own is not.
-#
-# Why no --force: prune removes every cached environment and then every archive
-# only those environments used. Each running uv or uvx program holds a shared
-# lock on the cache, and prune needs the exclusive one, so that lock is what
-# keeps a running program's files in place. --force skips it.
-#
-# A held lock is normal on a busy host. Wait briefly, then skip: a missed prune
-# costs disk that a later rebuild reclaims.
+# Activation prunes idle uv caches when their combined size exceeds the limit.
+# Running programs hold uv's shared lock, so we never use --force, which skips that lock.
 set -euo pipefail
 
 UV="${1:?uv binary path required}"
-
-# uv's own message is the only thing that says why, so it reaches the
-# activation log either way.
-if prune_output=$(UV_LOCK_TIMEOUT=10 "$UV" cache prune 2>&1); then
-  echo "mlx: uv cache pruned: $(tail -n 1 <<<"$prune_output")"
-else
-  echo "mlx: uv cache prune skipped, cache left as-is:" >&2
-  tail -n 3 <<<"$prune_output" >&2
+limit="${2:?cache limit in bytes required}"
+shift 2
+shared=$("$UV" cache dir)
+caches=()
+total=0
+for dir in "$shared" "$HOME"/.cache/nix-ai-uv/*; do
+  [[ -d "$dir" && ($dir == "$shared" || (! -L "$dir" && $dir =~ -[0-9a-f]{64}$)) ]] || continue
+  if [[ -f "$dir/.lock" ]] && ! flock -n 9 9<"$dir/.lock"; then
+    echo "mlx: skipped busy uv cache $dir"
+    continue
+  fi
+  caches+=("$dir")
+  ((total > limit)) && continue
+  bytes=$(du -sHB1 -- "$dir" | cut -f1)
+  [[ $bytes =~ ^[0-9]+$ ]] || exit 1
+  total=$((total + bytes))
+done
+if ((total <= limit)); then
+  ((${#caches[@]} == 0)) || echo "mlx: idle uv caches at or below limit ($total of $limit bytes)"
+  exit 0
 fi
+
+# Only retired pins discard downloaded wheels. uv takes each exclusive lock
+# itself, so a busy cache stays intact and does not block the others.
+for dir in "${caches[@]}"; do
+  flags=()
+  [[ $dir == "$shared" || " $* " == *" ${dir#"$HOME"/} "* ]] || flags=(--ci)
+  UV_LOCK_TIMEOUT=0 "$UV" cache prune --quiet --cache-dir "$dir" "${flags[@]}" || continue
+  echo "mlx: pruned uv cache $dir"
+done

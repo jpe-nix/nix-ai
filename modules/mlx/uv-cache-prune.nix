@@ -7,20 +7,27 @@
 let
   cfg = config.programs.mlx;
 
-  # writeShellApplication rather than a bare `bash script.sh` in the activation
-  # snippet: activation runs with a minimal PATH, and the script calls tail.
+  pins = lib.attrValues (import ../../lib/uv-caches.nix);
+  limit = cfg.uvCacheLimitGb * 1024 * 1024 * 1024;
   pruneScript = pkgs.writeShellApplication {
     name = "mlx-uv-cache-prune";
-    runtimeInputs = [ pkgs.coreutils ];
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.flock
+    ];
     text = builtins.readFile ./scripts/uv-cache-prune.sh;
   };
 in
 {
-  # Reclaim stranded uv venvs on every `darwin-rebuild switch`. The rationale
-  # lives in the script itself.
+  options.programs.mlx.uvCacheLimitGb = lib.mkOption {
+    type = lib.types.ints.positive;
+    default = 32;
+    description = "Combined uv cache size in GiB above which activation prunes idle caches.";
+  };
+
   config = lib.mkIf cfg.enable {
     home.activation.mlxUvCachePrune = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      run ${lib.getExe pruneScript} ${pkgs.uv}/bin/uv || true
+      run ${lib.getExe pruneScript} ${pkgs.uv}/bin/uv ${toString limit} ${lib.escapeShellArgs pins} || true
     '';
   };
 }

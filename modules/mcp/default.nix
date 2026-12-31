@@ -12,10 +12,14 @@
 let
   mcpServerModule = import ./server-module.nix { inherit lib; };
   mcpNodePkgs = import ./packages-node.nix { inherit pkgs; };
-  mcpCatalog = import ./catalog.nix {
+  catalog = import ./catalog.nix {
     inherit pkgs;
     inherit (config.programs.aiMcp) gatewayBaseUrl;
   };
+  uvCaches = lib.mapAttrs (_: path: {
+    env.UV_CACHE_DIR = "${config.home.homeDirectory}/${path}";
+  }) (builtins.intersectAttrs catalog (import ../../lib/uv-caches.nix));
+  mcpCatalog = lib.recursiveUpdate catalog uvCaches;
   a2aServers = lib.mapAttrs (_: agent: {
     command = "${mcpNodePkgs.mcp-a2a}/bin/a2a-mcp";
     env.A2A_ALLOW_WRITES = "1";
