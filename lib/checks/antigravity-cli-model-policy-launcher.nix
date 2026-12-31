@@ -6,7 +6,6 @@
 let
   inherit (pkgs) lib;
   cfg = hmConfig.config.programs.antigravity-cli;
-  agyDefaults = hmConfig.config.programs.ai.agents.antigravity-cli;
   agyModelPolicyStub = pkgs.writeShellApplication {
     name = "agy";
     text = builtins.readFile ./scripts/agy-stub.sh;
@@ -27,6 +26,7 @@ let
       (throw "agent-cli-launchers package missing from Antigravity fixture")
       hmConfigAgyModelPolicy.config.home.packages;
   agyLauncher = "${agyLauncherPackage}/bin/agy";
+  agyDefaults = hmConfigAgyModelPolicy.config.programs.ai.agents.antigravity-cli;
 in
 {
   antigravity-cli-model-policy-launcher =
