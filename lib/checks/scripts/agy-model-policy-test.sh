@@ -4,8 +4,7 @@ set -eu
 
 agyLauncher="$1"
 defaultModel="$2"
-sonnetModel="$3"
-defaultEffort="$4"
+defaultEffort="$3"
 workdir="$(mktemp -d)"
 trap 'rm -rf "$workdir"' EXIT
 
@@ -34,21 +33,21 @@ if [ "$status" -ne 2 ] || [ -s "$workdir/claude-equals.out" ]; then
   exit 1
 fi
 
-output="$("$agyLauncher" --model "$sonnetModel" -p x)"
-expected="$(printf '%s\n' --model "$sonnetModel" -p x)"
+output="$("$agyLauncher" --model claude-sonnet-latest -p x)"
+expected="$(printf '%s\n' --model claude-sonnet-5-10-high -p x)"
 if [ "$output" != "$expected" ]; then
   printf 'Sonnet model invocation mismatch\nexpected:\n%s\nactual:\n%s\n' "$expected" "$output" >&2
   exit 1
 fi
 
-output="$("$agyLauncher" "--model=$sonnetModel" -p x)"
-expected="$(printf '%s\n' "--model=$sonnetModel" -p x)"
+output="$("$agyLauncher" --model=claude-sonnet-latest -p x)"
+expected="$(printf '%s\n' --model=claude-sonnet-5-10-high -p x)"
 if [ "$output" != "$expected" ]; then
   printf 'Sonnet model equals invocation mismatch\nexpected:\n%s\nactual:\n%s\n' "$expected" "$output" >&2
   exit 1
 fi
 
-for refusedClaudeModel in claude-opus-5-5-high claude-sonnet-5-5-medium; do
+for refusedClaudeModel in claude-opus-5-10-high claude-sonnet-5-10-high; do
   status=0
   "$agyLauncher" --model "$refusedClaudeModel" >"$workdir/refused-claude.out" 2>"$workdir/refused-claude.err" || status=$?
   if [ "$status" -ne 2 ] || [ -s "$workdir/refused-claude.out" ]; then

@@ -1,11 +1,7 @@
-{
-  pkgs,
-  hmConfig,
-  mkHmConfig,
-}:
+{ pkgs, mkHmConfig }:
 let
   inherit (pkgs) lib;
-  cfg = hmConfig.config.programs.antigravity-cli;
+  agyDefaults = (import ../../vars/ai-stack.nix).agentDefaults.agy;
   agyModelPolicyStub = pkgs.writeShellApplication {
     name = "agy";
     text = builtins.readFile ./scripts/agy-stub.sh;
@@ -26,12 +22,12 @@ let
       (throw "agent-cli-launchers package missing from Antigravity fixture")
       hmConfigAgyModelPolicy.config.home.packages;
   agyLauncher = "${agyLauncherPackage}/bin/agy";
-  agyDefaults = hmConfigAgyModelPolicy.config.programs.ai.agents.antigravity-cli;
 in
 {
   antigravity-cli-model-policy-launcher =
-    pkgs.runCommand "check-antigravity-cli-model-policy-launcher" { } ''
-      ${pkgs.bash}/bin/bash ${./scripts/agy-model-policy-test.sh} ${pkgs.lib.escapeShellArg agyLauncher} ${pkgs.lib.escapeShellArg agyDefaults.model} ${pkgs.lib.escapeShellArg agyDefaults.sonnetModel} ${pkgs.lib.escapeShellArg agyDefaults.effort}
-      touch "$out"
-    '';
+    pkgs.runCommand "check-antigravity-cli-model-policy-launcher" { }
+      ''
+        ${pkgs.bash}/bin/bash ${./scripts/agy-model-policy-test.sh} ${pkgs.lib.escapeShellArg agyLauncher} ${pkgs.lib.escapeShellArg agyDefaults.model} ${pkgs.lib.escapeShellArg agyDefaults.effort}
+        touch "$out"
+      '';
 }

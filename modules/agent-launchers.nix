@@ -61,7 +61,6 @@ let
       runtimeEnv = {
         REAL_AGY = target;
         AGY_DEFAULT_MODEL = agentDefaults.agy.model;
-        AGY_SONNET_MODEL = agentDefaults.agy.sonnetModel;
         AGY_DEFAULT_EFFORT = agentDefaults.agy.effort;
       };
       text = builtins.readFile ./scripts/agy-model-policy.sh;

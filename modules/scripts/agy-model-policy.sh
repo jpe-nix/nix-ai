@@ -1,9 +1,26 @@
 #!/usr/bin/env bash
-# Allows the configured Gemini and Sonnet models and refuses other model or effort requests.
+# Allows the configured Gemini model and the latest Claude Sonnet, and refuses other model or effort requests.
 
 : "${AGY_DEFAULT_MODEL:?missing Antigravity model registry value}"
-: "${AGY_SONNET_MODEL:?missing Antigravity Sonnet model registry value}"
 : "${AGY_DEFAULT_EFFORT:?missing Antigravity effort registry value}"
+
+# Sets `model` to the ID to run, or refuses the request. agy has no alias for its newest Sonnet.
+resolve_model() {
+  model="$1"
+  if [ "$model" = claude-sonnet-latest ]; then
+    model="$("$REAL_AGY" models | grep -oE '^claude-sonnet-[0-9-]+-high' | sort -V | tail -n 1)" || true
+    if [ -z "$model" ]; then
+      printf '%s\n' 'agy: no Claude Sonnet model is available' >&2
+      exit 2
+    fi
+  elif [[ "${model,,}" == *claude* ]]; then
+    printf '%s\n' 'agy: Claude models are not allowed' >&2
+    exit 2
+  elif [ "$model" != "$AGY_DEFAULT_MODEL" ]; then
+    printf 'agy: only model %s is allowed\n' "$AGY_DEFAULT_MODEL" >&2
+    exit 2
+  fi
+}
 
 args=("$@")
 model="$AGY_DEFAULT_MODEL"
@@ -21,26 +38,14 @@ while [ "$index" -lt "${#args[@]}" ]; do
       has_model=1
       index=$((index + 1))
       if [ "$index" -lt "${#args[@]}" ]; then
-        model="${args[$index]}"
-        if [[ "${model,,}" == *claude* ]] && [ "$model" != "$AGY_SONNET_MODEL" ]; then
-          printf '%s\n' 'agy: Claude models are not allowed' >&2
-          exit 2
-        elif [ "$model" != "$AGY_DEFAULT_MODEL" ] && [ "$model" != "$AGY_SONNET_MODEL" ]; then
-          printf 'agy: only model %s is allowed\n' "$AGY_DEFAULT_MODEL" >&2
-          exit 2
-        fi
+        resolve_model "${args[$index]}"
+        args[index]="$model"
       fi
       ;;
     --model=*)
       has_model=1
-      model="${arg#--model=}"
-      if [[ "${model,,}" == *claude* ]] && [ "$model" != "$AGY_SONNET_MODEL" ]; then
-        printf '%s\n' 'agy: Claude models are not allowed' >&2
-        exit 2
-      elif [ "$model" != "$AGY_DEFAULT_MODEL" ] && [ "$model" != "$AGY_SONNET_MODEL" ]; then
-        printf 'agy: only model %s is allowed\n' "$AGY_DEFAULT_MODEL" >&2
-        exit 2
-      fi
+      resolve_model "${arg#--model=}"
+      args[index]="--model=$model"
       ;;
     --effort)
       has_effort=1
@@ -69,7 +74,7 @@ if [ "$has_model" -eq 0 ] && [ "$has_effort" -eq 0 ]; then
 elif [ "$has_model" -eq 0 ]; then
   exec "$REAL_AGY" --model "$AGY_DEFAULT_MODEL" "${args[@]}"
 elif [ "$has_effort" -eq 0 ]; then
-  if [ "$model" != "$AGY_SONNET_MODEL" ]; then
+  if [ "$model" = "$AGY_DEFAULT_MODEL" ]; then
     exec "$REAL_AGY" --effort "$AGY_DEFAULT_EFFORT" "${args[@]}"
   fi
 fi

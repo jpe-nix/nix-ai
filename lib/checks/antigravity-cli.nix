@@ -141,11 +141,6 @@ in
         expected = agyDefaults.model;
       }
       {
-        name = "Claude Code exports the configured Antigravity Sonnet model";
-        actual = hmConfig.config.programs.claude.settings.env.AGY_SONNET_MODEL;
-        expected = agyDefaults.sonnetModel;
-      }
-      {
         name = "antigravity-cli.guards.swarmPolicy";
         actual = cfg.guards.swarmPolicy;
         expected = "explicit-command-only";
