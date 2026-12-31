@@ -60,6 +60,7 @@ let
       name = "agy-model-policy";
       runtimeEnv = {
         REAL_AGY = target;
+        TIMEOUT_BIN = "${pkgs.coreutils}/bin/timeout";
         AGY_DEFAULT_MODEL = agentDefaults.agy.model;
         AGY_DEFAULT_EFFORT = agentDefaults.agy.effort;
       };

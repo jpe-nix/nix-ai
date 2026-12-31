@@ -55,10 +55,6 @@ let
     inherit pkgs;
     inherit (fixtures) hmConfigSmallRole hmConfigDupRole;
   };
-  antigravityCliChecks = import (src + "/lib/checks/antigravity-cli.nix") {
-    inherit pkgs;
-    inherit (fixtures) hmConfig mkHmConfig;
-  };
 in
 {
   ${system} =
@@ -126,7 +122,13 @@ in
     // mlxCatalogRoleChecks
     // {
       inherit (mlxOmlxRuntimeChecks) mlx-omlx-runtime;
-      inherit (antigravityCliChecks) antigravity-cli-model-policy-launcher;
+      inherit
+        (import (src + "/lib/checks/antigravity-cli-model-policy-launcher.nix") {
+          inherit pkgs;
+          inherit (fixtures) mkHmConfig;
+        })
+        antigravity-cli-model-policy-launcher
+        ;
       mcp-remote-build = self.packages.${system}.mcp-remote;
       acpx-build = pkgs.runCommand "acpx-runtime-smoke" { } ''
         ${pkgs.lib.getExe self.packages.${system}.acpx} --version
