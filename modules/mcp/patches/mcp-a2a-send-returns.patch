@@ -1,0 +1,129 @@
+diff --git a/src/client/peer.ts b/src/client/peer.ts
+index 04384eb..c77f6cf 100644
+--- a/src/client/peer.ts
++++ b/src/client/peer.ts
+@@ -1,3 +1,5 @@
++import { setTimeout as sleep } from "node:timers/promises";
++
+ import {
+   ClientFactory,
+   ClientFactoryOptions,
+@@ -7,6 +9,7 @@ import {
+   RestTransportFactory,
+   Role,
+   Task,
++  TaskState,
+   type A2APeerClient,
+   type AgentCard,
+ } from "#/a2a";
+@@ -240,11 +243,12 @@ export class PeerClient {
+   async sendMessage(
+     url: string,
+     args: { text: string; taskId?: string; contextId?: string; metadata?: Record<string, unknown> },
+-  ): Promise<{ result: Task | Message; sent: Message }> {
++  ): Promise<{ result: Task | Message; sent: Message; answer?: Promise<Task | Message> }> {
+     const client = await this.clientFor(url);
+     const message: Message = {
+       messageId: randomId("msg"),
+-      contextId: args.contextId ?? "",
++      // A context id of our own lets us find the task while the peer still works on it.
++      contextId: args.contextId ?? (args.taskId ? "" : randomId("ctx")),
+       taskId: args.taskId ?? "",
+       // ROLE_USER means "from the client to the server" in A2A, regardless of
+       // whether a human or an agent composed it. Sending ROLE_AGENT here is the
+@@ -255,7 +259,8 @@ export class PeerClient {
+       extensions: [],
+       referenceTaskIds: [],
+     };
+-    const result = await this.call(
++    let settled = false;
++    const answer = this.call(
+       url,
+       async () =>
+         await client.sendMessage({
+@@ -264,8 +269,38 @@ export class PeerClient {
+           configuration: undefined,
+           metadata: undefined,
+         }),
++    ).finally(() => {
++      settled = true;
++    });
++    // A peer may ignore `returnImmediately` and answer only when it is done, so look its task up.
++    // Only a new conversation is certain to hold no other open task.
++    while (!args.contextId && !args.taskId) {
++      await Promise.race([answer, sleep(500)]);
++      if (settled) break;
++      const task = await Promise.race([
++        answer.then(() => null),
++        this.openTask(client, message.contextId).catch(() => null),
++      ]);
++      if (task === null) break;
++      if (task) return { result: task, sent: message, answer };
++    }
++    return { result: await answer, sent: message };
++  }
++
++  private async openTask(client: A2APeerClient, contextId: string): Promise<Task | undefined> {
++    const { tasks } = await client.listTasks({
++      tenant: "",
++      contextId,
++      status: TaskState.TASK_STATE_UNSPECIFIED,
++      pageToken: "",
++      statusTimestampAfter: undefined,
++    });
++    return tasks.find(
++      (task) =>
++        task.contextId === contextId &&
++        (task.status?.state === TaskState.TASK_STATE_SUBMITTED ||
++          task.status?.state === TaskState.TASK_STATE_WORKING),
+     );
+-    return { result, sent: message };
+   }
+
+   async getTask(url: string, taskId: string, historyLength?: number): Promise<Task> {
+diff --git a/src/tools/writes.ts b/src/tools/writes.ts
+index df63772..3cab211 100644
+--- a/src/tools/writes.ts
++++ b/src/tools/writes.ts
+@@ -64,7 +64,7 @@ export const registerWriteTools = (server: McpServer, ctx: ToolContext): void =>
+     async ({ url, text, task_id, context_id }) =>
+       wrap(async () => {
+         const peer = normalizeBase(url);
+-        const { result, sent } = await ctx.peers.sendMessage(peer, {
++        const { result, sent, answer } = await ctx.peers.sendMessage(peer, {
+           text,
+           ...(task_id ? { taskId: task_id } : {}),
+           ...(context_id ? { contextId: context_id } : {}),
+@@ -83,19 +83,27 @@ export const registerWriteTools = (server: McpServer, ctx: ToolContext): void =>
+           };
+         }
+
+-        const task = result as Task;
+         // The peer's acknowledgement usually arrives with an empty history — see
+         // `PeerClient.sendMessage`. Our own request is the one thing we know for
+         // certain, so it goes into the mirror rather than being lost.
+-        const mirrored: Task = task.history.length === 0 ? { ...task, history: [sent] } : task;
+-        const record = ctx.store.put(mirrored, { direction: "outbound", peer });
++        const mirror = (task: Task) =>
++          ctx.store.put(task.history.length === 0 ? { ...task, history: [sent] } : task, {
++            direction: "outbound",
++            peer,
++          });
++        const record = mirror(result as Task);
++        // The peer's own record is the truth, also after a cancel. After a broken connection the
++        // task stays open here until a2a_get_task(refresh: true) reads it.
++        answer
++          ?.then(async () => mirror(await ctx.peers.getTask(peer, record.task.id)))
++          .catch(() => undefined);
+         return {
+           peer,
+           replied_with: "task",
+           task: summarizeTask(record),
+           note:
+-            "Recorded locally as an outbound task. Read the answer later with " +
+-            "a2a_get_task(refresh: true) — the local copy is a mirror and does not update itself.",
++            "Recorded locally as an outbound task. Do not wait for it: go on with other work and " +
++            "read the answer later with a2a_get_task(refresh: true).",
+         };
+       }),
+   );

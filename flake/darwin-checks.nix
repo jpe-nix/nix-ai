@@ -111,6 +111,7 @@ in
     // (import (src + "/lib/checks/mcp-a2a-card-path.nix") { inherit pkgs; })
     // (import (src + "/lib/checks/mcp-a2a-card-refresh.nix") { inherit pkgs; })
     // (import (src + "/lib/checks/mcp-a2a-token-origin.nix") { inherit pkgs; })
+    // (import (src + "/lib/checks/mcp-a2a-send-returns.nix") { inherit pkgs; })
     // (import (src + "/lib/checks/opencode-sandbox.nix") { inherit pkgs; })
     // (import (src + "/lib/checks/qwen-code-sandbox.nix") {
       inherit pkgs;
