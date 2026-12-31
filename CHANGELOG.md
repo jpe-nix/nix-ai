@@ -1,5 +1,13 @@
 # Changelog
 
+## [8.110.1](https://github.com/jpe-nix/nix-ai/compare/v8.110.0...v8.110.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** update the plugins to 6.122.1 and the shared rules to 1.261.0 ([#3678](https://github.com/jpe-nix/nix-ai/issues/3678)) ([f516354](https://github.com/jpe-nix/nix-ai/commit/f516354f04c019dcc46348471babe2889827f139))
+* **mcp:** return from an A2A send once the peer has the task ([#3675](https://github.com/jpe-nix/nix-ai/issues/3675)) ([0deaf63](https://github.com/jpe-nix/nix-ai/commit/0deaf63a62f8981da0a6e4154a1db1baa9df2c13))
+
 ## [8.110.0](https://github.com/jpe-nix/nix-ai/compare/v8.109.0...v8.110.0) (2026-12-31)
 
 
