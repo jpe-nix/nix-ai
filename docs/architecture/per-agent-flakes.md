@@ -78,11 +78,11 @@ The generated `~/.config/ai-stack/registry.json` also includes `models`
 (the capability-class registry) and effective endpoints. nix-side consumers
 `import` the data file; non-nix consumers read the generated JSON.
 
-`agentDefaults.agy` supplies the Antigravity launcher model and effort. The
-Antigravity guard ranks only that model, so it denies every other one. Claude
-Code exports the model as `AGY_MODEL` for delegation hooks. The launcher and
-regression checks read these values from the registry; the launcher allows
-only the configured pair.
+`agentDefaults.agy` supplies the Antigravity default model and effort. The
+Antigravity guard ranks only the default model, so it denies every other one.
+Claude Code exports the model as `AGY_MODEL` for delegation hooks. The launcher and regression checks read
+these values from the registry. Beside the default the launcher allows only
+`claude-sonnet-latest`, which it resolves from `agy models` at each start.
 
 A new agent must NOT hardcode model IDs or endpoint URLs. Reach into the
 registry instead. Version pins belong in `lib/versions.nix`.
