@@ -1,8 +1,32 @@
-{ pkgs, hmConfig }:
+{
+  pkgs,
+  hmConfig,
+  mkHmConfig,
+}:
 let
+  inherit (pkgs) lib;
   cfg = hmConfig.config.programs.antigravity-cli;
   agyDefaults = hmConfig.config.programs.ai.agents.antigravity-cli;
-  agyLauncher = cfg.package + "/bin/${agyDefaults.packageName}";
+  agyModelPolicyStub = pkgs.writeShellApplication {
+    name = "agy";
+    text = builtins.readFile ./scripts/agy-stub.sh;
+  };
+  hmConfigAgyModelPolicy = mkHmConfig [
+    {
+      # This check exercises only the agy wrapper. The shared launcher package
+      # includes every enabled CLI, so keep unrelated launchers out of its closure.
+      programs = {
+        claude.enable = lib.mkForce false;
+        codex.enable = lib.mkForce false;
+        antigravity-cli.package = agyModelPolicyStub;
+      };
+    }
+  ];
+  agyLauncherPackage =
+    lib.findFirst (package: (package.name or "") == "agent-cli-launchers")
+      (throw "agent-cli-launchers package missing from Antigravity fixture")
+      hmConfigAgyModelPolicy.config.home.packages;
+  agyLauncher = "${agyLauncherPackage}/bin/agy";
 in
 {
   antigravity-cli-model-policy-launcher =
