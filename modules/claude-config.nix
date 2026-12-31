@@ -120,11 +120,11 @@ in
 
       # Default for every model without its own entry in modelSettings.
       effortLevel = "xhigh";
-      # A model without a window here compacts at the point that Claude Code tunes for it.
+      # The key is the alias, which follows the latest model of its family. A model without a
+      # window here compacts at the point that Claude Code tunes for it.
       settings.modelSettings = {
-        claude-opus-5-6.effortLevel = "medium";
-        claude-sonnet-5-5.autoCompactWindow = 333000;
-        claude-sonnet-5-6.autoCompactWindow = 333000;
+        opus.effortLevel = "medium";
+        sonnet.autoCompactWindow = 333000;
       };
 
       # Output style: concise responses by default

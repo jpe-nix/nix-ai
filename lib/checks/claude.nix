@@ -172,9 +172,8 @@ in
         name = "settings.modelSettings";
         actual = cfg.settings.modelSettings;
         expected = {
-          claude-opus-5-6.effortLevel = "medium";
-          claude-sonnet-5-5.autoCompactWindow = 333000;
-          claude-sonnet-5-6.autoCompactWindow = 333000;
+          opus.effortLevel = "medium";
+          sonnet.autoCompactWindow = 333000;
         };
       }
       {
