@@ -36,8 +36,8 @@ while [ "$index" -lt "${#args[@]}" ]; do
   arg="${args[$index]}"
   case "$arg" in
     --)
-      # Right after an option, "--" can be the value of that option.
-      [[ "$index" -gt 0 && "${args[index - 1]}" == -* ]] || break
+      # Right after an option without "=", "--" can be the value of that option.
+      [[ "$index" -gt 0 && "${args[index - 1]}" == -* && "${args[index - 1]}" != *=* ]] || break
       ;;
     --model | -model)
       has_model=1

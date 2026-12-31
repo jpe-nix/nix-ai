@@ -122,6 +122,13 @@ if [ "$(cat "$workdir/non-default-effort.err")" != "agy: only effort $defaultEff
   exit 1
 fi
 
+output="$("$agyLauncher" --model="$defaultModel" -- --effort=low)"
+expected="$(printf '%s\n' --effort "$defaultEffort" --model="$defaultModel" -- --effort=low)"
+if [ "$output" != "$expected" ]; then
+  printf 'effort-like prompt invocation mismatch\nexpected:\n%s\nactual:\n%s\n' "$expected" "$output" >&2
+  exit 1
+fi
+
 output="$("$agyLauncher" -- --model other-tier-model)"
 expected="$(printf '%s\n' --model "$defaultModel" --effort "$defaultEffort" -- --model other-tier-model)"
 if [ "$output" != "$expected" ]; then
