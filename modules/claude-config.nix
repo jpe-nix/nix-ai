@@ -186,10 +186,12 @@ in
           }
           # Plugins that the claude.ai account syncs into the terminal and that its sessions do not call.
           // lib.genAttrs (map (name: "${name}@synced") [
+            "1password"
             "cloudflare"
             "cowork-plugin-management"
             "design"
             "engineering"
+            "firecrawl"
             "langfuse"
             "product-management"
             "productivity"
@@ -219,6 +221,9 @@ in
         # whole conversation). A model picked with `/advisor` lasts until the
         # next switch, which strips the key.
 
+        # The skills of the claude.ai account stay in the apps; terminal sessions
+        # take theirs from the shared skills and plugins.
+        syncClaudeAiSkills = false;
         # No built-in desktop banner; the attention-notify plugin raises it.
         preferredNotifChannel = "notifications_disabled";
         # Upstream defaults to `true`, which removes low and medium effort as
