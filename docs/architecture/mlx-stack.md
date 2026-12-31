@@ -78,12 +78,10 @@ count 1, so nothing is shared between them) and uv never evicts one. There are
 no GC roots and no TTL. On the laptop that reached **328 GB** — five times the
 62 GB Nix store for the entire system.
 
-It also could rarely be cleaned. Every live `uvx` process holds a shared lock on
-`~/.cache/uv/.lock` for its whole lifetime, so with many concurrent agent
-sessions the exclusive lock `uv cache prune` needs is seldom free.
-`modules/mlx/uv-cache-prune.nix` tries it at each activation as a floor for the
-tools that remain on uvx: it waits 10 seconds for the lock and otherwise skips,
-because `--force` would delete the environments of running programs.
+Long-running `uvx` tools reuse per-pin caches in `~/.cache/nix-ai-uv/`, each with its own lock.
+When these and the shared cache together exceed `programs.mlx.uvCacheLimitGb` (32 GiB by default),
+activation runs `uv cache prune` per cache, adding `--ci` only for retired pins.
+A busy cache does not count toward the limit until it is free. Live environments and retained wheels can exceed the limit.
 
 `mlx` cannot come from nixpkgs — see the Metal note below.
 

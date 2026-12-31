@@ -65,6 +65,7 @@ let
 in
 {
   prPkg = pkgs.writeShellScriptBin "mlx-lm-pr-server" ''
+    export UV_CACHE_DIR="$HOME/${(import ../../lib/uv-caches.nix).mlx-lm-pr}"
     exec ${pkgs.uv}/bin/uvx --python ${uvPythonVersion} --from "${versions.mlxLmPrInstallSpec}" python -m mlx_lm.server "$@"
   '';
 
