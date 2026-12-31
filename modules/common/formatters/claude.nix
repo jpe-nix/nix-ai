@@ -22,8 +22,7 @@ let
   #
   # A `Read()` rule refuses the Read tool and the file commands Claude Code
   # recognizes (`cat`, `sed`, `ls`). Each path is anchored at `//` or `~/`,
-  # because a bare glob holds only below the folder the session started in. The
-  # shared `denyPatterns` are for the other harnesses.
+  # because a bare glob holds only below the folder the session started in.
   getClaudeDenyPermissions = _permissions: [
     "Edit(~/.claude/skills/**)"
     "Edit(~/.codex/skills/**)"

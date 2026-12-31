@@ -78,10 +78,6 @@ in
   # WebFetch domains
   webfetchDomains = sourcePermissions.domains.webfetch;
 
-  # File patterns to deny (for Claude Read tool)
-  # These come from the deny data's "patterns" field (legacy dangerous.json)
-  denyPatterns = sourcePermissions.deny.patterns or [ ];
-
   # Trusted directories (local config)
   directories = {
     development = [
