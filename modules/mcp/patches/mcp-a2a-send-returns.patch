@@ -82,7 +82,7 @@ index 04384eb..c77f6cf 100644
 
    async getTask(url: string, taskId: string, historyLength?: number): Promise<Task> {
 diff --git a/src/tools/writes.ts b/src/tools/writes.ts
-index df63772..c187ad2 100644
+index df63772..3cab211 100644
 --- a/src/tools/writes.ts
 +++ b/src/tools/writes.ts
 @@ -64,7 +64,7 @@ export const registerWriteTools = (server: McpServer, ctx: ToolContext): void =>
@@ -94,7 +94,7 @@ index df63772..c187ad2 100644
            text,
            ...(task_id ? { taskId: task_id } : {}),
            ...(context_id ? { contextId: context_id } : {}),
-@@ -83,19 +83,25 @@ export const registerWriteTools = (server: McpServer, ctx: ToolContext): void =>
+@@ -83,19 +83,27 @@ export const registerWriteTools = (server: McpServer, ctx: ToolContext): void =>
            };
          }
 
@@ -110,9 +110,11 @@ index df63772..c187ad2 100644
 +            peer,
 +          });
 +        const record = mirror(result as Task);
-+        // The peer's own record is the truth, also after a cancel or a broken connection.
-+        const update = async () => mirror(await ctx.peers.getTask(peer, record.task.id));
-+        answer?.then(update, update).catch(() => undefined);
++        // The peer's own record is the truth, also after a cancel. After a broken connection the
++        // task stays open here until a2a_get_task(refresh: true) reads it.
++        answer
++          ?.then(async () => mirror(await ctx.peers.getTask(peer, record.task.id)))
++          .catch(() => undefined);
          return {
            peer,
            replied_with: "task",
