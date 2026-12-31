@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.111.0](https://github.com/jpe-nix/nix-ai/compare/v8.110.1...v8.111.0) (2026-12-31)
+
+
+### Features
+
+* **mlx:** prune idle uv caches above a size limit ([#3664](https://github.com/jpe-nix/nix-ai/issues/3664)) ([47cefb3](https://github.com/jpe-nix/nix-ai/commit/47cefb3148e31503a850759f501d43bb8cb94bb9))
+
 ## [8.110.1](https://github.com/jpe-nix/nix-ai/compare/v8.110.0...v8.110.1) (2026-12-31)
 
 
