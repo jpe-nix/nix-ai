@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.107.7](https://github.com/jpe-nix/nix-ai/compare/v8.107.6...v8.107.7) (2026-12-31)
+
+
+### Bug Fixes
+
+* **claude:** set effort and compaction window by model alias ([#3666](https://github.com/jpe-nix/nix-ai/issues/3666)) ([04514d9](https://github.com/jpe-nix/nix-ai/commit/04514d97f9932d58fca00608dc36c11abdc05a88))
+
 ## [8.107.6](https://github.com/jpe-nix/nix-ai/compare/v8.107.5...v8.107.6) (2026-12-30)
 
 
