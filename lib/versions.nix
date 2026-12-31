@@ -84,7 +84,7 @@ in
   # Consumed as git+https://github.com/basher83/zammad-mcp.git@v<version>; the
   # upstream tag is v-prefixed, this pin stays bare like fabric below.
   # renovate: datasource=github-tags depName=basher83/Zammad-MCP
-  zammadMcp = "1.2.0";
+  zammadMcp = "2.0.0";
 
   # MLX inference stack (pypi). Pinned in mlx-server/pyproject.toml and read
   # from mlx-server/uv.lock, which also carries every artifact hash the Nix
