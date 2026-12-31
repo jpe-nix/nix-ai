@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.109.0](https://github.com/jpe-nix/nix-ai/compare/v8.108.0...v8.109.0) (2026-12-31)
+
+
+### Features
+
+* **claude:** refuse reads of local secret files ([#3669](https://github.com/jpe-nix/nix-ai/issues/3669)) ([6433664](https://github.com/jpe-nix/nix-ai/commit/6433664f63d1352dec3e559fbce54d2f3083587f))
+
 ## [8.108.0](https://github.com/jpe-nix/nix-ai/compare/v8.107.7...v8.108.0) (2026-12-31)
 
 
