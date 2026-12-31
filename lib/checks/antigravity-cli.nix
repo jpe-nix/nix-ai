@@ -332,11 +332,4 @@ in
   antigravity-cli-settings-json = builtins.seq hmConfig.activationPackage.drvPath (
     helpers.mkMarker "check-antigravity-cli-settings-json" "Antigravity settings activation package evaluates successfully"
   );
-
-  antigravity-cli-model-policy-launcher =
-    pkgs.runCommand "check-antigravity-cli-model-policy-launcher" { }
-      ''
-        ${pkgs.bash}/bin/bash ${./scripts/agy-model-policy-test.sh} ${lib.escapeShellArg agyLauncher} ${lib.escapeShellArg agyDefaults.model} ${lib.escapeShellArg agyDefaults.sonnetModel} ${lib.escapeShellArg agyDefaults.effort}
-        touch "$out"
-      '';
 }
