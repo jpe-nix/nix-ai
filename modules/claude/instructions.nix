@@ -1,11 +1,8 @@
-# Global Claude Code instructions and per-model effort.
+# Global Claude Code instructions.
 #
 # ~/.claude/CLAUDE.md holds the shared core without soul.md, whose tone and evidence
 # rules Claude follows unprompted, and then Claude's own short file. Every other tool
 # gets the whole core from lib/shared-agent-instructions.nix.
-#
-# modelSettings pins Sonnet 5.5 at xhigh effort. Every other model runs at its
-# upstream default.
 {
   config,
   lib,
