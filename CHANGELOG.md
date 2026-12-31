@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.108.0](https://github.com/jpe-nix/nix-ai/compare/v8.107.7...v8.108.0) (2026-12-31)
+
+
+### Features
+
+* **antigravity:** accept the latest Claude Sonnet ([#3665](https://github.com/jpe-nix/nix-ai/issues/3665)) ([2144036](https://github.com/jpe-nix/nix-ai/commit/2144036f8f36db23d4a590311d9825c654694631))
+
 ## [8.107.7](https://github.com/jpe-nix/nix-ai/compare/v8.107.6...v8.107.7) (2026-12-31)
 
 
