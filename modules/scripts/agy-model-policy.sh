@@ -36,7 +36,8 @@ while [ "$index" -lt "${#args[@]}" ]; do
   arg="${args[$index]}"
   case "$arg" in
     --)
-      break
+      # Right after an option, "--" can be the value of that option.
+      [[ "$index" -gt 0 && "${args[index - 1]}" == -* ]] || break
       ;;
     --model | -model)
       has_model=1
@@ -67,8 +68,6 @@ while [ "$index" -lt "${#args[@]}" ]; do
         exit 2
       fi
       ;;
-    -*) ;;
-    *) break ;;
   esac
   index=$((index + 1))
 done

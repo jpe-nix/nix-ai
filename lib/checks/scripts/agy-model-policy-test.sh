@@ -54,6 +54,22 @@ if [ "$status" -ne 2 ] || [ -s "$workdir/no-list.out" ]; then
   exit 1
 fi
 
+output="$("$agyLauncher" -p x --model claude-sonnet-latest)"
+expected="$(printf '%s\n' -p x --model claude-sonnet-5-10-high)"
+if [ "$output" != "$expected" ]; then
+  printf 'model after the prompt mismatch\nexpected:\n%s\nactual:\n%s\n' "$expected" "$output" >&2
+  exit 1
+fi
+
+for value in x --; do
+  status=0
+  "$agyLauncher" -p "$value" --effort "$defaultEffort-other" >"$workdir/after-value.out" 2>&1 || status=$?
+  if [ "$status" -ne 2 ]; then
+    printf 'effort after the value %s returned %s\n' "$value" "$status" >&2
+    exit 1
+  fi
+done
+
 for refusedArgument in -model=claude-opus-5-10-high "-effort=$defaultEffort-other"; do
   status=0
   "$agyLauncher" "$refusedArgument" >"$workdir/refused-argument.out" 2>&1 || status=$?
