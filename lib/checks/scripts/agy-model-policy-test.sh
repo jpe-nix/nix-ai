@@ -47,6 +47,28 @@ if [ "$output" != "$expected" ]; then
   exit 1
 fi
 
+status=0
+AGY_STUB_MODELS_STATUS=1 "$agyLauncher" --model claude-sonnet-latest >"$workdir/no-list.out" 2>"$workdir/no-list.err" || status=$?
+if [ "$status" -ne 2 ] || [ -s "$workdir/no-list.out" ]; then
+  printf 'failed model list returned %s or ran the stub\n' "$status" >&2
+  exit 1
+fi
+
+for refusedArgument in -model=claude-opus-5-10-high "-effort=$defaultEffort-other"; do
+  status=0
+  "$agyLauncher" "$refusedArgument" >"$workdir/refused-argument.out" 2>&1 || status=$?
+  if [ "$status" -ne 2 ]; then
+    printf '%s returned %s\n' "$refusedArgument" "$status" >&2
+    exit 1
+  fi
+  status=0
+  "$agyLauncher" "${refusedArgument%%=*}" "${refusedArgument#*=}" >"$workdir/refused-argument.out" 2>&1 || status=$?
+  if [ "$status" -ne 2 ]; then
+    printf '%s as two arguments returned %s\n' "$refusedArgument" "$status" >&2
+    exit 1
+  fi
+done
+
 for refusedClaudeModel in claude-opus-5-10-high claude-sonnet-5-10-high; do
   status=0
   "$agyLauncher" --model "$refusedClaudeModel" >"$workdir/refused-claude.out" 2>"$workdir/refused-claude.err" || status=$?

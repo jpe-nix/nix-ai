@@ -8,7 +8,11 @@
 resolve_model() {
   model="$1"
   if [ "$model" = claude-sonnet-latest ]; then
-    model="$("$REAL_AGY" models | grep -oE '^claude-sonnet-[0-9-]+-high' | sort -V | tail -n 1)" || true
+    if ! models="$("$TIMEOUT_BIN" 30 "$REAL_AGY" models)"; then
+      printf '%s\n' 'agy: the model list is not available' >&2
+      exit 2
+    fi
+    model="$(cut -f1 <<<"$models" | grep -xE 'claude-sonnet-[0-9-]+-high' | sort -V | tail -n 1)" || true
     if [ -z "$model" ]; then
       printf '%s\n' 'agy: no Claude Sonnet model is available' >&2
       exit 2
@@ -34,7 +38,7 @@ while [ "$index" -lt "${#args[@]}" ]; do
     --)
       break
       ;;
-    --model)
+    --model | -model)
       has_model=1
       index=$((index + 1))
       if [ "$index" -lt "${#args[@]}" ]; then
@@ -42,12 +46,12 @@ while [ "$index" -lt "${#args[@]}" ]; do
         args[index]="$model"
       fi
       ;;
-    --model=*)
+    --model=* | -model=*)
       has_model=1
-      resolve_model "${arg#--model=}"
+      resolve_model "${arg#*=}"
       args[index]="--model=$model"
       ;;
-    --effort)
+    --effort | -effort)
       has_effort=1
       index=$((index + 1))
       if [ "$index" -lt "${#args[@]}" ] && [ "${args[$index]}" != "$AGY_DEFAULT_EFFORT" ]; then
@@ -55,9 +59,9 @@ while [ "$index" -lt "${#args[@]}" ]; do
         exit 2
       fi
       ;;
-    --effort=*)
+    --effort=* | -effort=*)
       has_effort=1
-      effort="${arg#--effort=}"
+      effort="${arg#*=}"
       if [ "$effort" != "$AGY_DEFAULT_EFFORT" ]; then
         printf 'agy: only effort %s is allowed\n' "$AGY_DEFAULT_EFFORT" >&2
         exit 2
