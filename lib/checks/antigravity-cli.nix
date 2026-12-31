@@ -162,6 +162,11 @@ in
         expected = agyDefaults.model;
       }
       {
+        name = "Claude Code exports the configured Antigravity Sonnet model";
+        actual = hmConfig.config.programs.claude.settings.env.AGY_SONNET_MODEL;
+        expected = agyDefaults.sonnetModel;
+      }
+      {
         name = "antigravity-cli.guards.swarmPolicy";
         actual = cfg.guards.swarmPolicy;
         expected = "explicit-command-only";
@@ -331,7 +336,7 @@ in
   antigravity-cli-model-policy-launcher =
     pkgs.runCommand "check-antigravity-cli-model-policy-launcher" { }
       ''
-        ${pkgs.bash}/bin/bash ${./scripts/agy-model-policy-test.sh} ${lib.escapeShellArg agyLauncher} ${lib.escapeShellArg agyDefaults.model} ${lib.escapeShellArg agyDefaults.effort}
+        ${pkgs.bash}/bin/bash ${./scripts/agy-model-policy-test.sh} ${lib.escapeShellArg agyLauncher} ${lib.escapeShellArg agyDefaults.model} ${lib.escapeShellArg agyDefaults.sonnetModel} ${lib.escapeShellArg agyDefaults.effort}
         touch "$out"
       '';
 }

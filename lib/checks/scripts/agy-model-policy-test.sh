@@ -4,7 +4,8 @@ set -eu
 
 agyLauncher="$1"
 defaultModel="$2"
-defaultEffort="$3"
+sonnetModel="$3"
+defaultEffort="$4"
 workdir="$(mktemp -d)"
 trap 'rm -rf "$workdir"' EXIT
 
@@ -32,6 +33,33 @@ if [ "$status" -ne 2 ] || [ -s "$workdir/claude-equals.out" ]; then
   printf 'Claude model equals invocation returned %s or ran the stub\n' "$status" >&2
   exit 1
 fi
+
+output="$("$agyLauncher" --model "$sonnetModel" -p x)"
+expected="$(printf '%s\n' --model "$sonnetModel" -p x)"
+if [ "$output" != "$expected" ]; then
+  printf 'Sonnet model invocation mismatch\nexpected:\n%s\nactual:\n%s\n' "$expected" "$output" >&2
+  exit 1
+fi
+
+output="$("$agyLauncher" "--model=$sonnetModel" -p x)"
+expected="$(printf '%s\n' "--model=$sonnetModel" -p x)"
+if [ "$output" != "$expected" ]; then
+  printf 'Sonnet model equals invocation mismatch\nexpected:\n%s\nactual:\n%s\n' "$expected" "$output" >&2
+  exit 1
+fi
+
+for refusedClaudeModel in claude-opus-5-5-high claude-sonnet-5-5-medium; do
+  status=0
+  "$agyLauncher" --model "$refusedClaudeModel" >"$workdir/refused-claude.out" 2>"$workdir/refused-claude.err" || status=$?
+  if [ "$status" -ne 2 ] || [ -s "$workdir/refused-claude.out" ]; then
+    printf 'Claude model %s returned %s or ran the stub\n' "$refusedClaudeModel" "$status" >&2
+    exit 1
+  fi
+  if [ "$(cat "$workdir/refused-claude.err")" != 'agy: Claude models are not allowed' ]; then
+    printf 'Claude model %s refusal message mismatch\n' "$refusedClaudeModel" >&2
+    exit 1
+  fi
+done
 
 otherModel="${defaultModel}-other"
 status=0

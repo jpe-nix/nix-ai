@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Keeps Antigravity on the approved Gemini tier and refuses other model or effort requests.
+# Allows the configured Gemini and Sonnet models and refuses other model or effort requests.
 
 : "${AGY_DEFAULT_MODEL:?missing Antigravity model registry value}"
+: "${AGY_SONNET_MODEL:?missing Antigravity Sonnet model registry value}"
 : "${AGY_DEFAULT_EFFORT:?missing Antigravity effort registry value}"
 
 args=("$@")
+model="$AGY_DEFAULT_MODEL"
 has_model=0
 has_effort=0
 index=0
@@ -20,10 +22,10 @@ while [ "$index" -lt "${#args[@]}" ]; do
       index=$((index + 1))
       if [ "$index" -lt "${#args[@]}" ]; then
         model="${args[$index]}"
-        if [[ "${model,,}" == *claude* ]]; then
+        if [[ "${model,,}" == *claude* ]] && [ "$model" != "$AGY_SONNET_MODEL" ]; then
           printf '%s\n' 'agy: Claude models are not allowed' >&2
           exit 2
-        elif [ "$model" != "$AGY_DEFAULT_MODEL" ]; then
+        elif [ "$model" != "$AGY_DEFAULT_MODEL" ] && [ "$model" != "$AGY_SONNET_MODEL" ]; then
           printf 'agy: only model %s is allowed\n' "$AGY_DEFAULT_MODEL" >&2
           exit 2
         fi
@@ -32,10 +34,10 @@ while [ "$index" -lt "${#args[@]}" ]; do
     --model=*)
       has_model=1
       model="${arg#--model=}"
-      if [[ "${model,,}" == *claude* ]]; then
+      if [[ "${model,,}" == *claude* ]] && [ "$model" != "$AGY_SONNET_MODEL" ]; then
         printf '%s\n' 'agy: Claude models are not allowed' >&2
         exit 2
-      elif [ "$model" != "$AGY_DEFAULT_MODEL" ]; then
+      elif [ "$model" != "$AGY_DEFAULT_MODEL" ] && [ "$model" != "$AGY_SONNET_MODEL" ]; then
         printf 'agy: only model %s is allowed\n' "$AGY_DEFAULT_MODEL" >&2
         exit 2
       fi
@@ -67,7 +69,9 @@ if [ "$has_model" -eq 0 ] && [ "$has_effort" -eq 0 ]; then
 elif [ "$has_model" -eq 0 ]; then
   exec "$REAL_AGY" --model "$AGY_DEFAULT_MODEL" "${args[@]}"
 elif [ "$has_effort" -eq 0 ]; then
-  exec "$REAL_AGY" --effort "$AGY_DEFAULT_EFFORT" "${args[@]}"
+  if [ "$model" != "$AGY_SONNET_MODEL" ]; then
+    exec "$REAL_AGY" --effort "$AGY_DEFAULT_EFFORT" "${args[@]}"
+  fi
 fi
 
 exec "$REAL_AGY" "${args[@]}"

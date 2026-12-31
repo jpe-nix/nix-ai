@@ -28,6 +28,7 @@
   # the same approved values.
   agentDefaults.agy = {
     model = "gemini-helium-high";
+    sonnetModel = "claude-sonnet-5-5-high";
     effort = "high";
   };
 

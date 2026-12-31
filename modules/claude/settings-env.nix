@@ -15,6 +15,7 @@
 }:
 {
   AGY_MODEL = (import ../../vars/ai-stack.nix).agentDefaults.agy.model;
+  AGY_SONNET_MODEL = (import ../../vars/ai-stack.nix).agentDefaults.agy.sonnetModel;
 
   # Model is intentionally left unset (see claude-config.nix), so Claude Code
   # uses the account-tier default. Override per-session via /model, or here
