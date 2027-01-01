@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.111.1](https://github.com/jpe-nix/nix-ai/compare/v8.111.0...v8.111.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **claude:** keep every local session transcript ([#3604](https://github.com/jpe-nix/nix-ai/issues/3604)) ([526b628](https://github.com/jpe-nix/nix-ai/commit/526b628c55d2fabd250cf3dd163826ecd4901569))
+
 ## [8.111.0](https://github.com/jpe-nix/nix-ai/compare/v8.110.1...v8.111.0) (2026-12-31)
 
 
