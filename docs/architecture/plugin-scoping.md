@@ -96,11 +96,10 @@ More plugins that are off at user level, by topic:
 
 The `skillListingBudgetFraction` option (schema and default provided by the
 `nix-claude-code` flake input) controls how much of the context window Claude
-Code reserves for skill descriptions. Raising it above the upstream default gives
-headroom for the universal plugin set without dropping descriptions even if a few
-project plugins are also enabled per-repo.
+Code reserves for skill descriptions. It stays at Claude Code's default: the
+descriptions of the least used skills are cut first, and every name stays listed.
 
-If `/doctor` ever reports drops again:
+If a skill is no longer chosen because its description is cut:
 
 1. Check whether new universal-tier plugins were added (Tier 1–4) — prefer pruning over
    raising the budget.
@@ -114,7 +113,6 @@ After changing user-level config in nix-ai:
 1. `nix flake check` — option regression test verifies the budget setting is present.
 2. `darwin-rebuild switch` to deploy.
 3. Fresh Claude Code session in `~/git/nix-ai/main`:
-   - `/doctor` → no "skill descriptions dropped" line.
    - `/context` → Skills line within the configured budget fraction.
 
 After adding per-repo `.claude/settings.json` in a consumer repo:

@@ -61,7 +61,6 @@ let
     "finalize-pr"
     "gh-cli-patterns"
     "github-code-search"
-    "github-workflow-security-patterns"
     "goal"
     "homelab-runbooks"
     "infrastructure-standards"
@@ -84,7 +83,6 @@ let
     "ship"
     "skills-registry"
     "splunk-homelab"
-    "sync-inventory"
     "sync-main"
     "systematic-debugging"
     "toggl-pdf-to-csv"
@@ -155,7 +153,6 @@ let
     "native-first"
     "ponytail"
     "shared-workflow-org-refs"
-    "sync-inventory"
   ];
 in
 builtins.filter (s: !(builtins.elem s delisted)) (measured ++ directed ++ sdlc)
