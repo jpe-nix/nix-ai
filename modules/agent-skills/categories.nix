@@ -185,10 +185,8 @@ rec {
     "git-flow-next"
     "git-workflow-standards"
     "github-actions-silent-failures"
-    "issue-sweep"
     "merge-pr"
     "pr-standards"
-    "pr-stacks"
     "pr-sweep"
     "pre-commit-architecture"
     "promote-release"
@@ -196,7 +194,6 @@ rec {
     "rebase-pr"
     "refresh-repo"
     "resolve-pr-threads"
-    "shape-issues"
     "shared-workflow-org-refs"
     "ship"
     "sync-main"
@@ -212,16 +209,15 @@ rec {
     "extracting-session-data"
     "multi-model-review"
     "replan"
+    "reset-session"
     "retrospecting"
     "token-breakdown"
     "work-management"
     "wrap-up"
-    "wrap-up-docs"
   ];
 
   # Authoring skills, hooks, plugins and their config.
   authoring = [
-    "agent-builder"
     "agent-development"
     "claude-automation-recommender"
     "claude-skill-authoring"
@@ -265,26 +261,18 @@ rec {
   ];
   homelab = [
     "ansible-conventions"
-    "dell-idrac-bmc-ops"
+    "ansible-failure-paths"
     "homelab-runbooks"
     "infrastructure-standards"
     "monitoring-first"
-    "openbao-dynamic-aws-creds"
     "openbao-secrets"
-    "orchestrate-infra"
-    "proxmox-cluster-ops"
-    "pxe-netboot"
     "semaphore-converge"
-    "sync-inventory"
     "terrakube-ops"
-    "test-e2e"
-    "workstation-offbox-backup"
-    "zfs-resumable-transfers"
   ];
   # Topic-vocabulary alias for `homelab` (repo-link/agent-skill-groups.sh maps
   # GitHub topics terraform/opentofu/iac/infrastructure-as-code/ansible to this
-  # name) — B6 "topic-scoped skill groups": infra-standards, infra-orchestration,
-  # homelab-ops and openbao, opt-in per repo instead of always installed.
+  # name) — B6 "topic-scoped skill groups": infra-standards, homelab-ops and
+  # openbao, opt-in per repo instead of always installed.
   iac = homelab;
   # Cribl app-creation skills load when repo-link matches the origin remote.
   cribl = [
@@ -307,12 +295,6 @@ rec {
     "postmortem-generator"
   ];
   splunk = observability ++ [ "splunk-app-conventions" ];
-  # Topic-vocabulary group for the codeql-resolver skills (repo-link maps the
-  # `codeql` GitHub topic here) — opt-in per repo instead of bundled into `git`.
-  security = [
-    "codeql-permission-classification"
-    "github-workflow-security-patterns"
-  ];
   ai = [
     "herdr"
     # Read-only status of the other agents in the local herdr server.

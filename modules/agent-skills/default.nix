@@ -22,7 +22,7 @@ let
   # Sources with an explicit `skills` list are wired by path in `local` below;
   # every other source hands its whole bundle to discovery.
   selectedSources = lib.filterAttrs (_: source: builtins.isList source.skills) sources;
-  discoveredInputs = builtins.removeAttrs marketplaceInputs (builtins.attrNames selectedSources);
+  discoveredInputs = removeAttrs marketplaceInputs (builtins.attrNames selectedSources);
 
   # A selected skill lives at <input>/skills/<name>/SKILL.md, at
   # <input>/<name>/SKILL.md when the source ships a single skill at its root,
@@ -173,7 +173,7 @@ in
       # Cribl organizations, and the Cribl repository families in any organization.
       originGroups."^(cribl-community|jpe-cribl|vct-cribl)/|/(cribl$|cc-(edge|stream)-)" = [ "cribl" ];
 
-      # B6 "topic-scoped skill groups": `iac`, `security`, `observability`,
+      # B6 "topic-scoped skill groups": `iac`, `observability`,
       # `splunk`, `web`, and `cribl` are opt-in per repository. The linker adds
       # declared groups, and selects `cribl` for recognized Cribl origins; these
       # groups are not part of the global always-installed set. Every other
@@ -181,8 +181,7 @@ in
       # activeGroups keeps its own list (mkDefault).
       activeGroups = lib.mkDefault (
         builtins.filter (
-          g:
-          g != "iac" && g != "security" && g != "observability" && g != "splunk" && g != "web" && g != "cribl"
+          g: g != "iac" && g != "observability" && g != "splunk" && g != "web" && g != "cribl"
         ) (builtins.attrNames config.programs.agentSkills.categories)
       );
     };

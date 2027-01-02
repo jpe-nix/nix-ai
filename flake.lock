@@ -309,11 +309,11 @@
     "claude-code-workflows": {
       "flake": false,
       "locked": {
-        "lastModified": 1798080566,
-        "narHash": "sha256-8dBieINFEHjlhkrsBPTCOfCd8Afnj67nXo9kH/BPIns=",
+        "lastModified": 1798131380,
+        "narHash": "sha256-mCzLmQ7fUoODe7v2neNgd6rt/epwWB+OeVwVG0jDryc=",
         "owner": "wshobson",
         "repo": "agents",
-        "rev": "dcc9d9131f7005a1b21e215919c591c916f7900f",
+        "rev": "a9ef5575c0232ded3cc5fcdce09bc4cef249d1b5",
         "type": "github"
       },
       "original": {
@@ -568,11 +568,11 @@
         "treefmt-nix": "treefmt-nix_2"
       },
       "locked": {
-        "lastModified": 1797157079,
-        "narHash": "sha256-jkoNk3DiPKxc+1/IfpGh0fiE1t++blIP1BNNlaUhSs8=",
+        "lastModified": 1798121194,
+        "narHash": "sha256-qTeamD20BxDXj2n8sOic6ulzFp4oMdXDzBDsMsJX64Q=",
         "owner": "JacobPEvans",
         "repo": ".github",
-        "rev": "2911fe8c8fe68d092bc295d0eb74ad99f54081c5",
+        "rev": "bb5945ba79deff5a975f23b2ce861b9ebebf436b",
         "type": "github"
       },
       "original": {
@@ -1273,11 +1273,11 @@
     "jacobpevans-cc-plugins": {
       "flake": false,
       "locked": {
-        "lastModified": 1798738592,
-        "narHash": "sha256-4F70Mdj6bOSlwIBjhYupnQWbo9Ro1QedI6/JDXv6/Z0=",
+        "lastModified": 1798864772,
+        "narHash": "sha256-jsQPwLu0HiyF6Qp5L1S4j0JcIDLjVaZtAlJse+pme9o=",
         "owner": "JacobPEvans-ai",
         "repo": "claude-code-plugins",
-        "rev": "bbd6b39639ef4c4d60fd94d5b09c2eed102e526b",
+        "rev": "082a1dc7491313ee9d8c6032e6b12b01d33bddcf",
         "type": "github"
       },
       "original": {
@@ -1577,11 +1577,11 @@
         "visual-explainer-marketplace": "visual-explainer-marketplace"
       },
       "locked": {
-        "lastModified": 1798314358,
-        "narHash": "sha256-5iLde2A95iCyVGsBxyqa01HWQsPHrmtFk17/04RfVls=",
+        "lastModified": 1798851381,
+        "narHash": "sha256-AXviOKV4bpuEpD9t9QR6SkIDHQe1ei00tdKyrHhRaoE=",
         "owner": "jpe-nix",
         "repo": "nix-claude-code",
-        "rev": "e5032c4eaa4b06cfe85f2015ed4df768eb6f4e29",
+        "rev": "fe7151db7e0f37675c0db5c1bbc7931f853893ae",
         "type": "github"
       },
       "original": {
