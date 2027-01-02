@@ -100,9 +100,9 @@
   # surface the Hermes zammad-incidents loop drives. Requires ZAMMAD_URL
   # (instance API base, ends in /api/v1) and ZAMMAD_HTTP_TOKEN (a Zammad API
   # token), supplied by the consumer's launchPrefix, same as vikunja.
-  # `uvx` must not inherit the Nix shell's
-  # PYTHONPATH: the pinned server creates a Python 3.14 environment, while the
-  # inherited 3.13 package path makes its native rpds extension fail at import.
+  # `uvx` can select Python 3.14, outside this release's supported range; pin
+  # Python 3.13. Clear the Nix shell's Python paths so imports stay in the
+  # uv-created environment.
   zammad = codexMcp {
     command = "env";
     args = [
@@ -111,10 +111,10 @@
       "-u"
       "PYTHONHOME"
       "uvx"
+      "--python"
+      "3.13"
       "--from"
       "git+https://github.com/basher83/zammad-mcp.git@v${versions.zammadMcp}"
-      "--with"
-      versions.mcpSdkBound
       "mcp-zammad"
     ];
     env_vars = [
