@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.112.1](https://github.com/jpe-nix/nix-ai/compare/v8.112.0...v8.112.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **deps:** update the plugins to 6.122.9 and the module to 2.28.0, drop removed skill names ([#3693](https://github.com/jpe-nix/nix-ai/issues/3693)) ([edc70c6](https://github.com/jpe-nix/nix-ai/commit/edc70c6de12a394a31553e2ff6df751b5e97afbd))
+
 ## [8.112.0](https://github.com/jpe-nix/nix-ai/compare/v8.111.2...v8.112.0) (2027-01-02)
 
 
