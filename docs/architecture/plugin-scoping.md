@@ -110,10 +110,10 @@ If a skill is no longer chosen because its description is cut:
 
 After changing user-level config in nix-ai:
 
-1. `nix flake check` — option regression test verifies the budget setting is present.
+1. `nix flake check` — option regression test verifies the budget option exists.
 2. `darwin-rebuild switch` to deploy.
 3. Fresh Claude Code session in `~/git/nix-ai/main`:
-   - `/context` → Skills line within the configured budget fraction.
+   - `/doctor` → the skill listing's context cost and its biggest contributors.
 
 After adding per-repo `.claude/settings.json` in a consumer repo:
 
@@ -124,7 +124,7 @@ After adding per-repo `.claude/settings.json` in a consumer repo:
 ## Related
 
 - `modules/claude/plugins/05-specialty.nix` — globally disabled project-specific plugins
-- `modules/claude-config.nix` — Claude config wiring (`skillListingBudgetFraction`, plugin enables)
+- `modules/claude-config.nix` — Claude config wiring (plugin enables)
 - `.claude/rules/plugin-cache-architecture.md` — read/write boundaries for plugin cache
 
 ## Skill groups (non-Claude harnesses)
