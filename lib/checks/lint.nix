@@ -155,7 +155,7 @@
         import ../../modules/agent-hooks/fail-closed.nix {
           inherit pkgs name relevant;
           limitSeconds = 1;
-          policy = "${pkgs.writeShellScript "${name}-policy" body}";
+          policy = "${pkgs.writeText "${name}-policy" body}";
         };
       hangs = wrap "hangs" "sleep 30" ".";
       fails = wrap "fails" "exit 3" ".";
