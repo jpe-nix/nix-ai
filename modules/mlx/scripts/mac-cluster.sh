@@ -137,7 +137,7 @@ ask() {
 
 start() {
   local model
-  if [ "${MAC_CLUSTER_APPS_CLOSED:-}" != 1 ]; then quit_apps_and_log; fi
+  quit_apps_and_log
   peer profile cluster
   profile cluster
   both leftovers "$@"
@@ -164,7 +164,7 @@ on)
   both check "${2:-}" pre-start || exit 1
   quit_apps_and_log
   both check "${2:-}" || exit 1
-  MAC_CLUSTER_APPS_CLOSED=1 "$0" start "${2:-}" && exit
+  "$0" start "${2:-}" && exit
   sysctl -n kern.bootsessionuuid >"$state/failed-boot"
   # The newest job of the server names the reason; no log does.
   reason=$(curl -fsS -m 10 "$api/admin/api/cluster/runtime" | jq -r '.jobs // [] | max_by(.updated_at).error // empty') || true

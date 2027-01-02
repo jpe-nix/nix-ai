@@ -94,7 +94,7 @@ stop='close port,unload,launchctl bootout,'
 back=$stop$normal$normal
 expect "starts on both Macs" 0 "right tool call" "$on" mac-cluster on
 expect "check reports low memory without quitting apps" 0 "loading needs 3 GB, only 2 GB" '' RECORD_QUIT=1 AVAILABLE=3071 mac-cluster check
-expect "checks memory after quitting apps" 0 "right tool call" "$start_with_quit" RECORD_QUIT=1 AVAILABLE=3071 AFTER_QUIT_AVAILABLE=4096 mac-cluster on
+expect "checks memory after quitting apps" 0 "right tool call" "quit apps,$start_with_quit" RECORD_QUIT=1 AVAILABLE=3071 AFTER_QUIT_AVAILABLE=4096 mac-cluster on
 expect "starts directly" 0 "right tool call" "$start_with_quit" RECORD_QUIT=1 mac-cluster start
 expect "starts without a way for the gate" 0 "does not reach the model" "$on" NO_PORT=255 mac-cluster on
 expect "warns and starts" 0 "warning: more than 8 GB of swap" "$on" SWAP=9000.00 mac-cluster on
