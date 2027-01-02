@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.112.3](https://github.com/jpe-nix/nix-ai/compare/v8.112.2...v8.112.3) (2027-01-02)
+
+
+### Bug Fixes
+
+* **deps:** update the plugins to 6.122.10 ([#3699](https://github.com/jpe-nix/nix-ai/issues/3699)) ([758664a](https://github.com/jpe-nix/nix-ai/commit/758664a07c8c1ce4e7e870b06ec44526edae42be))
+
 ## [8.112.2](https://github.com/jpe-nix/nix-ai/compare/v8.112.1...v8.112.2) (2027-01-02)
 
 
