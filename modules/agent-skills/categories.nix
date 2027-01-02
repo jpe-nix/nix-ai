@@ -209,6 +209,7 @@ rec {
     "extracting-session-data"
     "multi-model-review"
     "replan"
+    "reset-session"
     "retrospecting"
     "token-breakdown"
     "work-management"
@@ -260,6 +261,7 @@ rec {
   ];
   homelab = [
     "ansible-conventions"
+    "ansible-failure-paths"
     "homelab-runbooks"
     "infrastructure-standards"
     "monitoring-first"
