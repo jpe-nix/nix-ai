@@ -49,7 +49,6 @@ let
     in
     map (name: lib.removeSuffix ".md" name) (builtins.attrNames mdFiles);
 
-  cbCommands = discoverMarkdownFiles "${claude-cookbooks}/.claude/commands";
   promptCatalog = import ./claude/prompt-catalog.nix {
     inherit
       lib
@@ -202,7 +201,7 @@ in
       };
 
       commands = {
-        fromFlakeInputs = mkSourceEntries "${claude-cookbooks}/.claude/commands" cbCommands;
+        fromFlakeInputs = mkSourceEntries "${claude-cookbooks}/.claude/commands" [ "model-check" ];
       };
 
       # The subagent definitions (executor) come from the prompt catalog.
