@@ -56,20 +56,6 @@ in
   # renovate: datasource=npm depName=@democratize-technology/vikunja-mcp
   vikunjaMcp = "0.2.0";
 
-  # Upper bound for the MCP Python SDK, applied to every uvx-launched server
-  # below. Those servers declare `mcp>=<x>` with no ceiling, so a fresh resolve
-  # installs the 2.x SDK — which renamed the public surface (`server.fastmcp` →
-  # `server.mcpserver`, `McpError` → `MCPError`) and dropped `Server.list_tools`.
-  # The result is a server that dies at import and reports only
-  # `CONNECTION_CLOSED`, which reads as an outage rather than a dependency break.
-  # This supplies the bound upstream omitted; drop it per-server once that
-  # server ships 2.x support.
-  #
-  # Deliberately carries no `renovate:` annotation: it is a compatibility
-  # constraint, not a version pin, and there is nothing here for Renovate to
-  # bump — it is removed by hand when upstream migrates.
-  mcpSdkBound = "mcp<2";
-
   # MCP servers (pypi)
   # renovate: datasource=pypi depName=mcp-server-time
   mcpServerTime = "2026.12.5";
@@ -84,7 +70,7 @@ in
   # Consumed as git+https://github.com/basher83/zammad-mcp.git@v<version>; the
   # upstream tag is v-prefixed, this pin stays bare like fabric below.
   # renovate: datasource=github-tags depName=basher83/Zammad-MCP
-  zammadMcp = "1.2.0";
+  zammadMcp = "2.0.0";
 
   # MLX inference stack (pypi). Pinned in mlx-server/pyproject.toml and read
   # from mlx-server/uv.lock, which also carries every artifact hash the Nix

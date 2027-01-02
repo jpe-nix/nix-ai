@@ -5,6 +5,9 @@
 # `relevant` is a Bash regex over the raw event JSON. An event without a match
 # is allowed before the policy starts, so an unrelated command costs one
 # process. The regex must match every event the policy can deny.
+#
+# `policy` is a Bash script. The shell reads it, so the operating system does
+# not vet it as a new program before its first run, inside the time limit.
 {
   pkgs,
   name,
@@ -22,7 +25,7 @@ pkgs.writeShellApplication {
     input="$(</dev/stdin)"
     relevant=${pkgs.lib.escapeShellArg relevant}
     [[ "$input" =~ $relevant ]] || exit 0
-    if out="$(printf '%s' "$input" | timeout ${toString limitSeconds} ${policy} "$@")"; then
+    if out="$(printf '%s' "$input" | timeout ${toString limitSeconds} ${pkgs.runtimeShell} ${policy} "$@")"; then
       printf '%s' "$out"
     else
       rc=$?

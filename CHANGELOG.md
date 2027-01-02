@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.112.4](https://github.com/jpe-nix/nix-ai/compare/v8.112.3...v8.112.4) (2027-01-02)
+
+
+### Bug Fixes
+
+* **agent-hooks:** read the hook policy with the shell ([#3702](https://github.com/jpe-nix/nix-ai/issues/3702)) ([5fe38e2](https://github.com/jpe-nix/nix-ai/commit/5fe38e27e9a7efd2ef5858aae111d9029777e343))
+
 ## [8.112.3](https://github.com/jpe-nix/nix-ai/compare/v8.112.2...v8.112.3) (2027-01-02)
 
 
