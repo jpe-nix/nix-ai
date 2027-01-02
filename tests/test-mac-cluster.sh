@@ -8,7 +8,7 @@ script=$(realpath "${1:?path to mac-cluster.sh}")
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/bin" "$work/home/Library/Application Support/mlx-cluster"
-export HOME="$work/home" CALLS="$work/calls" LATE="$work/late" PATH="$work/bin:$PATH"
+export HOME="$work/home" CALLS="$work/calls" LATE="$work/late" QUIT_DONE="$work/quit-done" PATH="$work/bin:$PATH"
 link="$HOME/Library/Application Support/mlx-cluster/link-state"
 mkdir -p "$work/omlx/lib/python3/site-packages/omlx-1.dist-info" "$work/omlx/bin"
 export PEER=peer OMLX="$work/omlx" RDMA_LIMIT=6 RDMA_RESERVE=5 CLUSTER_WIRED_MB=4096 NORMAL_WIRED_MB=1
@@ -25,7 +25,7 @@ stub ssh 'case "$*" in *" -R "*) echo "open port" >>"$CALLS"; exit "${NO_PORT:-0
 [ -n "$PEER" ] && [ -z "${PEER_DOWN:-}" ] || exit 255
 while [ "$1" != peer ]; do shift; done; shift
 export PEER= DOMAINS=${PEER_DOMAINS:-3} BUILD=${PEER_BUILD:-A} WIRED=${PEER_WIRED:-100000} AVAILABLE=${PEER_AVAILABLE:-3072}; exec "$@"'
-stub ../omlx/bin/python 'echo "${AVAILABLE:-3072}"'
+stub ../omlx/bin/python 'if [ "${PEER:-}" = peer ] && [ -e "$QUIT_DONE" ]; then echo "${AFTER_QUIT_AVAILABLE:-${AVAILABLE:-3072}}"; else echo "${AVAILABLE:-3072}"; fi'
 stub ioclasscount '[ -z "${BROKEN:-}" ] || exit 1
 echo "AppleThunderboltRDMAProtectionDomain = ${DOMAINS:-3}, AppleThunderboltRDMAPort = 3"'
 stub diskutil 'echo "Name: com.apple.os.update-${SNAPSHOT:-ABC}"'
@@ -37,7 +37,7 @@ stub sw_vers 'echo "${BUILD:-A}"'
 stub pgrep '[ -n "${RANK:-}" ] || [ -e "$LATE" ]'
 stub pkill 'echo "pkill $1" >>"$CALLS"'
 stub sleep 'rm -f "$LATE"'
-stub osascript 'cat >/dev/null; echo'
+stub osascript 'cat >/dev/null; touch "$QUIT_DONE"; [ -z "${RECORD_QUIT:-}" ] || echo "quit apps" >>"$CALLS"; echo'
 stub sudo 'echo "sudo ${*: -1}" >>"$CALLS"; [ -z "${NO_SUDO:-}" ]'
 stub launchctl '[ "$1" = list ] || echo "launchctl $1" >>"$CALLS"'
 stub memory_pressure 'echo free'
@@ -57,6 +57,7 @@ expect() {
   local name=$1 want=$2 text=$3 calls=$4 rc=0 out
   shift 4
   : >"$CALLS"
+  rm -f "$QUIT_DONE"
   out=$(env "$@" 2>&1) || rc=$?
   if [ "$rc" = "$want" ] && [[ $out == *"$text"* ]] && [[ "$(tr '\n' ',' <"$CALLS")" == "$calls" ]]; then
     echo "ok: $name"
@@ -66,7 +67,11 @@ expect() {
   fi
 }
 # A refusal changes nothing, so no call may be recorded.
-refuse() { expect "refuses: $1" 1 "$2" '' "${@:3}" mac-cluster on; }
+refuse() {
+  local calls=
+  if [[ $1 == "too little memory"* ]]; then calls='quit apps,'; fi
+  expect "refuses: $1" 1 "$2" "$calls" RECORD_QUIT=1 "${@:3}" mac-cluster on
+}
 
 refuse "lost RDMA domain" "this Mac: refuse: 1 RDMA domains are lost" DOMAINS=4
 refuse "lost RDMA domain on the other Mac" "other Mac: refuse: 1 RDMA domains are lost" PEER_DOMAINS=4
@@ -84,9 +89,13 @@ cluster='sudo iogpu.wired_limit_mb=4096,activate cluster,launchctl kickstart,'
 normal='sudo iogpu.wired_limit_mb=1,activate normal,launchctl kickstart,'
 going=$cluster$cluster
 on="${going}open port,"
+start_with_quit="quit apps,$on"
 stop='close port,unload,launchctl bootout,'
 back=$stop$normal$normal
 expect "starts on both Macs" 0 "right tool call" "$on" mac-cluster on
+expect "check reports low memory without quitting apps" 0 "loading needs 3 GB, only 2 GB" '' RECORD_QUIT=1 AVAILABLE=3071 mac-cluster check
+expect "checks memory after quitting apps" 0 "right tool call" "quit apps,$start_with_quit" RECORD_QUIT=1 AVAILABLE=3071 AFTER_QUIT_AVAILABLE=4096 mac-cluster on
+expect "starts directly" 0 "right tool call" "$start_with_quit" RECORD_QUIT=1 mac-cluster start
 expect "starts without a way for the gate" 0 "does not reach the model" "$on" NO_PORT=255 mac-cluster on
 expect "warns and starts" 0 "warning: more than 8 GB of swap" "$on" SWAP=9000.00 mac-cluster on
 expect "warns about a long uptime" 0 "warning: last restart" "$on" BOOTED=1 mac-cluster on

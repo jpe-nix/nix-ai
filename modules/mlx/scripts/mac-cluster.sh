@@ -46,13 +46,15 @@ check() {
     echo "refuse: a start failed since the last restart"
   fi
   df -Pk /System/Volumes/Data | awk 'NR == 2 && $4 / $2 < 0.05 {print "refuse: less than 5 % of the disk is free"}'
-  sysctl -n vm.swapusage | awk '$6 + 0 > 8000 {print "warning: more than 8 GB of swap in use"}'
-  sysctl -n kern.boottime | awk -v now="$(date +%s)" 'now - $4 > 14 * 86400 {print "warning: last restart more than 14 days ago"}'
-  # oMLX asks only for the finished size before a start and stops a load whose peak goes higher.
-  # 12 loads peaked at 98.6 GiB at most with a wired limit of 100 GiB.
-  available=$(available_mb)
-  if ((available < CLUSTER_WIRED_MB - 1024)); then
-    echo "refuse: loading needs $((CLUSTER_WIRED_MB / 1024 - 1)) GB, only $((available / 1024)) GB are available; close apps"
+  if [ "${1:-}" != pre-start ]; then
+    sysctl -n vm.swapusage | awk '$6 + 0 > 8000 {print "warning: more than 8 GB of swap in use"}'
+    sysctl -n kern.boottime | awk -v now="$(date +%s)" 'now - $4 > 14 * 86400 {print "warning: last restart more than 14 days ago"}'
+    # oMLX asks only for the finished size before a start and stops a load whose peak goes higher.
+    # 12 loads peaked at 98.6 GiB at most with a wired limit of 100 GiB.
+    available=$(available_mb)
+    if ((available < CLUSTER_WIRED_MB - 1024)); then
+      echo "refuse: loading needs $((CLUSTER_WIRED_MB / 1024 - 1)) GB, only $((available / 1024)) GB are available; close apps"
+    fi
   fi
 }
 
@@ -79,8 +81,8 @@ forced() { [ "$1" = --force ] && [[ $2 != *"cluster process"* ]]; }
 # Asks both Macs, logs every reason, and fails on a refusal unless --force is given.
 both() {
   local reasons
-  reasons=$({ "$0" "$1" || echo "refuse: no answer"; } | sed 's/^/this Mac: /')
-  reasons+=$'\n'$({ peer "$1" || echo "refuse: no answer"; } | sed 's/^/other Mac: /')
+  reasons=$({ "$0" "$1" "${3:-}" || echo "refuse: no answer"; } | sed 's/^/this Mac: /')
+  reasons+=$'\n'$({ peer "$1" "${3:-}" || echo "refuse: no answer"; } | sed 's/^/other Mac: /')
   if [ "$1" = check ] && [ "$(versions)" != "$(peer versions)" ]; then
     reasons+=$'\n'"both Macs: refuse: different versions of oMLX or macOS"
   fi
@@ -116,6 +118,12 @@ function run(ids) {
 JXA
 }
 
+quit_apps_and_log() {
+  local open
+  open=$(quit_apps)
+  [ -z "$open" ] || log "still open: $open"
+}
+
 # One real question at a low level, so the answer fits the token limit. Only the right tool call counts.
 ask() {
   jq -n --arg model "$1" '{model: $model, temperature: 0, max_tokens: 4000, reasoning_effort: "low",
@@ -128,9 +136,8 @@ ask() {
 }
 
 start() {
-  local open model
-  open=$(quit_apps)
-  [ -z "$open" ] || log "still open: $open"
+  local model
+  quit_apps_and_log
   peer profile cluster
   profile cluster
   both leftovers "$@"
@@ -149,10 +156,13 @@ start() {
 }
 
 case "${1:-}" in
-check | versions | leftovers) "$1" ;;
+check) check "${2:-}" ;;
+versions | leftovers) "$1" ;;
 profile) profile "$2" ;;
 start) start "${@:2}" ;;
 on)
+  both check "${2:-}" pre-start || exit 1
+  quit_apps_and_log
   both check "${2:-}" || exit 1
   "$0" start "${2:-}" && exit
   sysctl -n kern.bootsessionuuid >"$state/failed-boot"

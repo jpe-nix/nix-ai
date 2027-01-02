@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.112.2](https://github.com/jpe-nix/nix-ai/compare/v8.112.1...v8.112.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* **mlx:** measure memory for a cluster start after its apps are closed ([#3683](https://github.com/jpe-nix/nix-ai/issues/3683)) ([79a5fa0](https://github.com/jpe-nix/nix-ai/commit/79a5fa04ec9a217fad2d7275d278fd2f0c8f8589))
+
 ## [8.112.1](https://github.com/jpe-nix/nix-ai/compare/v8.112.0...v8.112.1) (2027-01-02)
 
 
