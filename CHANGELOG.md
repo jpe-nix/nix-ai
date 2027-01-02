@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.111.2](https://github.com/jpe-nix/nix-ai/compare/v8.111.1...v8.111.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* **agent-skills:** stop loading skills and commands nobody calls ([#3687](https://github.com/jpe-nix/nix-ai/issues/3687)) ([87c2761](https://github.com/jpe-nix/nix-ai/commit/87c276141efa651e896ae26f5e992fa92cc48c1f))
+
 ## [8.111.1](https://github.com/jpe-nix/nix-ai/compare/v8.111.0...v8.111.1) (2027-01-01)
 
 
