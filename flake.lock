@@ -834,6 +834,22 @@
         "type": "github"
       }
     },
+    "gh-cli": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798831769,
+        "narHash": "sha256-h0ZN1k+8iQxzv11Bw/v5rUvWUAwjad2WbjYZykd8OqY=",
+        "owner": "cli",
+        "repo": "cli",
+        "rev": "dfdeb21ac541c614fa420a4ebff074904793255e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "cli",
+        "repo": "cli",
+        "type": "github"
+      }
+    },
     "gh-stack": {
       "flake": false,
       "locked": {
@@ -2126,6 +2142,7 @@
         "fabric-src": "fabric-src",
         "find-skills-src": "find-skills-src",
         "flock-check": "flock-check",
+        "gh-cli": "gh-cli",
         "gh-stack": "gh-stack",
         "herdr-hail-src": "herdr-hail-src",
         "herdr-remote-src": "herdr-remote-src",

@@ -310,6 +310,12 @@
       flake = false;
     };
 
+    # The GitHub CLI's own `gh` skill.
+    gh-cli = {
+      url = "github:cli/cli";
+      flake = false;
+    };
+
   };
 
   outputs = inputs: import ./flake/outputs.nix inputs;
