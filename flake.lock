@@ -1273,11 +1273,11 @@
     "jacobpevans-cc-plugins": {
       "flake": false,
       "locked": {
-        "lastModified": 1798864772,
-        "narHash": "sha256-jsQPwLu0HiyF6Qp5L1S4j0JcIDLjVaZtAlJse+pme9o=",
+        "lastModified": 1798878220,
+        "narHash": "sha256-NMR8kKUtemavawQXSGUlv3VlwcmnH5An5uzlzyyNSNk=",
         "owner": "JacobPEvans-ai",
         "repo": "claude-code-plugins",
-        "rev": "082a1dc7491313ee9d8c6032e6b12b01d33bddcf",
+        "rev": "65376beed7620612956f26957ca2290f3c0083bc",
         "type": "github"
       },
       "original": {
