@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.112.0](https://github.com/jpe-nix/nix-ai/compare/v8.111.2...v8.112.0) (2027-01-02)
+
+
+### Features
+
+* **agent-skills:** add GitHub's own gh skill ([#3690](https://github.com/jpe-nix/nix-ai/issues/3690)) ([bee89a2](https://github.com/jpe-nix/nix-ai/commit/bee89a2e66a4c4c1494884209e753e362ae7cace))
+
 ## [8.111.2](https://github.com/jpe-nix/nix-ai/compare/v8.111.1...v8.111.2) (2027-01-02)
 
 
