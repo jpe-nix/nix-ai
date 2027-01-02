@@ -129,6 +129,11 @@
     skills = [ "flock-check" ];
     claude = [ ];
   };
+  gh-cli = {
+    input = "gh-cli";
+    skills = [ "gh" ];
+    claude = [ "gh" ];
+  };
   gh-stack = {
     input = "gh-stack";
     skills = "all";

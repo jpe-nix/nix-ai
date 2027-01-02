@@ -179,6 +179,7 @@ rec {
     "commit-commands-clean_gone"
     "commit-commands-commit-push-pr"
     "finalize-pr"
+    "gh"
     "gh-cli-patterns"
     "gh-stack"
     "git-flow-next"
