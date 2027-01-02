@@ -77,8 +77,8 @@ rec {
     "monitoring-first"
     "native-first"
     "openbao-secrets"
-    # Herdr pane messaging and Sheprd's browser, automation and mod skills,
-    # which every session uses to reach the other agents.
+    # Herdr pane messaging, which every session uses to reach the other agents,
+    # and Sheprd's browser, automation and mod skills.
     "herdr"
     "herdr-automations"
     "herdr-gpui-browser"
@@ -254,12 +254,7 @@ rec {
     # is tolerated; the reverse is a check failure.
     "delegate-to-router"
     "feature-dev-feature-dev"
-    "ponytail-audit"
-    "ponytail-debt"
-    "ponytail-gain"
-    "ponytail-help"
     "ponytail-review"
-    "ponytail-task-to-pr"
     "pre-publish-checker"
     "review-standards"
   ];
@@ -341,7 +336,6 @@ rec {
     "llm-router-ops"
     "mcp-builder"
     "microsoft-foundry"
-    "migrate-to-langfuse"
     "openrouter-models"
     "perf-reclaim"
     "perf-snapshot"

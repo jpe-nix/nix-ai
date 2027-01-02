@@ -103,9 +103,9 @@ _:
     # "Lazy senior dev mode": forces the simplest, shortest solution that works
     # (YAGNI, stdlib-first, no unrequested abstractions). Its SessionStart hook
     # auto-activates the mode every session. Enabled globally per user request.
-    # Native .claude-plugin/ marketplace (no synthetic wrapper). Its three flat
-    # skills (ponytail, ponytail-review, ponytail-help) also flow to
-    # ~/.agents/skills/ via agent-skills auto-discovery (Gemini/Codex).
+    # Native .claude-plugin/ marketplace (no synthetic wrapper). Its skills
+    # ponytail and ponytail-review also flow to ~/.agents/skills/ via
+    # modules/agent-skills/sources.nix (Gemini/Codex).
     "ponytail@ponytail" = true;
 
     # ========================================================================
