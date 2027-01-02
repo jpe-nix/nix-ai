@@ -156,11 +156,8 @@
   };
   langfuse-skills = {
     input = "langfuse-skills";
-    skills = "all";
-    claude = [
-      "langfuse"
-      "migrate-to-langfuse"
-    ];
+    skills = [ "langfuse" ];
+    claude = [ "langfuse" ];
   };
   last30days-skill = {
     input = "last30days-skill";
@@ -212,7 +209,10 @@
   };
   ponytail = {
     input = "ponytail";
-    skills = "all";
+    skills = [
+      "ponytail"
+      "ponytail-review"
+    ];
     claude = [ ];
   };
   sheprd-skills = {
@@ -222,11 +222,7 @@
       "herdr-gpui-browser"
       "herdr-mods"
     ];
-    claude = [
-      "herdr-automations"
-      "herdr-gpui-browser"
-      "herdr-mods"
-    ];
+    claude = [ ];
   };
   sre-skills = {
     input = "sre-skills";
